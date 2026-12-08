@@ -1,102 +1,167 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101010">
-<title>FILTAR FITNESS</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:35px 15px;background:#181818;border-bottom:1px solid #c6a34b}
-.logo{font-size:29px;font-weight:bold;color:#d6b45b;letter-spacing:2px}
-main{max-width:430px;margin:35px auto;padding:20px}
-.card{background:#1b1b1b;border:1px solid #333;border-radius:15px;padding:25px}
-h2{text-align:center;color:#d6b45b}
-p{text-align:center;color:#bbb;line-height:1.8}
-input{width:100%;padding:15px;margin:9px 0;background:#111;border:1px solid #444;border-radius:8px;color:white;font-size:16px}
-button{width:100%;padding:15px;margin-top:12px;background:#d6b45b;color:#111;border:0;border-radius:8px;font-size:16px;font-weight:bold}
-button.secondary{background:#333;color:white}
-#message{font-size:14px;margin-top:18px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10100e">
+  <title>FILTAR FITNESS</title>
+  <style>
+    :root{--gold:#d7ad55;--bg:#10100e;--panel:#1b1b18;--muted:#aaa69c;--line:#37352f}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#28251b 0,#10100e 48%);color:#f7f4ec;font-family:Tahoma,Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:22px}
+    .wrap{width:100%;max-width:440px}
+    .brand{text-align:center;margin-bottom:22px}
+    .mark{width:66px;height:66px;border:2px solid var(--gold);border-radius:18px;display:grid;place-items:center;margin:0 auto 12px;color:var(--gold);font-weight:900;font-size:25px;transform:rotate(-3deg)}
+    h1{margin:0;color:var(--gold);font-size:27px;letter-spacing:1px}
+    .tag{color:#ddd7c9;margin-top:8px;font-size:14px}
+    .card{background:rgba(27,27,24,.96);border:1px solid #4a402b;border-radius:20px;padding:24px;box-shadow:0 18px 55px #0008}
+    h2{font-size:21px;margin:0 0 7px}
+    .sub{color:var(--muted);font-size:13px;line-height:1.7;margin:0 0 20px}
+    label{display:block;font-size:13px;color:#e9dfc8;margin:14px 0 7px}
+    input{width:100%;background:#11110f;border:1px solid var(--line);border-radius:11px;padding:14px;color:white;font-size:16px;outline:none}
+    input:focus{border-color:var(--gold);box-shadow:0 0 0 2px #d7ad5522}
+    button{width:100%;border:0;border-radius:11px;padding:14px;margin-top:16px;background:linear-gradient(110deg,#b98b35,#f0d18a);color:#17130b;font-size:15px;font-weight:700;cursor:pointer}
+    button.secondary{background:#29271f;color:#f3dfb0;border:1px solid #67542e;margin-top:10px}
+    button:disabled{opacity:.55;cursor:not-allowed}
+    .switch{text-align:center;color:var(--muted);font-size:13px;margin-top:18px}
+    .switch a{color:var(--gold);text-decoration:none;font-weight:bold;cursor:pointer}
+    .notice{display:none;border-radius:10px;padding:12px;margin-top:15px;font-size:13px;line-height:1.7;background:#29271f;border:1px solid #65542f;color:#f1dfb7}
+    .notice.show{display:block}
+    .demo{font-size:12px;color:#c5bda9;background:#141411;border:1px dashed #5d4c2d;border-radius:10px;padding:11px;margin-top:16px;line-height:1.8}
+    .hidden{display:none!important}
+    .phone-row{display:flex;gap:8px}
+    .phone-row .prefix{width:92px;text-align:center;color:var(--gold);font-weight:bold}
+    .phone-row input:last-child{flex:1;min-width:0}
+    .foot{text-align:center;color:#777368;font-size:11px;margin-top:18px;line-height:1.7}
+  </style>
 </head>
 <body>
-<header>
-<div class="logo">FILTAR FITNESS</div>
-<p>رحلتك نحو جسم أقوى تبدأ هنا</p>
-</header>
-<main>
-<div class="card">
-<h2>مرحباً بك</h2>
-<p>منصة التدريب والمتابعة الرياضية</p>
-<input id="name" placeholder="الاسم الكامل">
-<input id="email" type="email" placeholder="البريد الإلكتروني">
-<input id="password" type="password" placeholder="كلمة المرور">
-<button onclick="signup()">إنشاء حساب جديد</button>
-<button class="secondary" onclick="login()">تسجيل الدخول</button>
-<p id="message"></p>
-</div>
-</main>
+  <main class="wrap">
+    <header class="brand">
+      <div class="mark">FF</div>
+      <h1>FILTAR FITNESS</h1>
+      <div class="tag">رحلتك نحو جسم أقوى تبدأ هنا</div>
+    </header>
+
+    <section class="card" id="registerView">
+      <h2>إنشاء حساب تجريبي</h2>
+      <p class="sub">سجّل بياناتك واختبر التحقق برمز تجريبي. لا يتم إرسال رسائل SMS في هذه النسخة.</p>
+      <label for="fullName">الاسم الكامل</label>
+      <input id="fullName" type="text" autocomplete="name" placeholder="اكتب اسمك الكامل">
+      <label for="phone">رقم الجوال</label>
+      <div class="phone-row">
+        <input class="prefix" value="+966" aria-label="مفتاح الدولة" readonly>
+        <input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="5XXXXXXXX">
+      </div>
+      <label for="password">كلمة المرور</label>
+      <input id="password" type="password" autocomplete="new-password" placeholder="6 أحرف على الأقل">
+      <button id="sendCodeBtn" type="button">متابعة وإظهار رمز الاختبار</button>
+
+      <div id="otpArea" class="hidden">
+        <label for="otp">رمز التحقق</label>
+        <input id="otp" type="text" inputmode="numeric" maxlength="6" placeholder="أدخل الرمز المكوّن من 6 أرقام">
+        <button id="verifyBtn" type="button">تأكيد الرمز وإنشاء الحساب</button>
+      </div>
+      <div id="registerMessage" class="notice"></div>
+      <div class="demo">رمز التحقق التجريبي: <strong style="color:#f0d18a">123456</strong><br>هذه نسخة اختبار فقط؛ لا تستخدم كلمة مرور حقيقية.</div>
+      <div class="switch">لديك حساب تجريبي؟ <a id="showLogin">تسجيل الدخول</a></div>
+    </section>
+
+    <section class="card hidden" id="loginView">
+      <h2>تسجيل الدخول</h2>
+      <p class="sub">استخدم رقم الجوال وكلمة المرور اللذين أنشأت بهما الحساب التجريبي على هذا الجهاز.</p>
+      <label for="loginPhone">رقم الجوال</label>
+      <div class="phone-row">
+        <input class="prefix" value="+966" aria-label="مفتاح الدولة" readonly>
+        <input id="loginPhone" type="tel" inputmode="numeric" placeholder="5XXXXXXXX">
+      </div>
+      <label for="loginPassword">كلمة المرور</label>
+      <input id="loginPassword" type="password" placeholder="كلمة المرور">
+      <button id="loginBtn" type="button">تسجيل الدخول</button>
+      <div id="loginMessage" class="notice"></div>
+      <div class="switch">ليس لديك حساب؟ <a id="showRegister">إنشاء حساب</a></div>
+    </section>
+
+    <section class="card hidden" id="statusView">
+      <h2>تم إنشاء الحساب التجريبي</h2>
+      <p class="sub" id="welcomeText"></p>
+      <div class="notice show">حالة الحساب: <strong>بانتظار موافقة المدرب</strong><br>هذه حالة تجريبية للواجهة فقط. الموافقة الفعلية ستُربط بقاعدة البيانات لاحقاً.</div>
+      <button class="secondary" id="logoutBtn" type="button">تسجيل الخروج</button>
+    </section>
+    <div class="foot">FILTAR FITNESS · نسخة تجريبية محلية<br>لا تحفظ بيانات حقيقية أو حساسة في هذه النسخة.</div>
+  </main>
+
 <script>
-const SUPABASE_URL = "https://quexjqnlylgkfysgtvoj.supabase.co";
-const SUPABASE_KEY = "sb_publishable_8Sh4_DwWZaviHJ3df_be6w_oiaaHpiV";
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const registerView = $("registerView");
+  const loginView = $("loginView");
+  const statusView = $("statusView");
+  let pendingAccount = null;
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-function showMessage(text){
-  document.getElementById("message").textContent = text;
-}
-
-async function signup(){
-  const name = document.getElementById("name").value.trim();
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  if(!name || !email || password.length < 6){
-    showMessage("أدخل الاسم والبريد وكلمة مرور من 6 أحرف على الأقل");
-    return;
+  function showMessage(id, text) {
+    const box = $(id);
+    box.textContent = text;
+    box.classList.add("show");
+  }
+  function cleanPhone(value) {
+    return value.replace(/\D/g, "").replace(/^0+/, "");
+  }
+  function switchView(view) {
+    registerView.classList.toggle("hidden", view !== "register");
+    loginView.classList.toggle("hidden", view !== "login");
+    statusView.classList.toggle("hidden", view !== "status");
+  }
+  function getAccounts() {
+    try { return JSON.parse(localStorage.getItem("filtar_demo_accounts") || "{}"); }
+    catch (_) { return {}; }
+  }
+  function saveAccounts(accounts) {
+    localStorage.setItem("filtar_demo_accounts", JSON.stringify(accounts));
   }
 
-  const {error} = await db.auth.signUp({
-    email,
-    password,
-    options:{data:{full_name:name}}
+  $("sendCodeBtn").addEventListener("click", function () {
+    const name = $("fullName").value.trim();
+    const phone = cleanPhone($("phone").value);
+    const password = $("password").value;
+    $("registerMessage").classList.remove("show");
+    if (name.length < 2) return showMessage("registerMessage", "اكتب الاسم الكامل أولاً.");
+    if (!/^5\d{8}$/.test(phone)) return showMessage("registerMessage", "أدخل رقم جوال سعودي صحيحاً، مثال: 5XXXXXXXX.");
+    if (password.length < 6) return showMessage("registerMessage", "كلمة المرور يجب أن تكون 6 أحرف على الأقل.");
+    pendingAccount = { name, phone, password };
+    $("otpArea").classList.remove("hidden");
+    $("otp").focus();
+    showMessage("registerMessage", "تم تجهيز التحقق التجريبي. أدخل الرمز 123456 لإكمال إنشاء الحساب.");
   });
 
-  if(error){
-    showMessage(error.message);
-    return;
-  }
-
-  showMessage("تم إرسال طلب التسجيل. تحقق من بريدك الإلكتروني لتأكيد الحساب.");
-}
-
-async function login(){
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  if(!email || !password){
-    showMessage("أدخل البريد الإلكتروني وكلمة المرور");
-    return;
-  }
-
-  const {error} = await db.auth.signInWithPassword({
-    email,
-    password
+  $("verifyBtn").addEventListener("click", function () {
+    if (!pendingAccount) return showMessage("registerMessage", "اضغط متابعة أولاً.");
+    if ($("otp").value.trim() !== "123456") return showMessage("registerMessage", "رمز التحقق غير صحيح. استخدم 123456 في النسخة التجريبية.");
+    const accounts = getAccounts();
+    if (accounts[pendingAccount.phone]) return showMessage("registerMessage", "هذا الرقم مسجل على هذا الجهاز. انتقل إلى تسجيل الدخول.");
+    accounts[pendingAccount.phone] = { name: pendingAccount.name, password: pendingAccount.password, status: "pending" };
+    saveAccounts(accounts);
+    $("welcomeText").textContent = "مرحباً " + pendingAccount.name + "، تم حفظ حسابك التجريبي على هذا الجهاز.";
+    pendingAccount = null;
+    switchView("status");
   });
 
-  if(error){
-    showMessage(error.message);
-    return;
-  }
+  $("loginBtn").addEventListener("click", function () {
+    const phone = cleanPhone($("loginPhone").value);
+    const password = $("loginPassword").value;
+    const account = getAccounts()[phone];
+    if (!account || account.password !== password) return showMessage("loginMessage", "رقم الجوال أو كلمة المرور غير صحيحة، أو لا يوجد حساب على هذا الجهاز.");
+    $("welcomeText").textContent = "مرحباً " + account.name + "، حسابك ما زال بانتظار موافقة المدرب.";
+    switchView("status");
+  });
 
-  showMessage("تم تسجيل الدخول بنجاح");
-}
+  $("showLogin").addEventListener("click", () => switchView("login"));
+  $("showRegister").addEventListener("click", () => switchView("register"));
+  $("logoutBtn").addEventListener("click", () => {
+    $("loginPassword").value = "";
+    switchView("login");
+  });
+})();
 </script>
 </body>
 </html>
