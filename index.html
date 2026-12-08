@@ -3,22 +3,23 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101010">
 <title>FILTAR FITNESS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101010;color:#fff;font-family:Arial,sans-serif}
-header{text-align:center;padding:35px 15px;background:#181818;border-bottom:1px solid #b89542}
-.logo{font-size:30px;font-weight:bold;color:#d6b45b;letter-spacing:2px}
-header p{color:#aaa}
+body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:35px 15px;background:#181818;border-bottom:1px solid #c6a34b}
+.logo{font-size:29px;font-weight:bold;color:#d6b45b;letter-spacing:2px}
 main{max-width:430px;margin:35px auto;padding:20px}
 .card{background:#1b1b1b;border:1px solid #333;border-radius:15px;padding:25px}
-h2{color:#d6b45b;text-align:center}
-p{line-height:1.8;color:#bbb;text-align:center}
+h2{text-align:center;color:#d6b45b}
+p{text-align:center;color:#bbb;line-height:1.8}
 input{width:100%;padding:15px;margin:9px 0;background:#111;border:1px solid #444;border-radius:8px;color:white;font-size:16px}
-button{width:100%;padding:15px;margin-top:12px;background:#d6b45b;color:#111;border:0;border-radius:8px;font-size:17px;font-weight:bold}
-.note{font-size:13px;color:#888;margin-top:20px}
+button{width:100%;padding:15px;margin-top:12px;background:#d6b45b;color:#111;border:0;border-radius:8px;font-size:16px;font-weight:bold}
+button.secondary{background:#333;color:white}
+#message{font-size:14px;margin-top:18px}
 </style>
 </head>
 <body>
@@ -30,13 +31,72 @@ button{width:100%;padding:15px;margin-top:12px;background:#d6b45b;color:#111;bor
 <div class="card">
 <h2>مرحباً بك</h2>
 <p>منصة التدريب والمتابعة الرياضية</p>
-<input type="text" placeholder="الاسم الكامل">
-<input type="email" placeholder="البريد الإلكتروني">
-<input type="password" placeholder="كلمة المرور">
-<button onclick="alert('هذه نسخة تجريبية. سيتم تفعيل التسجيل بعد ربط النظام الآمن.')">إنشاء حساب</button>
-<button onclick="alert('سيتم تفعيل تسجيل الدخول قريباً.')">تسجيل الدخول</button>
-<p class="note">إنشاء الحسابات يتطلب موافقة المدرب قبل تفعيل العضوية.</p>
+<input id="name" placeholder="الاسم الكامل">
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="password" type="password" placeholder="كلمة المرور">
+<button onclick="signup()">إنشاء حساب جديد</button>
+<button class="secondary" onclick="login()">تسجيل الدخول</button>
+<p id="message"></p>
 </div>
 </main>
+<script>
+const SUPABASE_URL = "https://quexjqnlylgkfysgtvoj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_8Sh4_DwWZaviHJ3df_be6w_oiaaHpiV";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+function showMessage(text){
+  document.getElementById("message").textContent = text;
+}
+
+async function signup(){
+  const name = document.getElementById("name").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if(!name || !email || password.length < 6){
+    showMessage("أدخل الاسم والبريد وكلمة مرور من 6 أحرف على الأقل");
+    return;
+  }
+
+  const {error} = await db.auth.signUp({
+    email,
+    password,
+    options:{data:{full_name:name}}
+  });
+
+  if(error){
+    showMessage(error.message);
+    return;
+  }
+
+  showMessage("تم إرسال طلب التسجيل. تحقق من بريدك الإلكتروني لتأكيد الحساب.");
+}
+
+async function login(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if(!email || !password){
+    showMessage("أدخل البريد الإلكتروني وكلمة المرور");
+    return;
+  }
+
+  const {error} = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if(error){
+    showMessage(error.message);
+    return;
+  }
+
+  showMessage("تم تسجيل الدخول بنجاح");
+}
+</script>
 </body>
 </html>
