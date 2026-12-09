@@ -49,6 +49,8 @@
     .kpi{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center}
     .kpi b{display:block;color:var(--gold);font-size:18px}
     .kpi span{font-size:12px;color:var(--muted)}
+    .ex-card{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#181712,#10100d);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-top:8px}
+    .ex-icon{width:46px;height:46px;border-radius:10px;background:rgba(213,173,99,.12);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0}
   </style>
 </head>
 <body>
@@ -121,16 +123,66 @@
 
         <div class="item">
           <h3>إضافة تمرين</h3>
-          <input id="wDay" placeholder="اليوم (مثال: اليوم 1 - صدر)">
+          <label>اختر من مكتبة التمارين والأجهزة الجاهزة</label>
+          <select id="wPreset" onchange="pickPreset()">
+            <option value="">-- اختر تمريناً أو جهازاً (اختياري) --</option>
+            <optgroup label="تمارين الصدر">
+              <option value="بنش برس مستوي|صدر">بنش برس مستوي</option>
+              <option value="بنش برس علوي|صدر">بنش برس علوي</option>
+              <option value="تفتيح دمبل|صدر">تفتيح دمبل</option>
+              <option value="كابل كروس أوفر|صدر">كابل كروس أوفر</option>
+              <option value="جهاز دفع الصدر|أجهزة">جهاز دفع الصدر</option>
+            </optgroup>
+            <optgroup label="تمارين الظهر">
+              <option value="سحب أمامي عالي|ظهر">سحب أمامي عالي</option>
+              <option value="سحب أرضي كيبل|ظهر">سحب أرضي كيبل</option>
+              <option value="تجديف بالبار|ظهر">تجديف بالبار</option>
+              <option value="تجديف دمبل|ظهر">تجديف دمبل</option>
+              <option value="جهاز العقلة المساعد|أجهزة">جهاز العقلة المساعد</option>
+            </optgroup>
+            <optgroup label="تمارين الأكتاف">
+              <option value="ضغط دمبل أكتاف|أكتاف">ضغط دمبل أكتاف</option>
+              <option value="رفرفة جانبي|أكتاف">رفرفة جانبي</option>
+              <option value="رفرفة خلفي|أكتاف">رفرفة خلفي</option>
+              <option value="سحب وجه بالكيبل|أكتاف">سحب وجه بالكيبل</option>
+            </optgroup>
+            <optgroup label="تمارين الذراعين">
+              <option value="بايسبس بالبار|ذراعين">بايسبس بالبار</option>
+              <option value="بايسبس دمبل تبادل|ذراعين">بايسبس دمبل تبادل</option>
+              <option value="ترايسبس حبل كيبل|ذراعين">ترايسبس حبل كيبل</option>
+              <option value="ترايسبس أعلى الرأس|ذراعين">ترايسبس أعلى الرأس</option>
+            </optgroup>
+            <optgroup label="تمارين الأرجل">
+              <option value="سكوات بار|أرجل">سكوات بار</option>
+              <option value="جهاز دفع الأرجل|أجهزة">جهاز دفع الأرجل</option>
+              <option value="جهاز رفرفة أمامي|أجهزة">جهاز رفرفة أمامي</option>
+              <option value="جهاز هامسترينج خلفي|أجهزة">جهاز هامسترينج خلفي</option>
+              <option value="تمرين البطات|أرجل">تمرين البطات</option>
+            </optgroup>
+            <optgroup label="أجهزة الكارديو والبطن">
+              <option value="جهاز السير الكهربائي|كارديو">جهاز السير الكهربائي</option>
+              <option value="الدراجة الثابتة|كارديو">الدراجة الثابتة</option>
+              <option value="جهاز الإلبتيكال|كارديو">جهاز الإلبتيكال</option>
+              <option value="جهاز التجديف الهوائي|كارديو">جهاز التجديف الهوائي</option>
+              <option value="نط الحبل|كارديو">نط الحبل</option>
+              <option value="تمرين بلانك|بطن">تمرين بلانك</option>
+              <option value="تمرين كرنش بطن|بطن">تمرين كرنش بطن</option>
+            </optgroup>
+          </select>
+          <div id="wPresetPreview"></div>
+
+          <input id="wDay" placeholder="اليوم (مثال: اليوم 1 - صدر)" style="margin-top:8px">
           <input id="wName" placeholder="اسم التمرين" style="margin-top:6px">
           <div class="row" style="margin-top:6px">
             <input id="wSets" type="number" placeholder="الجولات" style="flex:1">
             <input id="wReps" placeholder="التكرارات" style="flex:1">
             <input id="wWeight" placeholder="الوزن كجم" style="flex:1">
           </div>
-          <input id="wMedia" placeholder="رابط صورة أو فيديو التمرين (اختياري)" style="margin-top:6px">
+          <label>أو ارفع صورة للتمرين/الجهاز من جوالك</label>
+          <input id="wFile" type="file" accept="image/*">
+          <input id="wMedia" placeholder="أو ضع رابط فيديو / صورة (اختياري)" style="margin-top:6px">
           <input id="wNotes" placeholder="ملاحظة التمرين" style="margin-top:6px">
-          <button class="btn btn-sm" onclick="addWorkout()">إضافة للجدول</button>
+          <button class="btn btn-sm" id="addWBtn" onclick="addWorkout()">إضافة للجدول</button>
           <div id="mWorkouts" style="margin-top:10px"></div>
         </div>
 
@@ -264,6 +316,33 @@ const elById = function(x){ return document.getElementById(x); };
 const esc = function(s){ return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); };
 const cleanPhone = function(p){ return (p || "").replace(/\D/g, ""); };
 const toEmail = function(p){ return cleanPhone(p) + "@filtar.app"; };
+
+function renderExMedia(url){
+  if(!url) return "";
+  if(url.indexOf("preset:") === 0){
+    const parts = url.slice(7).split("|");
+    const title = esc(parts[0] || "تمرين");
+    const cat = esc(parts[1] || "تدريب");
+    const iconSvg = cat === "كارديو"
+      ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d5ad63" stroke-width="2"><path d="M13 4v4l3 2m-6 6l-2 4m7-4l2 4M5 12h4l2-4 3 2"/></svg>'
+      : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d5ad63" stroke-width="2"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/></svg>';
+    return `<div class="ex-card"><div class="ex-icon">${iconSvg}</div><div><b style="color:var(--gold2);font-size:14px">${title}</b><div class="muted" style="font-size:12px">تصنيف: ${cat}</div></div></div>`;
+  }
+  const low = url.toLowerCase();
+  if(low.indexOf("exercise-media") !== -1 || low.indexOf("data:image") === 0 || /\.(jpg|jpeg|png|webp|gif)(\?|$)/.test(low)){
+    return `<img class="photo" src="${esc(url)}">`;
+  }
+  return `<a class="btn btn-sm btn-ghost" href="${esc(url)}" target="_blank" style="display:inline-block;text-decoration:none">عرض صورة / فيديو التمرين</a>`;
+}
+
+function pickPreset(){
+  const val = elById("wPreset").value;
+  if(!val){ elById("wPresetPreview").innerHTML = ""; return; }
+  const parts = val.split("|");
+  elById("wName").value = parts[0];
+  elById("wMedia").value = "preset:" + val;
+  elById("wPresetPreview").innerHTML = renderExMedia("preset:" + val);
+}
 
 function showMsg(text, ok){
   const m = elById("authMsg");
@@ -400,7 +479,7 @@ async function loadManagedClient(){
   const wRes = await sb.from("workout_plans").select("*").eq("client_id", cid).order("created_at",{ascending:false});
   let wHtml = "";
   for(const w of (wRes["data"] || [])){
-    wHtml += `<div class="item row" style="justify-content:space-between"><span><b>${esc(w["day_name"])}:</b> ${esc(w["exercise_name"])} (${w["sets"]||"-"}×${esc(w["reps"]||"-")}) ${esc(w["weight_kg"]||"")}</span><button class="btn btn-sm btn-bad" onclick="delRow('workout_plans','${w["id"]}')">حذف</button></div>`;
+    wHtml += `<div class="item"><div class="row" style="justify-content:space-between"><span><b>${esc(w["day_name"])}:</b> ${esc(w["exercise_name"])} (${w["sets"]||"-"}×${esc(w["reps"]||"-")}) ${esc(w["weight_kg"]||"")}</span><button class="btn btn-sm btn-bad" onclick="delRow('workout_plans','${w["id"]}')">حذف</button></div>${renderExMedia(w["media_url"])}</div>`;
   }
   elById("mWorkouts").innerHTML = wHtml;
 
@@ -420,16 +499,34 @@ async function saveCoachNotes(){
   await getSb().from("client_profiles").upsert({ client_id: cid, notes: elById("mNotes").value, updated_at: new Date().toISOString() });
   alert("تم حفظ الملاحظات");
 }
+
 async function addWorkout(){
-  const cid = elById("selClient").value; if(!cid || !elById("wName").value.trim()) return;
-  await getSb().from("workout_plans").insert({
+  const sb = getSb();
+  const cid = elById("selClient").value;
+  if(!cid || !elById("wName").value.trim()) return;
+  const btn = elById("addWBtn");
+  btn.textContent = "جاري الحفظ...";
+  let mediaUrl = elById("wMedia").value.trim();
+  const file = elById("wFile").files[0];
+  if(file){
+    const path = `ex_${new Date().getTime()}.jpg`;
+    const upRes = await sb.storage.from("exercise-media").upload(path, file);
+    if(!upRes.error){
+      const pubRes = sb.storage.from("exercise-media").getPublicUrl(path);
+      if(pubRes["data"] && pubRes["data"].publicUrl) mediaUrl = pubRes["data"].publicUrl;
+    }
+  }
+  await sb.from("workout_plans").insert({
     client_id: cid, day_name: elById("wDay").value, exercise_name: elById("wName").value,
     sets: +elById("wSets").value||null, reps: elById("wReps").value, weight_kg: elById("wWeight").value,
-    media_url: elById("wMedia").value, notes: elById("wNotes").value
+    media_url: mediaUrl, notes: elById("wNotes").value
   });
-  for(const i of ["wDay","wName","wSets","wReps","wWeight","wMedia","wNotes"]){ elById(i).value=""; }
+  for(const i of ["wPreset","wDay","wName","wSets","wReps","wWeight","wFile","wMedia","wNotes"]){ elById(i).value=""; }
+  elById("wPresetPreview").innerHTML = "";
+  btn.textContent = "إضافة للجدول";
   loadManagedClient();
 }
+
 async function addNutrition(){
   const cid = elById("selClient").value; if(!cid || !elById("nTitle").value.trim()) return;
   await getSb().from("nutrition_plans").insert({
@@ -476,7 +573,7 @@ async function loadMyClientData(){
   const wRes = await sb.from("workout_plans").select("*").eq("client_id", cid).order("created_at",{ascending:true});
   let wHtml = "";
   for(const w of (wRes["data"] || [])){
-    wHtml += `<div class="item"><b>${esc(w["day_name"]||"تمرين")} — ${esc(w["exercise_name"])}</b><div class="muted">الجولات: ${w["sets"]||"-"} | التكرارات: ${esc(w["reps"]||"-")} | الوزن: ${esc(w["weight_kg"]||"-")}</div>${w["notes"]?`<div class="muted">${esc(w["notes"])}</div>`:""}${w["media_url"]?`<a class="btn btn-sm btn-ghost" href="${esc(w["media_url"])}" target="_blank" style="display:inline-block;text-decoration:none">عرض صورة / فيديو التمرين</a>`:""}</div>`;
+    wHtml += `<div class="item"><b>${esc(w["day_name"]||"تمرين")} — ${esc(w["exercise_name"])}</b><div class="muted">الجولات: ${w["sets"]||"-"} | التكرارات: ${esc(w["reps"]||"-")} | الوزن: ${esc(w["weight_kg"]||"-")}</div>${w["notes"]?`<div class="muted">${esc(w["notes"])}</div>`:""}${renderExMedia(w["media_url"])}</div>`;
   }
   elById("uWorkouts").innerHTML = wHtml || "لا توجد تمارين مضافة بعد.";
 
