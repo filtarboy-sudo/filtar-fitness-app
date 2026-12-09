@@ -66,9 +66,9 @@
     .msg.ok{background:rgba(46,204,113,.15);border:1px solid var(--ok);color:var(--ok)}
     .hidden{display:none!important}
     .photo{width:100%;max-height:240px;object-fit:cover;border-radius:14px;margin-top:8px;border:1px solid var(--border)}
-    .kpi{background:var(--input);border:1px solid var(--border);border-radius:16px;padding:14px;text-align:center}
-    .kpi b{display:block;color:var(--gold);font-size:22px;font-weight:900}
-    .kpi span{font-size:12px;color:var(--muted)}
+    .kpi{background:var(--input);border:1px solid var(--border);border-radius:16px;padding:12px 8px;text-align:center}
+    .kpi b{display:block;color:var(--gold);font-size:20px;font-weight:900}
+    .kpi span{font-size:11px;color:var(--muted)}
     .ex-row{display:flex;align-items:center;gap:12px}
     .ex-thumb{width:62px;height:62px;border-radius:16px;background:var(--surface);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
     .ex-thumb img{width:100%;height:100%;object-fit:cover}
@@ -130,7 +130,7 @@
   </label>
   <div id="avatarStatus" class="muted" style="font-size:12px;padding-inline:4px"></div>
   <div class="d-item" id="dThemeItem" onclick="toggleTheme()">🌓 تبديل الوضع الليلي / النهاري</div>
-  <div class="d-item" id="dLangItem" onclick="toggleLang()">🌐 English / العربية</div>
+  <div class="d-item" onclick="toggleLang()">🌐 English / العربية</div>
 
   <div class="d-sec" id="dSecQuick">اختصارات سريعة</div>
   <div id="drawerLinks" style="display:flex;flex-direction:column;gap:8px"></div>
@@ -184,9 +184,28 @@
       <span class="badge b-approved" id="coachBadge">المدرب</span>
     </div>
 
-    <div id="cTabClients" class="card">
-      <div class="card-title"><h2 id="hClients">المتدربون وطلبات الانضمام</h2></div>
-      <div id="clientsList" class="muted">...</div>
+    <div id="cTabClients">
+      <div class="card">
+        <div class="card-title"><h2 id="hCoachTasks">المهام الأساسية اليوم</h2></div>
+        <div class="grid3" style="margin-bottom:12px">
+          <div class="kpi"><b id="ckActive">0</b><span id="lblCkActive">متدرب نشط</span></div>
+          <div class="kpi"><b id="ckPend">0</b><span id="lblCkPend">طلبات جديدة</span></div>
+          <div class="kpi"><b id="ckSubs">0</b><span id="lblCkSubs">دفعات معلقة</span></div>
+        </div>
+        <div class="grid2">
+          <button class="btn btn-sm" id="qkManage" style="width:100%" onclick="goCoachTab('manage')">🏋️ إدارة خطط المتدربين</button>
+          <button class="btn btn-sm btn-ghost" id="qkSubs" style="width:100%" onclick="goCoachTab('subs')">💳 تأكيد الاشتراكات</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="seg" style="margin-bottom:12px">
+          <div class="seg-btn active" id="subPendBtn" onclick="switchClientSeg('pending')">طلبات جديدة (<span id="cntPend">0</span>)</div>
+          <div class="seg-btn" id="subAppBtn" onclick="switchClientSeg('approved')">المتدربون المقبولون (<span id="cntApp">0</span>)</div>
+        </div>
+        <div id="pendingList" class="muted">...</div>
+        <div id="approvedList" class="muted hidden">...</div>
+      </div>
     </div>
 
     <div id="cTabManage" class="card hidden">
@@ -419,7 +438,9 @@ const I18N = {
     loginBtn:"دخول", regBtn:"إنشاء حساب", dSecProf:"الملف الشخصي والمظهر", dChgAv:"📷 تغيير الصورة الشخصية",
     dTheme:"🌓 تبديل الوضع الليلي / النهاري", dSecQuick:"اختصارات سريعة", dWa:"💬 تواصل واتساب", dOut:"🚪 تسجيل الخروج",
     coachDash:"لوحة تحكم المدرب", coachBadge:"المدرب", clientBadge:"مشترك",
-    hClients:"المتدربون وطلبات الانضمام", hManage:"إدارة خطة متدرب", selClient:"اختر المتدرب",
+    hCoachTasks:"المهام الأساسية اليوم", ckActive:"متدرب نشط", ckPend:"طلبات جديدة", ckSubs:"دفعات معلقة",
+    qkManage:"🏋️ إدارة خطط المتدربين", qkSubs:"💳 تأكيد الاشتراكات", manageBtn:"إدارة الخطة 🏋️", noPend:"لا توجد طلبات جديدة حالياً.", noApp:"لا يوجد متدربون مقبولون بعد.",
+    hManage:"إدارة خطة متدرب", selClient:"اختر المتدرب",
     hMProf:"البيانات وملاحظاتك", saveNotes:"حفظ الملاحظات", hAddEx:"إضافة تمرين جديد", exLib:"مكتبة التمارين والأجهزة الجاهزة",
     wDay:"اليوم", wName:"اسم التمرين", wSets:"الجولات", wReps:"التكرارات", wWeight:"الوزن",
     wFile:"📷 رفع صورة تمرين / جهاز من الجوال", wMedia:"رابط فيديو (اختياري)", wNotes:"ملاحظة", addExBtn:"إضافة التمرين للجدول",
@@ -432,7 +453,7 @@ const I18N = {
     msFile:"📷 إرفاق صورة تقدم من الجوال (اختياري)", saveMeas:"حفظ القياس", hUMeasHist:"سجل القياسات",
     hUSub:"الاشتراك والدفع", sPlan:"اختر الباقة", sAmt:"المبلغ (ريال)", sMeth:"طريقة الدفع", sNote:"رقم الحوالة / المرجع",
     subBtn:"إرسال طلب الاشتراك", hUSubList:"اشتراكاتي",
-    navClients:"المتدربون", navManage:"إدارة", navSubs:"الاشتراكات", navCal:"التقويم",
+    navClients:"الرئيسية", navManage:"إدارة", navSubs:"الاشتراكات", navCal:"التقويم",
     navHome:"ملفي", navWork:"التمارين", navFood:"التغذية", navMeas:"القياسات", navSub:"الاشتراك",
     approved:"مقبول", rejected:"مرفوض", pending:"بانتظار", confirmed:"مؤكد", approve:"موافقة", reject:"رفض", confirm:"تأكيد", del:"حذف",
     months:["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"],
@@ -444,7 +465,9 @@ const I18N = {
     loginBtn:"Sign In", regBtn:"Create Account", dSecProf:"Profile & Theme", dChgAv:"📷 Change Profile Photo",
     dTheme:"🌓 Toggle Dark / Light Mode", dSecQuick:"Quick Shortcuts", dWa:"💬 WhatsApp Coach", dOut:"🚪 Sign Out",
     coachDash:"Coach Dashboard", coachBadge:"Coach", clientBadge:"Member",
-    hClients:"Trainees & Requests", hManage:"Manage Trainee Plan", selClient:"Select Trainee",
+    hCoachTasks:"Essential Coach Tasks", ckActive:"Active Trainees", ckPend:"New Requests", ckSubs:"Pending Payments",
+    qkManage:"🏋️ Manage Plans", qkSubs:"💳 Confirm Payments", manageBtn:"Manage Plan 🏋️", noPend:"No pending requests.", noApp:"No approved trainees yet.",
+    hManage:"Manage Trainee Plan", selClient:"Select Trainee",
     hMProf:"Profile & Coach Notes", saveNotes:"Save Notes", hAddEx:"Add New Exercise", exLib:"Ready Exercise & Machine Library",
     wDay:"Day", wName:"Exercise Name", wSets:"Sets", wReps:"Reps", wWeight:"Weight",
     wFile:"📷 Upload Exercise / Machine Photo", wMedia:"Video URL (Optional)", wNotes:"Note", addExBtn:"Add Exercise",
@@ -457,7 +480,7 @@ const I18N = {
     msFile:"📷 Attach Progress Photo (Optional)", saveMeas:"Save Measurement", hUMeasHist:"Measurements History",
     hUSub:"Subscription & Payment", sPlan:"Choose Plan", sAmt:"Amount (SAR)", sMeth:"Payment Method", sNote:"Transfer Ref / Note",
     subBtn:"Submit Subscription", hUSubList:"My Subscriptions",
-    navClients:"Trainees", navManage:"Manage", navSubs:"Payments", navCal:"Calendar",
+    navClients:"Home", navManage:"Manage", navSubs:"Payments", navCal:"Calendar",
     navHome:"Profile", navWork:"Workouts", navFood:"Nutrition", navMeas:"Stats", navSub:"Subscribe",
     approved:"Approved", rejected:"Rejected", pending:"Pending", confirmed:"Confirmed", approve:"Approve", reject:"Reject", confirm:"Confirm", del:"Delete",
     months:["January","February","March","April","May","June","July","August","September","October","November","December"],
@@ -477,7 +500,8 @@ function applyLang(l){
     lblLPhone:"phone", lblLPass:"pass", btnLogin:"loginBtn", lblRName:"name", lblRPhone:"phone", lblRPass:"pass", btnReg:"regBtn",
     dSecProf:"dSecProf", dChgAv:"dChgAv", dThemeItem:"dTheme", dSecQuick:"dSecQuick", dWa:"dWa", dOut:"dOut",
     coachDashTitle:"coachDash", coachBadge:"coachBadge", clientBadge:"clientBadge",
-    hClients:"hClients", hManage:"hManage", lblSelClient:"selClient", hMProf:"hMProf", btnSaveNotes:"saveNotes",
+    hCoachTasks:"hCoachTasks", lblCkActive:"ckActive", lblCkPend:"ckPend", lblCkSubs:"ckSubs", qkManage:"qkManage", qkSubs:"qkSubs",
+    hManage:"hManage", lblSelClient:"selClient", hMProf:"hMProf", btnSaveNotes:"saveNotes",
     hAddEx:"hAddEx", lblExLib:"exLib", lblWDay:"wDay", lblWName:"wName", lblWSets:"wSets", lblWReps:"wReps", lblWWeight:"wWeight",
     wFileLbl:"wFile", lblWMedia:"wMedia", lblWNotes:"wNotes", addWBtn:"addExBtn",
     hAddFood:"hAddFood", lblNTitle:"nTitle", lblNCal:"nCal", lblNPro:"nPro", lblNCarb:"nCarb", lblNFat:"nFat", lblNDet:"nDet", btnAddFood:"addFoodBtn",
@@ -624,6 +648,19 @@ function selectCalDay(iso, targetId){
   info.innerHTML = ev ? `<b style="color:var(--gold2)">${iso}</b><div>${esc(ev)}</div>` : `<b style="color:var(--gold2)">${iso}</b><div>${tr("calEmpty")}</div>`;
 }
 
+function switchClientSeg(seg){
+  elById("subPendBtn").classList.toggle("active", seg === "pending");
+  elById("subAppBtn").classList.toggle("active", seg === "approved");
+  elById("pendingList").classList.toggle("hidden", seg !== "pending");
+  elById("approvedList").classList.toggle("hidden", seg !== "approved");
+}
+
+function openManageFor(cid){
+  goCoachTab("manage");
+  elById("selClient").value = cid;
+  loadManagedClient();
+}
+
 function showMsg(text, ok){
   const m = elById("authMsg");
   m.textContent = text;
@@ -694,11 +731,11 @@ function setupNavAndDrawer(isCoach){
   let links = "";
   let bnav = "";
   if(isCoach){
-    links += `<div class="d-item" onclick="goCoachTab('clients')">👥 ${tr("navClients")}</div>`;
+    links += `<div class="d-item" onclick="goCoachTab('clients')">🏠 ${tr("navClients")}</div>`;
     links += `<div class="d-item" onclick="goCoachTab('manage')">🏋️ ${tr("navManage")}</div>`;
     links += `<div class="d-item" onclick="goCoachTab('subs')">💳 ${tr("navSubs")}</div>`;
     links += `<div class="d-item" onclick="goCoachTab('cal')">📅 ${tr("navCal")}</div>`;
-    bnav += `<div class="bnav-item active" id="bn_clients" onclick="goCoachTab('clients')"><span class="ic">👥</span><span>${tr("navClients")}</span></div>`;
+    bnav += `<div class="bnav-item active" id="bn_clients" onclick="goCoachTab('clients')"><span class="ic">🏠</span><span>${tr("navClients")}</span></div>`;
     bnav += `<div class="bnav-item" id="bn_manage" onclick="goCoachTab('manage')"><span class="ic">🏋️</span><span>${tr("navManage")}</span></div>`;
     bnav += `<div class="bnav-item" id="bn_subs" onclick="goCoachTab('subs')"><span class="ic">💳</span><span>${tr("navSubs")}</span></div>`;
     bnav += `<div class="bnav-item" id="bn_cal" onclick="goCoachTab('cal')"><span class="ic">📅</span><span>${tr("navCal")}</span></div>`;
@@ -797,19 +834,30 @@ async function loadCoachClients(){
   const sb = getSb();
   const res = await sb.from("clients").select("*").neq("role","coach").order("created_at",{ascending:false});
   const list = res["data"] || [];
-  let html = "";
+  let pendHtml = "", appHtml = "";
+  let pendCnt = 0, appCnt = 0;
   let opts = `<option value="">-- ${tr("selClient")} --</option>`;
+
   for(const c of list){
     const st = c["status"];
-    const lbl = tr(st);
     const av = c["avatar_url"] || DEFAULT_LOGO;
-    html += `<div class="item"><div class="row" style="justify-content:space-between"><div class="row"><img src="${esc(av)}" class="avatar" style="width:40px;height:40px"><b>${esc(c["full_name"])} (${esc(c["phone"])})</b></div><span class="badge b-${st}">${lbl}</span></div><div class="row" style="margin-top:8px"><button class="btn btn-sm btn-ok" onclick="setClientStatus('${c["id"]}','approved')">${tr("approve")}</button><button class="btn btn-sm btn-bad" onclick="setClientStatus('${c["id"]}','rejected')">${tr("reject")}</button></div></div>`;
-    if(st === "approved"){
+    if(st === "pending"){
+      pendCnt++;
+      pendHtml += `<div class="item"><div class="row" style="justify-content:space-between"><div class="row"><img src="${esc(av)}" class="avatar" style="width:40px;height:40px"><b>${esc(c["full_name"])} (${esc(c["phone"])})</b></div><span class="badge b-pending">${tr("pending")}</span></div><div class="row" style="margin-top:8px"><button class="btn btn-sm btn-ok" onclick="setClientStatus('${c["id"]}','approved')">${tr("approve")}</button><button class="btn btn-sm btn-bad" onclick="setClientStatus('${c["id"]}','rejected')">${tr("reject")}</button></div></div>`;
+    } else if(st === "approved"){
+      appCnt++;
+      appHtml += `<div class="item"><div class="row" style="justify-content:space-between"><div class="row"><img src="${esc(av)}" class="avatar" style="width:40px;height:40px"><div><b>${esc(c["full_name"])}</b><div class="muted">${esc(c["phone"])}</div></div></div><button class="btn btn-sm" onclick="openManageFor('${c["id"]}')">${tr("manageBtn")}</button></div></div>`;
       opts += `<option value="${c["id"]}">${esc(c["full_name"])} - ${esc(c["phone"])}</option>`;
     }
   }
-  elById("clientsList").innerHTML = html || "...";
+  elById("ckActive").textContent = appCnt;
+  elById("ckPend").textContent = pendCnt;
+  elById("cntPend").textContent = pendCnt;
+  elById("cntApp").textContent = appCnt;
+  elById("pendingList").innerHTML = pendHtml || tr("noPend");
+  elById("approvedList").innerHTML = appHtml || tr("noApp");
   elById("selClient").innerHTML = opts;
+  if(pendCnt === 0 && appCnt > 0) switchClientSeg("approved");
 }
 
 async function setClientStatus(id, status){
@@ -896,15 +944,17 @@ async function delRow(table, id){
 
 async function loadCoachSubs(){
   const res = await getSb().from("subscriptions").select("*, clients(full_name, phone)").order("created_at",{ascending:false});
-  let html = "";
+  let html = "", pendSubs = 0;
   for(const s of (res["data"] || [])){
     const st = s["payment_status"];
+    if(st === "pending") pendSubs++;
     const lbl = tr(st);
     const cname = s["clients"] ? s["clients"]["full_name"] : "";
     if(s["start_date"]) calEvents[s["start_date"]] = cname + " - " + s["plan_name"];
     html += `<div class="item"><div class="row" style="justify-content:space-between"><b>${esc(cname)} - ${esc(s["plan_name"])} (${s["amount_sar"]||0} SAR)</b><span class="badge b-${st}">${lbl}</span></div><div class="muted">${esc(s["receipt_note"]||"-")}</div><div class="row" style="margin-top:8px"><button class="btn btn-sm btn-ok" onclick="setSubStatus('${s["id"]}','confirmed')">${tr("confirm")}</button><button class="btn btn-sm btn-bad" onclick="setSubStatus('${s["id"]}','rejected')">${tr("reject")}</button></div></div>`;
   }
-  elById("coachSubsList").innerHTML = html || "...";
+  elById("ckSubs").textContent = pendSubs;
+  elById("coachSubsList").innerHTML = html || "-";
 }
 async function setSubStatus(id, payment_status){
   const today = new Date().toISOString().slice(0,10);
