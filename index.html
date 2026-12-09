@@ -7,60 +7,116 @@
   <title>FILTAR FITNESS APP</title>
   <script>
     const SUPABASE_URL = "https://quexjqnlylgkfysgtvoj.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_8Sh4_DwWZaviHJ3df_be6w_oiaaHpiV";
+    const SUPABASE_KEY = "PASTE_KEY_HERE";
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root{--bg:#0d0d0b;--panel:#151511;--card:#1c1b16;--gold:#d5ad63;--gold2:#f0d59d;--white:#f5f2ea;--muted:#a6a095;--ok:#2ecc71;--bad:#e74c3c;--warn:#f39c12;--border:rgba(213,173,99,.25)}
-    *{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif}
-    body{background:var(--bg);color:var(--white);min-height:100vh;padding-bottom:32px}
-    .wrap{max-width:520px;margin:0 auto;padding:16px}
-    .brand{text-align:center;padding:18px 12px;border:1px solid var(--border);border-radius:16px;background:var(--panel);margin-bottom:16px}
-    .brand h1{color:var(--gold);font-size:22px;font-weight:800;letter-spacing:1px}
-    .brand p{color:var(--muted);font-size:13px;margin-top:4px}
-    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px}
-    .card h2,.card h3{color:var(--gold2);font-size:16px;margin-bottom:10px}
-    label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
-    input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--white);font-size:14px;outline:none}
-    input:focus,select:focus,textarea:focus{border-color:var(--gold)}
-    .btn{width:100%;padding:12px;border:none;border-radius:10px;background:var(--gold);color:#0d0d0b;font-weight:800;font-size:15px;cursor:pointer;margin-top:12px}
-    .btn-sm{width:auto;padding:7px 12px;font-size:13px;margin-top:6px}
-    .btn-ghost{background:transparent;color:var(--gold);border:1px solid var(--border)}
-    .btn-ok{background:var(--ok);color:#0d0d0b}
+    :root{--bg:#090908;--panel:#131310;--card:#191813;--gold:#d5ad63;--gold2:#f3dcab;--white:#f7f4ec;--muted:#9e988c;--ok:#2ecc71;--bad:#e74c3c;--warn:#f39c12;--border:rgba(213,173,99,.24)}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif;-webkit-tap-highlight-color:transparent}
+    body{background:radial-gradient(circle at top,#1d1a11 0%,var(--bg) 55%);color:var(--white);min-height:100vh;padding-bottom:36px}
+    .topbar{position:sticky;top:0;z-index:40;background:rgba(13,13,11,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:10px 14px}
+    .topbar-in{max-width:540px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .brand-mini{display:flex;align-items:center;gap:10px}
+    .logo-img{width:40px;height:40px;border-radius:10px;object-fit:cover;border:1.5px solid var(--gold);background:#000}
+    .brand-mini b{color:var(--gold);font-size:16px;letter-spacing:.6px;display:block;line-height:1.1}
+    .brand-mini span{color:var(--muted);font-size:11px}
+    .menu-btn{width:42px;height:42px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--gold);font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+    .wrap{max-width:540px;margin:0 auto;padding:14px}
+    .card{background:linear-gradient(180deg,rgba(28,27,22,.96),rgba(19,19,16,.98));border:1px solid var(--border);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+    .card h2,.card h3{color:var(--gold2);font-size:16px;margin-bottom:10px;font-weight:800}
+    label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+    input,select,textarea{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--border);background:#10100d;color:var(--white);font-size:14px;outline:none;transition:.2s}
+    input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(213,173,99,.12)}
+    .btn{width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--gold),#b88c3e);color:#0d0d0b;font-weight:800;font-size:15px;cursor:pointer;margin-top:12px;transition:.15s}
+    .btn:active{transform:scale(.98)}
+    .btn-sm{width:auto;padding:7px 13px;font-size:12.5px;margin-top:6px;border-radius:10px}
+    .btn-ghost{background:rgba(213,173,99,.07);color:var(--gold2);border:1px solid var(--border)}
+    .btn-ok{background:var(--ok);color:#09140d}
     .btn-bad{background:var(--bad);color:#fff}
     .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-    .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px}
-    .tab{flex:1;min-width:85px;padding:9px 8px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--muted);font-size:13px;font-weight:700;text-align:center;cursor:pointer;white-space:nowrap}
-    .tab.active{background:var(--gold);color:#0d0d0b;border-color:var(--gold)}
-    .badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700}
-    .b-pending{background:rgba(243,156,18,.2);color:var(--warn)}
-    .b-approved,.b-confirmed{background:rgba(46,204,113,.2);color:var(--ok)}
-    .b-rejected{background:rgba(231,76,60,.2);color:var(--bad)}
-    .item{background:var(--panel);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:12px;margin-bottom:10px}
+    .tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;margin-bottom:10px;scrollbar-width:none}
+    .tabs::-webkit-scrollbar{display:none}
+    .tab{flex:1;min-width:82px;padding:9px 10px;border-radius:12px;border:1px solid var(--border);background:var(--panel);color:var(--muted);font-size:13px;font-weight:700;text-align:center;cursor:pointer;white-space:nowrap;transition:.2s}
+    .tab.active{background:linear-gradient(135deg,var(--gold),#b88c3e);color:#0d0d0b;border-color:var(--gold)}
+    .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+    .b-pending{background:rgba(243,156,18,.18);color:var(--warn)}
+    .b-approved,.b-confirmed{background:rgba(46,204,113,.18);color:var(--ok)}
+    .b-rejected{background:rgba(231,76,60,.18);color:var(--bad)}
+    .item{background:rgba(16,16,13,.85);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:12px;margin-bottom:10px}
     .muted{color:var(--muted);font-size:13px}
-    .msg{padding:10px 12px;border-radius:10px;font-size:13px;margin-top:10px;display:none}
+    .msg{padding:10px 12px;border-radius:12px;font-size:13px;margin-top:10px;display:none}
     .msg.show{display:block}
     .msg.err{background:rgba(231,76,60,.18);border:1px solid var(--bad);color:#ffb3ab}
     .msg.ok{background:rgba(46,204,113,.18);border:1px solid var(--ok);color:#b8f7d0}
     .hidden{display:none!important}
-    .photo{width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid var(--border)}
-    .kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-    .kpi{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center}
-    .kpi b{display:block;color:var(--gold);font-size:18px}
+    .photo{width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin-top:8px;border:1px solid var(--border)}
+    .kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+    .kpi{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center}
+    .kpi b{display:block;color:var(--gold);font-size:20px}
     .kpi span{font-size:12px;color:var(--muted)}
-    .ex-card{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#181712,#10100d);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-top:8px}
-    .ex-icon{width:46px;height:46px;border-radius:10px;background:rgba(213,173,99,.12);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .ex-row{display:flex;align-items:center;gap:12px}
+    .ex-thumb{width:64px;height:64px;border-radius:14px;background:linear-gradient(145deg,#1d1b14,#0f0e0b);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
+    .ex-thumb img{width:100%;height:100%;object-fit:cover}
+    .avatar{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);background:#000;flex-shrink:0}
+    .drawer-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:80;opacity:0;pointer-events:none;transition:.25s}
+    .drawer-bg.open{opacity:1;pointer-events:auto}
+    .drawer{position:fixed;top:0;left:0;bottom:0;width:290px;max-width:84vw;background:var(--panel);border-right:1px solid var(--border);z-index:90;transform:translateX(-105%);transition:.28s cubic-bezier(.4,0,.2,1);padding:18px 14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+    .drawer.open{transform:translateX(0)}
+    .d-head{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+    .d-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;background:var(--card);border:1px solid rgba(255,255,255,.06);color:var(--white);font-size:14px;font-weight:700;cursor:pointer;text-decoration:none}
+    .d-item:active{border-color:var(--gold)}
+    .d-sec{font-size:11px;color:var(--gold);margin-top:6px;padding-right:4px}
   </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="brand">
-    <h1>FILTAR FITNESS</h1>
-    <p>نظام إدارة المتدربين والتدريب الشخصي</p>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand-mini">
+      <img class="logo-img" src="https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png" alt="FILTAR" onerror="this.style.display='none'">
+      <div>
+        <b>FILTAR FITNESS</b>
+        <span>نظام التدريب الشخصي الاحترافي</span>
+      </div>
+    </div>
+    <button id="drawerBtn" class="menu-btn hidden" onclick="toggleDrawer(true)" title="القائمة">☰</button>
+  </div>
+</div>
+
+<div id="drawerBg" class="drawer-bg" onclick="toggleDrawer(false)"></div>
+<aside id="drawer" class="drawer">
+  <div class="d-head">
+    <img id="dAvatar" class="avatar" src="https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png" alt="Avatar">
+    <div style="flex:1;min-width:0">
+      <b id="dName" style="color:var(--gold2);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">المستخدم</b>
+      <span id="dRole" class="badge b-approved">نشط</span>
+    </div>
+    <button class="btn btn-sm btn-ghost" style="margin:0;padding:4px 9px" onclick="toggleDrawer(false)">✕</button>
   </div>
 
+  <div class="d-sec">الملف الشخصي</div>
+  <label class="d-item" style="margin:0">
+    <span>📷 تغيير الصورة الشخصية</span>
+    <input id="avatarInput" type="file" accept="image/*" class="hidden" onchange="uploadAvatar()">
+  </label>
+  <div id="avatarStatus" class="muted" style="font-size:12px;padding-right:4px"></div>
+
+  <div class="d-sec">اختصارات سريعة</div>
+  <div id="drawerLinks" style="display:flex;flex-direction:column;gap:8px"></div>
+
+  <div style="margin-top:auto;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px">
+    <a class="d-item" href="https://wa.me/966548836046" target="_blank">💬 تواصل واتساب</a>
+    <button class="btn btn-bad" style="margin:0" onclick="doLogout()">🚪 تسجيل الخروج</button>
+  </div>
+</aside>
+
+<div class="wrap">
   <div id="authView" class="card">
+    <div style="text-align:center;margin-bottom:14px">
+      <img src="https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png" alt="FILTAR" style="width:74px;height:74px;border-radius:18px;border:2px solid var(--gold);object-fit:cover;margin-bottom:6px" onerror="this.style.display='none'">
+      <h2 style="margin:0;color:var(--gold)">أهلاً بك في FILTAR FITNESS</h2>
+    </div>
     <div class="tabs">
       <div class="tab active" id="tabLoginBtn" onclick="switchAuth('login')">تسجيل الدخول</div>
       <div class="tab" id="tabRegBtn" onclick="switchAuth('reg')">حساب جديد</div>
@@ -95,13 +151,16 @@
 
   <div id="coachView" class="hidden">
     <div class="card row" style="justify-content:space-between">
-      <div><b style="color:var(--gold)">لوحة تحكم المدرب</b><div class="muted" id="coachWelcome"></div></div>
-      <button class="btn btn-sm btn-ghost" onclick="doLogout()">خروج</button>
+      <div class="row">
+        <img id="coachAvatar" class="avatar" src="https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png">
+        <div><b style="color:var(--gold)">لوحة تحكم المدرب</b><div class="muted" id="coachWelcome"></div></div>
+      </div>
+      <button class="btn btn-sm btn-ghost" onclick="toggleDrawer(true)">الملف والقائمة</button>
     </div>
     <div class="tabs">
-      <div class="tab active" onclick="coachTab('clients',this)">المتدربون</div>
-      <div class="tab" onclick="coachTab('manage',this)">إدارة متدرب</div>
-      <div class="tab" onclick="coachTab('subs',this)">الاشتراكات</div>
+      <div class="tab active" id="ct_clients" onclick="coachTab('clients',this)">المتدربون</div>
+      <div class="tab" id="ct_manage" onclick="coachTab('manage',this)">إدارة متدرب</div>
+      <div class="tab" id="ct_subs" onclick="coachTab('subs',this)">الاشتراكات</div>
     </div>
 
     <div id="cTabClients" class="card">
@@ -169,7 +228,7 @@
               <option value="تمرين كرنش بطن|بطن">تمرين كرنش بطن</option>
             </optgroup>
           </select>
-          <div id="wPresetPreview"></div>
+          <div id="wPresetPreview" style="margin-top:8px"></div>
 
           <input id="wDay" placeholder="اليوم (مثال: اليوم 1 - صدر)" style="margin-top:8px">
           <input id="wName" placeholder="اسم التمرين" style="margin-top:6px">
@@ -180,7 +239,7 @@
           </div>
           <label>أو ارفع صورة للتمرين/الجهاز من جوالك</label>
           <input id="wFile" type="file" accept="image/*">
-          <input id="wMedia" placeholder="أو ضع رابط فيديو / صورة (اختياري)" style="margin-top:6px">
+          <input id="wMedia" placeholder="أو رابط فيديو / صورة (اختياري)" style="margin-top:6px">
           <input id="wNotes" placeholder="ملاحظة التمرين" style="margin-top:6px">
           <button class="btn btn-sm" id="addWBtn" onclick="addWorkout()">إضافة للجدول</button>
           <div id="mWorkouts" style="margin-top:10px"></div>
@@ -215,15 +274,18 @@
 
   <div id="clientView" class="hidden">
     <div class="card row" style="justify-content:space-between">
-      <div><b style="color:var(--gold)" id="clientWelcome">مرحباً</b><div class="muted" id="clientPhoneLbl"></div></div>
-      <button class="btn btn-sm btn-ghost" onclick="doLogout()">خروج</button>
+      <div class="row">
+        <img id="clientAvatar" class="avatar" src="https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png">
+        <div><b style="color:var(--gold)" id="clientWelcome">مرحباً</b><div class="muted" id="clientPhoneLbl"></div></div>
+      </div>
+      <button class="btn btn-sm btn-ghost" onclick="toggleDrawer(true)">ملفي والقائمة</button>
     </div>
     <div class="tabs">
-      <div class="tab active" onclick="clientTab('home',this)">ملفي</div>
-      <div class="tab" onclick="clientTab('work',this)">التمارين</div>
-      <div class="tab" onclick="clientTab('food',this)">التغذية</div>
-      <div class="tab" onclick="clientTab('meas',this)">القياسات</div>
-      <div class="tab" onclick="clientTab('sub',this)">الاشتراك</div>
+      <div class="tab active" id="ut_home" onclick="clientTab('home',this)">ملفي</div>
+      <div class="tab" id="ut_work" onclick="clientTab('work',this)">التمارين</div>
+      <div class="tab" id="ut_food" onclick="clientTab('food',this)">التغذية</div>
+      <div class="tab" id="ut_meas" onclick="clientTab('meas',this)">القياسات</div>
+      <div class="tab" id="ut_sub" onclick="clientTab('sub',this)">الاشتراك</div>
     </div>
 
     <div id="uTabHome" class="card">
@@ -299,6 +361,7 @@
 </div>
 
 <script>
+const DEFAULT_LOGO = "https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png";
 let sbClient = null;
 function getSb(){
   if(sbClient) return sbClient;
@@ -317,22 +380,56 @@ const esc = function(s){ return String(s === null || s === undefined ? "" : s).r
 const cleanPhone = function(p){ return (p || "").replace(/\D/g, ""); };
 const toEmail = function(p){ return cleanPhone(p) + "@filtar.app"; };
 
-function renderExMedia(url){
-  if(!url) return "";
-  if(url.indexOf("preset:") === 0){
+function toggleDrawer(open){
+  elById("drawer").classList.toggle("open", !!open);
+  elById("drawerBg").classList.toggle("open", !!open);
+}
+
+function getExSvg(title, cat){
+  const t = (title || "") + " " + (cat || "");
+  if(t.indexOf("سير") !== -1){
+    return '<svg viewBox="0 0 64 64" width="52" height="52" fill="none" stroke="#d5ad63" stroke-width="2.5" stroke-linecap="round"><path d="M10 48h40l6-6M18 48l6-18h14l4 10M44 42V22l-8-4"/><circle cx="32" cy="14" r="4" fill="#d5ad63"/><path d="M26 28l6-6 6 5"/></svg>';
+  }
+  if(t.indexOf("دراجة") !== -1){
+    return '<svg viewBox="0 0 64 64" width="52" height="52" fill="none" stroke="#d5ad63" stroke-width="2.5" stroke-linecap="round"><circle cx="20" cy="44" r="10"/><circle cx="46" cy="44" r="6"/><path d="M20 44l10-16h12l4 16M26 24h8M40 20h8"/></svg>';
+  }
+  if(t.indexOf("إلبتيكال") !== -1 || t.indexOf("حبل") !== -1 || t.indexOf("كارديو") !== -1){
+    return '<svg viewBox="0 0 64 64" width="52" height="52" fill="none" stroke="#d5ad63" stroke-width="2.5" stroke-linecap="round"><circle cx="34" cy="13" r="4" fill="#d5ad63"/><path d="M22 28l10-7 8 7M32 21v14l-10 13M32 35l10 13M12 52h40"/></svg>';
+  }
+  if(t.indexOf("سكوات") !== -1 || t.indexOf("أرجل") !== -1 || t.indexOf("بطات") !== -1){
+    return '<svg viewBox="0 0 64 64" width="52" height="52" fill="none" stroke="#d5ad63" stroke-width="2.5" stroke-linecap="round"><circle cx="32" cy="13" r="4" fill="#d5ad63"/><path d="M14 22h36M14 18v8M50 18v8M24 22l8 12-8 14M40 22l-8 12 8 14"/></svg>';
+  }
+  if(t.indexOf("سحب") !== -1 || t.indexOf("تجديف") !== -1 || t.indexOf("عقلة") !== -1 || t.indexOf("ظهر") !== -1){
+    return '<svg viewBox="0 0 64 64" width="52" height="52" fill="none" stroke="#d5ad63" stroke-width="2.5" stroke-linecap="round"><path d="M12 14h40M32 14v8M20 26l12-4 12 4"/><circle cx="32" cy="24" r="4" fill="#d5ad63"/><path d="M24 34h16v16H24zM20 50h24"/></svg>';
+  }
+  if(t.indexOf("بلانك") !== -1 || t.indexOf("كرنش") !== -1 || t.indexOf("بطن") !== -1){
+    return '<svg viewBox="0 0 64 64" width="52" height="52" fill="none" stroke="#d5ad63" stroke-width="2.5" stroke-linecap="round"><circle cx="48" cy="28" r="4" fill="#d5ad63"/><path d="M12 44h40M16 44l4-10 24-4 4 14M20 34v10"/></svg>';
+  }
+  if(t.indexOf("بنش") !== -1 || t.indexOf("صدر") !== -1 || t.indexOf("أكتاف") !== -1){
+    return '<svg viewBox="0 0 64 64" width="52" height="52" fill="none" stroke="#d5ad63" stroke-width="2.5" stroke-linecap="round"><path d="M10 18h44M14 13v10M50 13v10M32 18v14M18 40h28M22 40v10M42 40v10"/><circle cx="32" cy="34" r="4" fill="#d5ad63"/></svg>';
+  }
+  return '<svg viewBox="0 0 64 64" width="52" height="52" fill="none" stroke="#d5ad63" stroke-width="2.5" stroke-linecap="round"><path d="M14 24v16M50 24v16M9 27v10M55 27v10M14 32h36"/></svg>';
+}
+
+function getThumbHtml(url, title){
+  if(url && url.indexOf("preset:") === 0){
     const parts = url.slice(7).split("|");
-    const title = esc(parts[0] || "تمرين");
-    const cat = esc(parts[1] || "تدريب");
-    const iconSvg = cat === "كارديو"
-      ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d5ad63" stroke-width="2"><path d="M13 4v4l3 2m-6 6l-2 4m7-4l2 4M5 12h4l2-4 3 2"/></svg>'
-      : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d5ad63" stroke-width="2"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/></svg>';
-    return `<div class="ex-card"><div class="ex-icon">${iconSvg}</div><div><b style="color:var(--gold2);font-size:14px">${title}</b><div class="muted" style="font-size:12px">تصنيف: ${cat}</div></div></div>`;
+    return `<div class="ex-thumb">${getExSvg(parts[0]||title, parts[1]||"")}</div>`;
   }
+  if(url){
+    const low = url.toLowerCase();
+    if(low.indexOf("exercise-media") !== -1 || low.indexOf("data:image") === 0 || /\.(jpg|jpeg|png|webp|gif)(\?|$)/.test(low)){
+      return `<div class="ex-thumb"><img src="${esc(url)}" alt="تمرين"></div>`;
+    }
+  }
+  return `<div class="ex-thumb">${getExSvg(title, "")}</div>`;
+}
+
+function getExtraMediaLink(url){
+  if(!url || url.indexOf("preset:") === 0) return "";
   const low = url.toLowerCase();
-  if(low.indexOf("exercise-media") !== -1 || low.indexOf("data:image") === 0 || /\.(jpg|jpeg|png|webp|gif)(\?|$)/.test(low)){
-    return `<img class="photo" src="${esc(url)}">`;
-  }
-  return `<a class="btn btn-sm btn-ghost" href="${esc(url)}" target="_blank" style="display:inline-block;text-decoration:none">عرض صورة / فيديو التمرين</a>`;
+  if(low.indexOf("exercise-media") !== -1 || low.indexOf("data:image") === 0 || /\.(jpg|jpeg|png|webp|gif)(\?|$)/.test(low)) return "";
+  return `<a class="btn btn-sm btn-ghost" href="${esc(url)}" target="_blank" style="display:inline-block;text-decoration:none">🎬 مشاهدة فيديو التمرين</a>`;
 }
 
 function pickPreset(){
@@ -341,7 +438,7 @@ function pickPreset(){
   const parts = val.split("|");
   elById("wName").value = parts[0];
   elById("wMedia").value = "preset:" + val;
-  elById("wPresetPreview").innerHTML = renderExMedia("preset:" + val);
+  elById("wPresetPreview").innerHTML = `<div class="ex-row">${getThumbHtml("preset:" + val, parts[0])}<div><b style="color:var(--gold2)">${esc(parts[0])}</b><div class="muted">${esc(parts[1]||"")}</div></div></div>`;
 }
 
 function showMsg(text, ok){
@@ -392,10 +489,65 @@ async function doLogin(){
 }
 
 async function doLogout(){
+  toggleDrawer(false);
   const sb = getSb();
   if(sb) await sb.auth.signOut();
   currentProfile = null; currentAuth = null;
+  elById("drawerBtn").classList.add("hidden");
   hideAll(); elById("authView").classList.remove("hidden");
+}
+
+function setupDrawerForUser(isCoach){
+  elById("drawerBtn").classList.remove("hidden");
+  const av = currentProfile["avatar_url"] || DEFAULT_LOGO;
+  elById("dAvatar").src = av;
+  if(elById("coachAvatar")) elById("coachAvatar").src = av;
+  if(elById("clientAvatar")) elById("clientAvatar").src = av;
+  elById("dName").textContent = currentProfile["full_name"] || "المستخدم";
+  elById("dRole").textContent = isCoach ? "المدرب" : "متدرب";
+
+  let links = "";
+  if(isCoach){
+    links += `<div class="d-item" onclick="goCoachTab('clients')">👥 المتدربون والطلبات</div>`;
+    links += `<div class="d-item" onclick="goCoachTab('manage')">🏋️ إدارة متدرب</div>`;
+    links += `<div class="d-item" onclick="goCoachTab('subs')">💳 الاشتراكات والمدفوعات</div>`;
+  } else {
+    links += `<div class="d-item" onclick="goClientTab('home')">👤 ملفي وبياناتي</div>`;
+    links += `<div class="d-item" onclick="goClientTab('work')">🏋️ جدول التمارين</div>`;
+    links += `<div class="d-item" onclick="goClientTab('food')">🥗 خطة التغذية</div>`;
+    links += `<div class="d-item" onclick="goClientTab('meas')">📏 القياسات والصور</div>`;
+    links += `<div class="d-item" onclick="goClientTab('sub')">💳 الاشتراك والدفع</div>`;
+  }
+  elById("drawerLinks").innerHTML = links;
+}
+
+function goCoachTab(t){
+  toggleDrawer(false);
+  coachTab(t, elById("ct_" + t));
+}
+function goClientTab(t){
+  toggleDrawer(false);
+  clientTab(t, elById("ut_" + t));
+}
+
+async function uploadAvatar(){
+  const sb = getSb();
+  const file = elById("avatarInput").files[0];
+  if(!file || !sb || !currentAuth) return;
+  elById("avatarStatus").textContent = "جاري رفع الصورة...";
+  const path = `${currentAuth["id"]}/av_${new Date().getTime()}.jpg`;
+  const upRes = await sb.storage.from("avatars").upload(path, file, { upsert: true });
+  if(upRes.error){ elById("avatarStatus").textContent = "تعذر الرفع: " + upRes.error.message; return; }
+  const pubRes = sb.storage.from("avatars").getPublicUrl(path);
+  const pubUrl = pubRes["data"] ? pubRes["data"].publicUrl : "";
+  if(pubUrl){
+    await sb.rpc("update_my_avatar", { new_url: pubUrl });
+    currentProfile["avatar_url"] = pubUrl;
+    elById("dAvatar").src = pubUrl;
+    if(elById("coachAvatar")) elById("coachAvatar").src = pubUrl;
+    if(elById("clientAvatar")) elById("clientAvatar").src = pubUrl;
+    elById("avatarStatus").textContent = "تم تحديث الصورة بنجاح";
+  }
 }
 
 async function loadSession(){
@@ -404,7 +556,7 @@ async function loadSession(){
   const sRes = await sb.auth.getSession();
   const sObj = sRes["data"];
   const session = sObj ? sObj.session : null;
-  if(!session){ hideAll(); elById("authView").classList.remove("hidden"); return; }
+  if(!session){ elById("drawerBtn").classList.add("hidden"); hideAll(); elById("authView").classList.remove("hidden"); return; }
   currentAuth = session.user;
   const cRes = await sb.from("clients").select("*").eq("auth_id", currentAuth["id"]).maybeSingle();
   const c = cRes["data"];
@@ -414,13 +566,16 @@ async function loadSession(){
   if(currentProfile["role"] === "coach" && currentProfile["status"] === "approved"){
     elById("coachView").classList.remove("hidden");
     elById("coachWelcome").textContent = currentProfile["full_name"];
+    setupDrawerForUser(true);
     loadCoachClients(); loadCoachSubs();
   } else if(currentProfile["status"] === "approved"){
     elById("clientView").classList.remove("hidden");
     elById("clientWelcome").textContent = "مرحباً، " + currentProfile["full_name"];
     elById("clientPhoneLbl").textContent = currentProfile["phone"];
+    setupDrawerForUser(false);
     loadMyClientData();
   } else {
+    elById("drawerBtn").classList.add("hidden");
     elById("gateView").classList.remove("hidden");
     elById("gateTitle").textContent = currentProfile["status"] === "rejected" ? "تم رفض الطلب" : "بانتظار موافقة المدرب";
     elById("gateDesc").textContent = currentProfile["status"] === "rejected" ? "تواصل مع المدرب عبر واتساب لمراجعة حسابك." : "تم إنشاء حسابك وهو الآن بانتظار موافقة المدرب.";
@@ -452,7 +607,8 @@ async function loadCoachClients(){
   for(const c of list){
     const st = c["status"];
     const lbl = st==="approved"?"مقبول":st==="rejected"?"مرفوض":"بانتظار";
-    html += `<div class="item"><div class="row" style="justify-content:space-between"><b>${esc(c["full_name"])} (${esc(c["phone"])})</b><span class="badge b-${st}">${lbl}</span></div><div class="row"><button class="btn btn-sm btn-ok" onclick="setClientStatus('${c["id"]}','approved')">موافقة</button><button class="btn btn-sm btn-bad" onclick="setClientStatus('${c["id"]}','rejected')">رفض</button></div></div>`;
+    const av = c["avatar_url"] || DEFAULT_LOGO;
+    html += `<div class="item"><div class="row" style="justify-content:space-between"><div class="row"><img src="${esc(av)}" class="avatar" style="width:38px;height:38px"><b>${esc(c["full_name"])} (${esc(c["phone"])})</b></div><span class="badge b-${st}">${lbl}</span></div><div class="row"><button class="btn btn-sm btn-ok" onclick="setClientStatus('${c["id"]}','approved')">موافقة</button><button class="btn btn-sm btn-bad" onclick="setClientStatus('${c["id"]}','rejected')">رفض</button></div></div>`;
     if(st === "approved"){
       opts += `<option value="${c["id"]}">${esc(c["full_name"])} - ${esc(c["phone"])}</option>`;
     }
@@ -479,7 +635,7 @@ async function loadManagedClient(){
   const wRes = await sb.from("workout_plans").select("*").eq("client_id", cid).order("created_at",{ascending:false});
   let wHtml = "";
   for(const w of (wRes["data"] || [])){
-    wHtml += `<div class="item"><div class="row" style="justify-content:space-between"><span><b>${esc(w["day_name"])}:</b> ${esc(w["exercise_name"])} (${w["sets"]||"-"}×${esc(w["reps"]||"-")}) ${esc(w["weight_kg"]||"")}</span><button class="btn btn-sm btn-bad" onclick="delRow('workout_plans','${w["id"]}')">حذف</button></div>${renderExMedia(w["media_url"])}</div>`;
+    wHtml += `<div class="item"><div class="ex-row">${getThumbHtml(w["media_url"], w["exercise_name"])}<div style="flex:1"><b>${esc(w["day_name"])}: ${esc(w["exercise_name"])}</b><div class="muted">${w["sets"]||"-"}×${esc(w["reps"]||"-")} | ${esc(w["weight_kg"]||"")}</div></div><button class="btn btn-sm btn-bad" onclick="delRow('workout_plans','${w["id"]}')">حذف</button></div></div>`;
   }
   elById("mWorkouts").innerHTML = wHtml;
 
@@ -573,7 +729,7 @@ async function loadMyClientData(){
   const wRes = await sb.from("workout_plans").select("*").eq("client_id", cid).order("created_at",{ascending:true});
   let wHtml = "";
   for(const w of (wRes["data"] || [])){
-    wHtml += `<div class="item"><b>${esc(w["day_name"]||"تمرين")} — ${esc(w["exercise_name"])}</b><div class="muted">الجولات: ${w["sets"]||"-"} | التكرارات: ${esc(w["reps"]||"-")} | الوزن: ${esc(w["weight_kg"]||"-")}</div>${w["notes"]?`<div class="muted">${esc(w["notes"])}</div>`:""}${renderExMedia(w["media_url"])}</div>`;
+    wHtml += `<div class="item"><div class="ex-row">${getThumbHtml(w["media_url"], w["exercise_name"])}<div style="flex:1"><b>${esc(w["day_name"]||"تمرين")} — ${esc(w["exercise_name"])}</b><div class="muted">الجولات: ${w["sets"]||"-"} | التكرارات: ${esc(w["reps"]||"-")} | الوزن: ${esc(w["weight_kg"]||"-")}</div>${w["notes"]?`<div class="muted">${esc(w["notes"])}</div>`:""}${getExtraMediaLink(w["media_url"])}</div></div></div>`;
   }
   elById("uWorkouts").innerHTML = wHtml || "لا توجد تمارين مضافة بعد.";
 
