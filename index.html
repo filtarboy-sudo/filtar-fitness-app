@@ -58,7 +58,6 @@
     <p>نظام إدارة المتدربين والتدريب الشخصي</p>
   </div>
 
-  <!-- شاشة الدخول والتسجيل -->
   <div id="authView" class="card">
     <div class="tabs">
       <div class="tab active" id="tabLoginBtn" onclick="switchAuth('login')">تسجيل الدخول</div>
@@ -85,7 +84,6 @@
     <div id="authMsg" class="msg"></div>
   </div>
 
-  <!-- شاشة الانتظار أو الرفض -->
   <div id="gateView" class="card hidden" style="text-align:center">
     <h2 id="gateTitle">بانتظار موافقة المدرب</h2>
     <p id="gateDesc" class="muted" style="margin:10px 0">تم استلام طلبك بنجاح، وسيتم تفعيل حسابك فور مراجعة المدرب.</p>
@@ -93,7 +91,6 @@
     <button class="btn" onclick="doLogout()">تسجيل الخروج</button>
   </div>
 
-  <!-- لوحة تحكم المدرب -->
   <div id="coachView" class="hidden">
     <div class="card row" style="justify-content:space-between">
       <div><b style="color:var(--gold)">لوحة تحكم المدرب</b><div class="muted" id="coachWelcome"></div></div>
@@ -164,7 +161,6 @@
     </div>
   </div>
 
-  <!-- لوحة تحكم المتدرب -->
   <div id="clientView" class="hidden">
     <div class="card row" style="justify-content:space-between">
       <div><b style="color:var(--gold)" id="clientWelcome">مرحباً</b><div class="muted" id="clientPhoneLbl"></div></div>
@@ -251,273 +247,311 @@
 </div>
 
 <script>
-const sb = (SUPABASE_KEY && SUPABASE_KEY !== "PASTE_KEY_HERE")
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+let sbClient = null;
+function getSb(){
+  if(sbClient) return sbClient;
+  try {
+    if(window.supabase && SUPABASE_KEY && SUPABASE_KEY !== "PASTE_KEY_HERE"){
+      sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    }
+  } catch(e) { sbClient = null; }
+  return sbClient;
+}
 
-let me = null, authUser = null;
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const cleanPhone = p => (p || "").replace(/\D/g, "");
-const toEmail = p => cleanPhone(p) + "@filtar.app";
+let currentProfile = null;
+let currentAuth = null;
+const elById = function(x){ return document.getElementById(x); };
+const esc = function(s){ return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); };
+const cleanPhone = function(p){ return (p || "").replace(/\D/g, ""); };
+const toEmail = function(p){ return cleanPhone(p) + "@filtar.app"; };
 
-function showMsg(text, ok=false){
-  const m = $("authMsg");
+function showMsg(text, ok){
+  const m = elById("authMsg");
   m.textContent = text;
   m.className = "msg show " + (ok ? "ok" : "err");
 }
 function switchAuth(t){
-  $("tabLoginBtn").classList.toggle("active", t==="login");
-  $("tabRegBtn").classList.toggle("active", t==="reg");
-  $("loginBox").classList.toggle("hidden", t!=="login");
-  $("regBox").classList.toggle("hidden", t!=="reg");
-  $("authMsg").className = "msg";
+  elById("tabLoginBtn").classList.toggle("active", t==="login");
+  elById("tabRegBtn").classList.toggle("active", t==="reg");
+  elById("loginBox").classList.toggle("hidden", t!=="login");
+  elById("regBox").classList.toggle("hidden", t!=="reg");
+  elById("authMsg").className = "msg";
 }
 function hideAll(){
-  ["authView","gateView","coachView","clientView"].forEach(id => $(id).classList.add("hidden"));
+  const views = ["authView","gateView","coachView","clientView"];
+  for(const v of views){ elById(v).classList.add("hidden"); }
 }
 
 async function doRegister(){
-  if(!sb) return showMsg("يرجى وضع مفتاح Supabase في الكود أولاً");
-  const name = $("rName").value.trim(), phone = cleanPhone($("rPhone").value), pass = $("rPass").value;
+  const sb = getSb();
+  if(!sb) return showMsg("تعذر الاتصال بقاعدة البيانات، تأكد من الإنترنت والمفتاح");
+  const name = elById("rName").value.trim();
+  const phone = cleanPhone(elById("rPhone").value);
+  const pass = elById("rPass").value;
   if(!name || phone.length < 9 || pass.length < 6) return showMsg("أدخل الاسم ورقم جوال صحيح وكلمة مرور (6+ أحرف)");
-  const { data, error } = await sb.auth.signUp({ email: toEmail(phone), password: pass });
-  if(error) return showMsg("تعذر التسجيل: " + error.message);
-  const uid = data.user?.id;
+  const res = await sb.auth.signUp({ email: toEmail(phone), password: pass });
+  if(res.error) return showMsg("تعذر التسجيل: " + res.error.message);
+  const dObj = res["data"];
+  const uid = dObj && dObj.user ? dObj.user["id"] : null;
   if(uid){
-    const { error: e2 } = await sb.from("clients").insert({ auth_id: uid, full_name: name, phone, role: "client", status: "pending" });
-    if(e2) return showMsg("خطأ بالحفظ: " + e2.message);
+    const res2 = await sb.from("clients").insert({ auth_id: uid, full_name: name, phone: phone, role: "client", status: "pending" });
+    if(res2.error) return showMsg("خطأ بالحفظ: " + res2.error.message);
   }
   showMsg("تم إنشاء الحساب بنجاح — بانتظار موافقة المدرب", true);
   setTimeout(loadSession, 700);
 }
 
 async function doLogin(){
-  if(!sb) return showMsg("يرجى وضع مفتاح Supabase في الكود أولاً");
-  const phone = cleanPhone($("lPhone").value), pass = $("lPass").value;
+  const sb = getSb();
+  if(!sb) return showMsg("تعذر الاتصال بقاعدة البيانات، تأكد من الإنترنت والمفتاح");
+  const phone = cleanPhone(elById("lPhone").value);
+  const pass = elById("lPass").value;
   if(phone.length < 9 || !pass) return showMsg("أدخل رقم الجوال وكلمة المرور");
-  const { error } = await sb.auth.signInWithPassword({ email: toEmail(phone), password: pass });
-  if(error) return showMsg("بيانات الدخول غير صحيحة");
+  const res = await sb.auth.signInWithPassword({ email: toEmail(phone), password: pass });
+  if(res.error) return showMsg("بيانات الدخول غير صحيحة");
   await loadSession();
 }
 
 async function doLogout(){
+  const sb = getSb();
   if(sb) await sb.auth.signOut();
-  me = null; authUser = null;
-  hideAll(); $("authView").classList.remove("hidden");
+  currentProfile = null; currentAuth = null;
+  hideAll(); elById("authView").classList.remove("hidden");
 }
 
 async function loadSession(){
+  const sb = getSb();
   if(!sb) return;
-  const { [invalid URL] { session } } = await sb.auth.getSession();
-  if(!session){ hideAll(); $("authView").classList.remove("hidden"); return; }
-  authUser = session.user;
-  const { [invalid URL] c } = await sb.from("clients").select("*").eq("auth_id", [invalid URL]).maybeSingle();
-  if(!c){ hideAll(); $("gateView").classList.remove("hidden"); return; }
-  me = c;
+  const sRes = await sb.auth.getSession();
+  const sObj = sRes["data"];
+  const session = sObj ? sObj.session : null;
+  if(!session){ hideAll(); elById("authView").classList.remove("hidden"); return; }
+  currentAuth = session.user;
+  const cRes = await sb.from("clients").select("*").eq("auth_id", currentAuth["id"]).maybeSingle();
+  const c = cRes["data"];
+  if(!c){ hideAll(); elById("gateView").classList.remove("hidden"); return; }
+  currentProfile = c;
   hideAll();
-  if(me.role === "coach" && me.status === "approved"){
-    $("coachView").classList.remove("hidden");
-    $("coachWelcome").textContent = me.full_name;
+  if(currentProfile["role"] === "coach" && currentProfile["status"] === "approved"){
+    elById("coachView").classList.remove("hidden");
+    elById("coachWelcome").textContent = currentProfile["full_name"];
     loadCoachClients(); loadCoachSubs();
-  } else if(me.status === "approved"){
-    $("clientView").classList.remove("hidden");
-    $("clientWelcome").textContent = "مرحباً، " + me.full_name;
-    $("clientPhoneLbl").textContent = [invalid URL];
+  } else if(currentProfile["status"] === "approved"){
+    elById("clientView").classList.remove("hidden");
+    elById("clientWelcome").textContent = "مرحباً، " + currentProfile["full_name"];
+    elById("clientPhoneLbl").textContent = currentProfile["phone"];
     loadMyClientData();
   } else {
-    $("gateView").classList.remove("hidden");
-    $("gateTitle").textContent = me.status === "rejected" ? "تم رفض الطلب" : "بانتظار موافقة المدرب";
-    $("gateDesc").textContent = me.status === "rejected" ? "تواصل مع المدرب عبر واتساب لمراجعة حسابك." : "تم إنشاء حسابك وهو الآن بانتظار موافقة المدرب.";
+    elById("gateView").classList.remove("hidden");
+    elById("gateTitle").textContent = currentProfile["status"] === "rejected" ? "تم رفض الطلب" : "بانتظار موافقة المدرب";
+    elById("gateDesc").textContent = currentProfile["status"] === "rejected" ? "تواصل مع المدرب عبر واتساب لمراجعة حسابك." : "تم إنشاء حسابك وهو الآن بانتظار موافقة المدرب.";
   }
 }
 
 function coachTab(t, el){
-  ["cTabClients","cTabManage","cTabSubs"].forEach(id => $(id).classList.add("hidden"));
-  $(t==="clients"?"cTabClients":t==="manage"?"cTabManage":"cTabSubs").classList.remove("hidden");
-  el.parentElement.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  const tabs = ["cTabClients","cTabManage","cTabSubs"];
+  for(const x of tabs){ elById(x).classList.add("hidden"); }
+  elById(t==="clients"?"cTabClients":t==="manage"?"cTabManage":"cTabSubs").classList.remove("hidden");
+  el.parentElement.querySelectorAll(".tab").forEach(function(x){ x.classList.remove("active"); });
   el.classList.add("active");
 }
 function clientTab(t, el){
-  ["uTabHome","uTabWork","uTabFood","uTabMeas","uTabSub"].forEach(id => $(id).classList.add("hidden"));
-  const map={home:"uTabHome",work:"uTabWork",food:"uTabFood",meas:"uTabMeas",sub:"uTabSub"};
-  $(map[t]).classList.remove("hidden");
-  el.parentElement.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  const tabs = ["uTabHome","uTabWork","uTabFood","uTabMeas","uTabSub"];
+  for(const x of tabs){ elById(x).classList.add("hidden"); }
+  const mapObj = {home:"uTabHome",work:"uTabWork",food:"uTabFood",meas:"uTabMeas",sub:"uTabSub"};
+  elById(mapObj[t]).classList.remove("hidden");
+  el.parentElement.querySelectorAll(".tab").forEach(function(x){ x.classList.remove("active"); });
   el.classList.add("active");
 }
 
 async function loadCoachClients(){
-  const { data } = await sb.from("clients").select("*").neq("role","coach").order("created_at",{ascending:false});
-  const list = data || [];
-  $("clientsList").innerHTML = list.length ? [invalid URL](c => `
-    <div class="item">
-      <div class="row" style="justify-content:space-between">
-        <b>${esc(c.full_name)} (${esc([invalid URL])})</b>
-        <span class="badge b-${c.status}">${c.status==="approved"?"مقبول":c.status==="rejected"?"مرفوض":"بانتظار"}</span>
-      </div>
-      <div class="row">
-        <button class="btn btn-sm btn-ok" onclick="setClientStatus('${[invalid URL]}','approved')">موافقة</button>
-        <button class="btn btn-sm btn-bad" onclick="setClientStatus('${[invalid URL]}','rejected')">رفض</button>
-      </div>
-    </div>`).join("") : "لا يوجد متدربون مسجلون بعد.";
-  $("selClient").innerHTML = `<option value="">-- اختر متدرباً --</option>` +
-    list.filter(c=>c.status==="approved").map(c=>`<option value="${[invalid URL]}" data-auth="${c.auth_id}">${esc(c.full_name)} - ${esc([invalid URL])}</option>`).join("");
+  const sb = getSb();
+  const res = await sb.from("clients").select("*").neq("role","coach").order("created_at",{ascending:false});
+  const list = res["data"] || [];
+  let html = "";
+  let opts = '<option value="">-- اختر متدرباً --</option>';
+  for(const c of list){
+    const st = c["status"];
+    const lbl = st==="approved"?"مقبول":st==="rejected"?"مرفوض":"بانتظار";
+    html += `<div class="item"><div class="row" style="justify-content:space-between"><b>${esc(c["full_name"])} (${esc(c["phone"])})</b><span class="badge b-${st}">${lbl}</span></div><div class="row"><button class="btn btn-sm btn-ok" onclick="setClientStatus('${c["id"]}','approved')">موافقة</button><button class="btn btn-sm btn-bad" onclick="setClientStatus('${c["id"]}','rejected')">رفض</button></div></div>`;
+    if(st === "approved"){
+      opts += `<option value="${c["id"]}">${esc(c["full_name"])} - ${esc(c["phone"])}</option>`;
+    }
+  }
+  elById("clientsList").innerHTML = html || "لا يوجد متدربون مسجلون بعد.";
+  elById("selClient").innerHTML = opts;
 }
 
 async function setClientStatus(id, status){
-  await sb.from("clients").update({ status }).eq("id", id);
+  await getSb().from("clients").update({ status: status }).eq("id", id);
   loadCoachClients();
 }
 
 async function loadManagedClient(){
-  const cid = $("selClient").value;
-  if(!cid){ $("managedArea").classList.add("hidden"); return; }
-  $("managedArea").classList.remove("hidden");
-  const { [invalid URL] prof } = await sb.from("client_profiles").select("*").eq("client_id", cid).maybeSingle();
-  $("mProfileInfo").textContent = prof ? `العمر: ${prof.age||"-"} | الطول: ${prof.height_cm||"-"} سم | الوزن: ${prof.weight_kg||"-"} كجم | الهدف: ${prof.goal||"-"}` : "لم يكمل المتدرب بياناته بعد.";
-  $("mNotes").value = prof?.notes || "";
+  const sb = getSb();
+  const cid = elById("selClient").value;
+  if(!cid){ elById("managedArea").classList.add("hidden"); return; }
+  elById("managedArea").classList.remove("hidden");
+  const pRes = await sb.from("client_profiles").select("*").eq("client_id", cid).maybeSingle();
+  const prof = pRes["data"];
+  elById("mProfileInfo").textContent = prof ? `العمر: ${prof["age"]||"-"} | الطول: ${prof["height_cm"]||"-"} سم | الوزن: ${prof["weight_kg"]||"-"} كجم | الهدف: ${prof["goal"]||"-"}` : "لم يكمل المتدرب بياناته بعد.";
+  elById("mNotes").value = prof && prof["notes"] ? prof["notes"] : "";
 
-  const { [invalid URL] wk } = await sb.from("workout_plans").select("*").eq("client_id", cid).order("created_at",{ascending:false});
-  $("mWorkouts").innerHTML = (wk||[]).map(w=>`<div class="item row" style="justify-content:space-between"><span><b>${esc([invalid URL]_name)}:</b> ${esc(w.exercise_name)} (${w.sets||"-"}×${esc(w.reps||"-")}) ${esc(w.weight_kg||"")}</span><button class="btn btn-sm btn-bad" onclick="delRow('workout_plans','${[invalid URL]}')">حذف</button></div>`).join("");
+  const wRes = await sb.from("workout_plans").select("*").eq("client_id", cid).order("created_at",{ascending:false});
+  let wHtml = "";
+  for(const w of (wRes["data"] || [])){
+    wHtml += `<div class="item row" style="justify-content:space-between"><span><b>${esc(w["day_name"])}:</b> ${esc(w["exercise_name"])} (${w["sets"]||"-"}×${esc(w["reps"]||"-")}) ${esc(w["weight_kg"]||"")}</span><button class="btn btn-sm btn-bad" onclick="delRow('workout_plans','${w["id"]}')">حذف</button></div>`;
+  }
+  elById("mWorkouts").innerHTML = wHtml;
 
-  const { [invalid URL] nt } = await sb.from("nutrition_plans").select("*").eq("client_id", cid).order("created_at",{ascending:false});
-  $("mNutrition").innerHTML = (nt||[]).map(n=>`<div class="item row" style="justify-content:space-between"><span><b>${esc(n.meal_title)}:</b> ${n.calories||0} سعرة | ${n.protein_g||0} جم بروتين</span><button class="btn btn-sm btn-bad" onclick="delRow('nutrition_plans','${[invalid URL]}')">حذف</button></div>`).join("");
+  const nRes = await sb.from("nutrition_plans").select("*").eq("client_id", cid).order("created_at",{ascending:false});
+  let nHtml = "";
+  for(const n of (nRes["data"] || [])){
+    nHtml += `<div class="item row" style="justify-content:space-between"><span><b>${esc(n["meal_title"])}:</b> ${n["calories"]||0} سعرة | ${n["protein_g"]||0} جم بروتين</span><button class="btn btn-sm btn-bad" onclick="delRow('nutrition_plans','${n["id"]}')">حذف</button></div>`;
+  }
+  elById("mNutrition").innerHTML = nHtml;
 
-  const { [invalid URL] ms } = await sb.from("measurements").select("*").eq("client_id", cid).order("recorded_at",{ascending:false});
-  $("mMeasurements").innerHTML = await renderMeasurements(ms || []);
+  const mRes = await sb.from("measurements").select("*").eq("client_id", cid).order("recorded_at",{ascending:false});
+  elById("mMeasurements").innerHTML = await renderMeasurements(mRes["data"] || []);
 }
 
 async function saveCoachNotes(){
-  const cid = $("selClient").value; if(!cid) return;
-  await sb.from("client_profiles").upsert({ client_id: cid, notes: $("mNotes").value, updated_at: new Date().toISOString() });
+  const cid = elById("selClient").value; if(!cid) return;
+  await getSb().from("client_profiles").upsert({ client_id: cid, notes: elById("mNotes").value, updated_at: new Date().toISOString() });
   alert("تم حفظ الملاحظات");
 }
 async function addWorkout(){
-  const cid = $("selClient").value; if(!cid || !$("wName").value.trim()) return;
-  await sb.from("workout_plans").insert({
-    client_id: cid, day_name: $("wDay").value, exercise_name: $("wName").value,
-    sets: +$("wSets").value||null, reps: $("wReps").value, weight_kg: $("wWeight").value,
-    media_url: $("wMedia").value, notes: $("wNotes").value
+  const cid = elById("selClient").value; if(!cid || !elById("wName").value.trim()) return;
+  await getSb().from("workout_plans").insert({
+    client_id: cid, day_name: elById("wDay").value, exercise_name: elById("wName").value,
+    sets: +elById("wSets").value||null, reps: elById("wReps").value, weight_kg: elById("wWeight").value,
+    media_url: elById("wMedia").value, notes: elById("wNotes").value
   });
-  ["wDay","wName","wSets","wReps","wWeight","wMedia","wNotes"].forEach(i=>$(i).value="");
+  for(const i of ["wDay","wName","wSets","wReps","wWeight","wMedia","wNotes"]){ elById(i).value=""; }
   loadManagedClient();
 }
 async function addNutrition(){
-  const cid = $("selClient").value; if(!cid || !$("nTitle").value.trim()) return;
-  await sb.from("nutrition_plans").insert({
-    client_id: cid, meal_title: $("nTitle").value, calories: +$("nCal").value||0,
-    protein_g: +$("nPro").value||0, carbs_g: +$("nCarb").value||0, fats_g: +$("nFat").value||0,
-    details: $("nDetails").value
+  const cid = elById("selClient").value; if(!cid || !elById("nTitle").value.trim()) return;
+  await getSb().from("nutrition_plans").insert({
+    client_id: cid, meal_title: elById("nTitle").value, calories: +elById("nCal").value||0,
+    protein_g: +elById("nPro").value||0, carbs_g: +elById("nCarb").value||0, fats_g: +elById("nFat").value||0,
+    details: elById("nDetails").value
   });
-  ["nTitle","nCal","nPro","nCarb","nFat","nDetails"].forEach(i=>$(i).value="");
+  for(const i of ["nTitle","nCal","nPro","nCarb","nFat","nDetails"]){ elById(i).value=""; }
   loadManagedClient();
 }
 async function delRow(table, id){
-  await sb.from(table).delete().eq("id", id);
+  await getSb().from(table).delete().eq("id", id);
   loadManagedClient();
 }
 
 async function loadCoachSubs(){
-  const { data } = await sb.from("subscriptions").select("*, clients(full_name, phone)").order("created_at",{ascending:false});
-  $("coachSubsList").innerHTML = (data||[]).length ? [invalid URL](s=>`
-    <div class="item">
-      <div class="row" style="justify-content:space-between">
-        <b>${esc(s.clients?.full_name)} - ${esc(s.plan_name)} (${s.amount_sar||0} ريال)</b>
-        <span class="badge b-${s.payment_status}">${s.payment_status==="confirmed"?"مؤكد":s.payment_status==="rejected"?"مرفوض":"بانتظار"}</span>
-      </div>
-      <div class="muted">الطريقة: ${s.payment_method==="online"?"دفع إلكتروني":"تحويل بنكي"} | المرجع: ${esc(s.receipt_note||"-")}</div>
-      <div class="row">
-        <button class="btn btn-sm btn-ok" onclick="setSubStatus('${[invalid URL]}','confirmed')">تأكيد</button>
-        <button class="btn btn-sm btn-bad" onclick="setSubStatus('${s.id}','rejected')">رفض</button>
-      </div>
-    </div>`).join("") : "لا توجد اشتراكات بعد.";
+  const res = await getSb().from("subscriptions").select("*, clients(full_name, phone)").order("created_at",{ascending:false});
+  let html = "";
+  for(const s of (res["data"] || [])){
+    const st = s["payment_status"];
+    const lbl = st==="confirmed"?"مؤكد":st==="rejected"?"مرفوض":"بانتظار";
+    const cname = s["clients"] ? s["clients"]["full_name"] : "";
+    html += `<div class="item"><div class="row" style="justify-content:space-between"><b>${esc(cname)} - ${esc(s["plan_name"])} (${s["amount_sar"]||0} ريال)</b><span class="badge b-${st}">${lbl}</span></div><div class="muted">الطريقة: ${s["payment_method"]==="online"?"دفع إلكتروني":"تحويل بنكي"} | المرجع: ${esc(s["receipt_note"]||"-")}</div><div class="row"><button class="btn btn-sm btn-ok" onclick="setSubStatus('${s["id"]}','confirmed')">تأكيد</button><button class="btn btn-sm btn-bad" onclick="setSubStatus('${s["id"]}','rejected')">رفض</button></div></div>`;
+  }
+  elById("coachSubsList").innerHTML = html || "لا توجد اشتراكات بعد.";
 }
 async function setSubStatus(id, payment_status){
   const today = new Date().toISOString().slice(0,10);
-  await sb.from("subscriptions").update({ payment_status, start_date: payment_status==="confirmed"?today:null }).eq("id", id);
+  await getSb().from("subscriptions").update({ payment_status: payment_status, start_date: payment_status==="confirmed"?today:null }).eq("id", id);
   loadCoachSubs();
 }
 
 async function loadMyClientData(){
-  const { [invalid URL] prof } = await sb.from("client_profiles").select("*").eq("client_id", [invalid URL]).maybeSingle();
+  const sb = getSb();
+  const cid = currentProfile["id"];
+  const pRes = await sb.from("client_profiles").select("*").eq("client_id", cid).maybeSingle();
+  const prof = pRes["data"];
   if(prof){
-    $("pAge").value = prof.age||""; $("pHeight").value = prof.height_cm||"";
-    $("pWeight").value = prof.weight_kg||""; $("pGoal").value = prof.goal||""; $("pLevel").value = prof.level||"";
-    $("coachNotesBox").textContent = prof.notes ? "ملاحظات المدرب: " + prof.notes : "لا توجد ملاحظات من المدرب حالياً.";
+    elById("pAge").value = prof["age"]||""; elById("pHeight").value = prof["height_cm"]||"";
+    elById("pWeight").value = prof["weight_kg"]||""; elById("pGoal").value = prof["goal"]||""; elById("pLevel").value = prof["level"]||"";
+    elById("coachNotesBox").textContent = prof["notes"] ? "ملاحظات المدرب: " + prof["notes"] : "لا توجد ملاحظات من المدرب حالياً.";
   }
-  const { [invalid URL] wk } = await sb.from("workout_plans").select("*").eq("client_id", [invalid URL]).order("created_at",{ascending:true});
-  $("uWorkouts").innerHTML = (wk||[]).length ? [invalid URL](w=>`
-    <div class="item">
-      <b>${esc([invalid URL]_name||"تمرين")} — ${esc(w.exercise_name)}</b>
-      <div class="muted">الجولات: ${w.sets||"-"} | التكرارات: ${esc(w.reps||"-")} | الوزن: ${esc(w.weight_kg||"-")}</div>
-      ${w.notes?`<div class="muted">${esc(w.notes)}</div>`:""}
-      ${w.media_url?`<a class="btn btn-sm btn-ghost" href="${esc([invalid URL]_url)}" target="_blank" style="display:inline-block;text-decoration:none">عرض صورة / فيديو التمرين</a>`:""}
-    </div>`).join("") : "لا توجد تمارين مضافة بعد.";
 
-  const { [invalid URL] nt } = await sb.from("nutrition_plans").select("*").eq("client_id", [invalid URL]).order("created_at",{ascending:true});
-  let totalCal = 0, totalPro = 0;
-  $("uNutrition").innerHTML = (nt||[]).length ? [invalid URL](n=>{
-    totalCal += (n.calories||0); totalPro += (n.protein_g||0);
-    return `<div class="item"><b>${esc(n.meal_title)}</b><div class="muted">${n.calories||0} سعرة | بروتين ${n.protein_g||0} جم | كارب ${n.carbs_g||0} جم | دهون ${n.fats_g||0} جم</div>${n.details?`<div style="margin-top:4px">${esc(n.details)}</div>`:""}</div>`;
-  }).join("") : "لا توجد وجبات مضافة بعد.";
-  $("kpiCal").textContent = totalCal;
-  $("kpiPro").textContent = totalPro + " جم";
+  const wRes = await sb.from("workout_plans").select("*").eq("client_id", cid).order("created_at",{ascending:true});
+  let wHtml = "";
+  for(const w of (wRes["data"] || [])){
+    wHtml += `<div class="item"><b>${esc(w["day_name"]||"تمرين")} — ${esc(w["exercise_name"])}</b><div class="muted">الجولات: ${w["sets"]||"-"} | التكرارات: ${esc(w["reps"]||"-")} | الوزن: ${esc(w["weight_kg"]||"-")}</div>${w["notes"]?`<div class="muted">${esc(w["notes"])}</div>`:""}${w["media_url"]?`<a class="btn btn-sm btn-ghost" href="${esc(w["media_url"])}" target="_blank" style="display:inline-block;text-decoration:none">عرض صورة / فيديو التمرين</a>`:""}</div>`;
+  }
+  elById("uWorkouts").innerHTML = wHtml || "لا توجد تمارين مضافة بعد.";
 
-  const { [invalid URL] ms } = await sb.from("measurements").select("*").eq("client_id", [invalid URL]).order("recorded_at",{ascending:false});
-  $("uMeasurements").innerHTML = await renderMeasurements(ms || []);
+  const nRes = await sb.from("nutrition_plans").select("*").eq("client_id", cid).order("created_at",{ascending:true});
+  let totalCal = 0, totalPro = 0, nHtml = "";
+  for(const n of (nRes["data"] || [])){
+    totalCal += (n["calories"]||0); totalPro += (n["protein_g"]||0);
+    nHtml += `<div class="item"><b>${esc(n["meal_title"])}</b><div class="muted">${n["calories"]||0} سعرة | بروتين ${n["protein_g"]||0} جم | كارب ${n["carbs_g"]||0} جم | دهون ${n["fats_g"]||0} جم</div>${n["details"]?`<div style="margin-top:4px">${esc(n["details"])}</div>`:""}</div>`;
+  }
+  elById("uNutrition").innerHTML = nHtml || "لا توجد وجبات مضافة بعد.";
+  elById("kpiCal").textContent = totalCal;
+  elById("kpiPro").textContent = totalPro + " جم";
 
-  const { [invalid URL] subs } = await sb.from("subscriptions").select("*").eq("client_id", [invalid URL]).order("created_at",{ascending:false});
-  $("uSubsList").innerHTML = (subs||[]).length ? [invalid URL](s=>`
-    <div class="item row" style="justify-content:space-between">
-      <div><b>${esc(s.plan_name)} (${s.amount_sar||0} ريال)</b><div class="muted">${esc(s.receipt_note||"")}</div></div>
-      <span class="badge b-${s.payment_status}">${s.payment_status==="confirmed"?"مؤكد":s.payment_status==="rejected"?"مرفوض":"بانتظار التأكيد"}</span>
-    </div>`).join("") : "لا توجد اشتراكات مسجلة.";
+  const mRes = await sb.from("measurements").select("*").eq("client_id", cid).order("recorded_at",{ascending:false});
+  elById("uMeasurements").innerHTML = await renderMeasurements(mRes["data"] || []);
+
+  const sRes = await sb.from("subscriptions").select("*").eq("client_id", cid).order("created_at",{ascending:false});
+  let sHtml = "";
+  for(const s of (sRes["data"] || [])){
+    const st = s["payment_status"];
+    const lbl = st==="confirmed"?"مؤكد":st==="rejected"?"مرفوض":"بانتظار التأكيد";
+    sHtml += `<div class="item row" style="justify-content:space-between"><div><b>${esc(s["plan_name"])} (${s["amount_sar"]||0} ريال)</b><div class="muted">${esc(s["receipt_note"]||"")}</div></div><span class="badge b-${st}">${lbl}</span></div>`;
+  }
+  elById("uSubsList").innerHTML = sHtml || "لا توجد اشتراكات مسجلة.";
 }
 
 async function saveMyProfile(){
-  await sb.from("client_profiles").upsert({
-    client_id: [invalid URL], age: +$("pAge").value||null, height_cm: +$("pHeight").value||null,
-    weight_kg: +$("pWeight").value||null, goal: $("pGoal").value, level: $("pLevel").value,
+  await getSb().from("client_profiles").upsert({
+    client_id: currentProfile["id"], age: +elById("pAge").value||null, height_cm: +elById("pHeight").value||null,
+    weight_kg: +elById("pWeight").value||null, goal: elById("pGoal").value, level: elById("pLevel").value,
     updated_at: new Date().toISOString()
   });
   alert("تم حفظ بياناتك");
 }
 
 async function saveMeasurement(){
+  const sb = getSb();
   let photo_url = null;
-  const file = $("msPhoto").files[0];
+  const file = elById("msPhoto").files[0];
   if(file){
-    const path = `${[invalid URL]}/${[invalid URL]()}.jpg`;
-    const { error } = await sb.storage.from("progress-photos").upload(path, file);
-    if(!error) photo_url = path;
+    const path = `${currentAuth["id"]}/${new Date().getTime()}.jpg`;
+    const upRes = await sb.storage.from("progress-photos").upload(path, file);
+    if(!upRes.error) photo_url = path;
   }
   await sb.from("measurements").insert({
-    client_id: [invalid URL], weight_kg: +$("msW").value||null, waist_cm: +$("msWaist").value||null,
-    chest_cm: +$("msChest").value||null, arm_cm: +$("msArm").value||null,
-    thigh_cm: +$("msThigh").value||null, body_fat_pct: +$("msFat").value||null, photo_url
+    client_id: currentProfile["id"], weight_kg: +elById("msW").value||null, waist_cm: +elById("msWaist").value||null,
+    chest_cm: +elById("msChest").value||null, arm_cm: +elById("msArm").value||null,
+    thigh_cm: +elById("msThigh").value||null, body_fat_pct: +elById("msFat").value||null, photo_url: photo_url
   });
-  ["msW","msWaist","msChest","msArm","msThigh","msFat","msPhoto"].forEach(i=>$(i).value="");
+  for(const i of ["msW","msWaist","msChest","msArm","msThigh","msFat","msPhoto"]){ elById(i).value=""; }
   loadMyClientData();
 }
 
 async function renderMeasurements(list){
+  const sb = getSb();
   if(!list.length) return "لا توجد قياسات مسجلة.";
-  const rows = await Promise.all([invalid URL](async m => {
+  let html = "";
+  for(const m of list){
     let imgHtml = "";
-    if([invalid URL]_url){
-      const { data } = await sb.storage.from("progress-photos").createSignedUrl([invalid URL]_url, 3600);
-      if(data?.signedUrl) imgHtml = `<img class="photo" src="${data.signedUrl}">`;
+    if(m["photo_url"]){
+      const signed = await sb.storage.from("progress-photos").createSignedUrl(m["photo_url"], 3600);
+      const sData = signed["data"];
+      if(sData && sData.signedUrl) imgHtml = `<img class="photo" src="${sData.signedUrl}">`;
     }
-    return `<div class="item"><div><b>الوزن: ${m.weight_kg||"-"} كجم</b> <span class="muted">(${(m.recorded_at||"").slice(0,10)})</span></div><div class="muted">خصر: ${m.waist_cm||"-"} | صدر: ${m.chest_cm||"-"} | ذراع: ${m.arm_cm||"-"} | فخذ: ${m.thigh_cm||"-"} | دهون: ${m.body_fat_pct||"-"}%</div>${imgHtml}</div>`;
-  }));
-  return rows.join("");
+    html += `<div class="item"><div><b>الوزن: ${m["weight_kg"]||"-"} كجم</b> <span class="muted">(${(m["recorded_at"]||"").slice(0,10)})</span></div><div class="muted">خصر: ${m["waist_cm"]||"-"} | صدر: ${m["chest_cm"]||"-"} | ذراع: ${m["arm_cm"]||"-"} | فخذ: ${m["thigh_cm"]||"-"} | دهون: ${m["body_fat_pct"]||"-"}%</div>${imgHtml}</div>`;
+  }
+  return html;
 }
 
 async function submitSub(){
-  await sb.from("subscriptions").insert({
-    client_id: [invalid URL], plan_name: $("sPlan").value, amount_sar: +$("sAmount").value||0,
-    payment_method: $("sMethod").value, receipt_note: $("sNote").value, payment_status: "pending"
+  await getSb().from("subscriptions").insert({
+    client_id: currentProfile["id"], plan_name: elById("sPlan").value, amount_sar: +elById("sAmount").value||0,
+    payment_method: elById("sMethod").value, receipt_note: elById("sNote").value, payment_status: "pending"
   });
-  $("sNote").value = "";
+  elById("sNote").value = "";
   alert("تم إرسال طلب الاشتراك وبانتظار تأكيد المدرب");
   loadMyClientData();
 }
