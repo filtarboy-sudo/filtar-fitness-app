@@ -2,166 +2,527 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#10100e">
-  <title>FILTAR FITNESS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0d0d0b">
+  <title>FILTAR FITNESS APP</title>
+  <script>
+    const SUPABASE_URL = "https://quexjqnlylgkfysgtvoj.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_8Sh4_DwWZaviHJ3df_be6w_oiaaHpiV";
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root{--gold:#d7ad55;--bg:#10100e;--panel:#1b1b18;--muted:#aaa69c;--line:#37352f}
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#28251b 0,#10100e 48%);color:#f7f4ec;font-family:Tahoma,Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:22px}
-    .wrap{width:100%;max-width:440px}
-    .brand{text-align:center;margin-bottom:22px}
-    .mark{width:66px;height:66px;border:2px solid var(--gold);border-radius:18px;display:grid;place-items:center;margin:0 auto 12px;color:var(--gold);font-weight:900;font-size:25px;transform:rotate(-3deg)}
-    h1{margin:0;color:var(--gold);font-size:27px;letter-spacing:1px}
-    .tag{color:#ddd7c9;margin-top:8px;font-size:14px}
-    .card{background:rgba(27,27,24,.96);border:1px solid #4a402b;border-radius:20px;padding:24px;box-shadow:0 18px 55px #0008}
-    h2{font-size:21px;margin:0 0 7px}
-    .sub{color:var(--muted);font-size:13px;line-height:1.7;margin:0 0 20px}
-    label{display:block;font-size:13px;color:#e9dfc8;margin:14px 0 7px}
-    input{width:100%;background:#11110f;border:1px solid var(--line);border-radius:11px;padding:14px;color:white;font-size:16px;outline:none}
-    input:focus{border-color:var(--gold);box-shadow:0 0 0 2px #d7ad5522}
-    button{width:100%;border:0;border-radius:11px;padding:14px;margin-top:16px;background:linear-gradient(110deg,#b98b35,#f0d18a);color:#17130b;font-size:15px;font-weight:700;cursor:pointer}
-    button.secondary{background:#29271f;color:#f3dfb0;border:1px solid #67542e;margin-top:10px}
-    button:disabled{opacity:.55;cursor:not-allowed}
-    .switch{text-align:center;color:var(--muted);font-size:13px;margin-top:18px}
-    .switch a{color:var(--gold);text-decoration:none;font-weight:bold;cursor:pointer}
-    .notice{display:none;border-radius:10px;padding:12px;margin-top:15px;font-size:13px;line-height:1.7;background:#29271f;border:1px solid #65542f;color:#f1dfb7}
-    .notice.show{display:block}
-    .demo{font-size:12px;color:#c5bda9;background:#141411;border:1px dashed #5d4c2d;border-radius:10px;padding:11px;margin-top:16px;line-height:1.8}
+    :root{--bg:#0d0d0b;--panel:#151511;--card:#1c1b16;--gold:#d5ad63;--gold2:#f0d59d;--white:#f5f2ea;--muted:#a6a095;--ok:#2ecc71;--bad:#e74c3c;--warn:#f39c12;--border:rgba(213,173,99,.25)}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif}
+    body{background:var(--bg);color:var(--white);min-height:100vh;padding-bottom:32px}
+    .wrap{max-width:520px;margin:0 auto;padding:16px}
+    .brand{text-align:center;padding:18px 12px;border:1px solid var(--border);border-radius:16px;background:var(--panel);margin-bottom:16px}
+    .brand h1{color:var(--gold);font-size:22px;font-weight:800;letter-spacing:1px}
+    .brand p{color:var(--muted);font-size:13px;margin-top:4px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px}
+    .card h2,.card h3{color:var(--gold2);font-size:16px;margin-bottom:10px}
+    label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+    input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--white);font-size:14px;outline:none}
+    input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+    .btn{width:100%;padding:12px;border:none;border-radius:10px;background:var(--gold);color:#0d0d0b;font-weight:800;font-size:15px;cursor:pointer;margin-top:12px}
+    .btn-sm{width:auto;padding:7px 12px;font-size:13px;margin-top:6px}
+    .btn-ghost{background:transparent;color:var(--gold);border:1px solid var(--border)}
+    .btn-ok{background:var(--ok);color:#0d0d0b}
+    .btn-bad{background:var(--bad);color:#fff}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px}
+    .tab{flex:1;min-width:85px;padding:9px 8px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--muted);font-size:13px;font-weight:700;text-align:center;cursor:pointer;white-space:nowrap}
+    .tab.active{background:var(--gold);color:#0d0d0b;border-color:var(--gold)}
+    .badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700}
+    .b-pending{background:rgba(243,156,18,.2);color:var(--warn)}
+    .b-approved,.b-confirmed{background:rgba(46,204,113,.2);color:var(--ok)}
+    .b-rejected{background:rgba(231,76,60,.2);color:var(--bad)}
+    .item{background:var(--panel);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:12px;margin-bottom:10px}
+    .muted{color:var(--muted);font-size:13px}
+    .msg{padding:10px 12px;border-radius:10px;font-size:13px;margin-top:10px;display:none}
+    .msg.show{display:block}
+    .msg.err{background:rgba(231,76,60,.18);border:1px solid var(--bad);color:#ffb3ab}
+    .msg.ok{background:rgba(46,204,113,.18);border:1px solid var(--ok);color:#b8f7d0}
     .hidden{display:none!important}
-    .phone-row{display:flex;gap:8px}
-    .phone-row .prefix{width:92px;text-align:center;color:var(--gold);font-weight:bold}
-    .phone-row input:last-child{flex:1;min-width:0}
-    .foot{text-align:center;color:#777368;font-size:11px;margin-top:18px;line-height:1.7}
+    .photo{width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid var(--border)}
+    .kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+    .kpi{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center}
+    .kpi b{display:block;color:var(--gold);font-size:18px}
+    .kpi span{font-size:12px;color:var(--muted)}
   </style>
 </head>
 <body>
-  <main class="wrap">
-    <header class="brand">
-      <div class="mark">FF</div>
-      <h1>FILTAR FITNESS</h1>
-      <div class="tag">رحلتك نحو جسم أقوى تبدأ هنا</div>
-    </header>
+<div class="wrap">
+  <div class="brand">
+    <h1>FILTAR FITNESS</h1>
+    <p>نظام إدارة المتدربين والتدريب الشخصي</p>
+  </div>
 
-    <section class="card" id="registerView">
-      <h2>إنشاء حساب تجريبي</h2>
-      <p class="sub">سجّل بياناتك واختبر التحقق برمز تجريبي. لا يتم إرسال رسائل SMS في هذه النسخة.</p>
-      <label for="fullName">الاسم الكامل</label>
-      <input id="fullName" type="text" autocomplete="name" placeholder="اكتب اسمك الكامل">
-      <label for="phone">رقم الجوال</label>
-      <div class="phone-row">
-        <input class="prefix" value="+966" aria-label="مفتاح الدولة" readonly>
-        <input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="5XXXXXXXX">
+  <!-- شاشة الدخول والتسجيل -->
+  <div id="authView" class="card">
+    <div class="tabs">
+      <div class="tab active" id="tabLoginBtn" onclick="switchAuth('login')">تسجيل الدخول</div>
+      <div class="tab" id="tabRegBtn" onclick="switchAuth('reg')">حساب جديد</div>
+    </div>
+
+    <div id="loginBox">
+      <label>رقم الجوال</label>
+      <input id="lPhone" type="tel" placeholder="05xxxxxxxx">
+      <label>كلمة المرور</label>
+      <input id="lPass" type="password" placeholder="••••••">
+      <button class="btn" onclick="doLogin()">دخول</button>
+    </div>
+
+    <div id="regBox" class="hidden">
+      <label>الاسم الكامل</label>
+      <input id="rName" type="text" placeholder="مثال: أحمد محمد">
+      <label>رقم الجوال</label>
+      <input id="rPhone" type="tel" placeholder="05xxxxxxxx">
+      <label>كلمة المرور (6 أحرف أو أرقام على الأقل)</label>
+      <input id="rPass" type="password" placeholder="••••••">
+      <button class="btn" onclick="doRegister()">إنشاء حساب</button>
+    </div>
+    <div id="authMsg" class="msg"></div>
+  </div>
+
+  <!-- شاشة الانتظار أو الرفض -->
+  <div id="gateView" class="card hidden" style="text-align:center">
+    <h2 id="gateTitle">بانتظار موافقة المدرب</h2>
+    <p id="gateDesc" class="muted" style="margin:10px 0">تم استلام طلبك بنجاح، وسيتم تفعيل حسابك فور مراجعة المدرب.</p>
+    <a class="btn btn-ghost" href="https://wa.me/966548836046" target="_blank" style="display:block;text-decoration:none">تواصل مع المدرب واتساب</a>
+    <button class="btn" onclick="doLogout()">تسجيل الخروج</button>
+  </div>
+
+  <!-- لوحة تحكم المدرب -->
+  <div id="coachView" class="hidden">
+    <div class="card row" style="justify-content:space-between">
+      <div><b style="color:var(--gold)">لوحة تحكم المدرب</b><div class="muted" id="coachWelcome"></div></div>
+      <button class="btn btn-sm btn-ghost" onclick="doLogout()">خروج</button>
+    </div>
+    <div class="tabs">
+      <div class="tab active" onclick="coachTab('clients',this)">المتدربون</div>
+      <div class="tab" onclick="coachTab('manage',this)">إدارة متدرب</div>
+      <div class="tab" onclick="coachTab('subs',this)">الاشتراكات</div>
+    </div>
+
+    <div id="cTabClients" class="card">
+      <h2>حسابات المتدربين</h2>
+      <div id="clientsList" class="muted">جاري التحميل...</div>
+    </div>
+
+    <div id="cTabManage" class="card hidden">
+      <h2>اختر متدرباً لإدارته</h2>
+      <select id="selClient" onchange="loadManagedClient()"></select>
+      <div id="managedArea" class="hidden" style="margin-top:12px">
+        <div class="item">
+          <h3>البيانات الشخصية</h3>
+          <div id="mProfileInfo" class="muted"></div>
+          <label>ملاحظات المدرب للمتدرب</label>
+          <textarea id="mNotes" rows="2"></textarea>
+          <button class="btn btn-sm" onclick="saveCoachNotes()">حفظ الملاحظات</button>
+        </div>
+
+        <div class="item">
+          <h3>إضافة تمرين</h3>
+          <input id="wDay" placeholder="اليوم (مثال: اليوم 1 - صدر)">
+          <input id="wName" placeholder="اسم التمرين" style="margin-top:6px">
+          <div class="row" style="margin-top:6px">
+            <input id="wSets" type="number" placeholder="الجولات" style="flex:1">
+            <input id="wReps" placeholder="التكرارات" style="flex:1">
+            <input id="wWeight" placeholder="الوزن كجم" style="flex:1">
+          </div>
+          <input id="wMedia" placeholder="رابط صورة أو فيديو التمرين (اختياري)" style="margin-top:6px">
+          <input id="wNotes" placeholder="ملاحظة التمرين" style="margin-top:6px">
+          <button class="btn btn-sm" onclick="addWorkout()">إضافة للجدول</button>
+          <div id="mWorkouts" style="margin-top:10px"></div>
+        </div>
+
+        <div class="item">
+          <h3>إضافة وجبة تغذية</h3>
+          <input id="nTitle" placeholder="اسم الوجبة (مثال: الفطور)">
+          <div class="row" style="margin-top:6px">
+            <input id="nCal" type="number" placeholder="سعرات" style="flex:1">
+            <input id="nPro" type="number" placeholder="بروتين جم" style="flex:1">
+            <input id="nCarb" type="number" placeholder="كارب جم" style="flex:1">
+            <input id="nFat" type="number" placeholder="دهون جم" style="flex:1">
+          </div>
+          <textarea id="nDetails" rows="2" placeholder="تفاصيل الوجبة" style="margin-top:6px"></textarea>
+          <button class="btn btn-sm" onclick="addNutrition()">إضافة وجبة</button>
+          <div id="mNutrition" style="margin-top:10px"></div>
+        </div>
+
+        <div class="item">
+          <h3>القياسات وصور التقدم</h3>
+          <div id="mMeasurements" class="muted"></div>
+        </div>
       </div>
-      <label for="password">كلمة المرور</label>
-      <input id="password" type="password" autocomplete="new-password" placeholder="6 أحرف على الأقل">
-      <button id="sendCodeBtn" type="button">متابعة وإظهار رمز الاختبار</button>
+    </div>
 
-      <div id="otpArea" class="hidden">
-        <label for="otp">رمز التحقق</label>
-        <input id="otp" type="text" inputmode="numeric" maxlength="6" placeholder="أدخل الرمز المكوّن من 6 أرقام">
-        <button id="verifyBtn" type="button">تأكيد الرمز وإنشاء الحساب</button>
+    <div id="cTabSubs" class="card hidden">
+      <h2>طلبات الاشتراكات والمدفوعات</h2>
+      <div id="coachSubsList" class="muted">جاري التحميل...</div>
+    </div>
+  </div>
+
+  <!-- لوحة تحكم المتدرب -->
+  <div id="clientView" class="hidden">
+    <div class="card row" style="justify-content:space-between">
+      <div><b style="color:var(--gold)" id="clientWelcome">مرحباً</b><div class="muted" id="clientPhoneLbl"></div></div>
+      <button class="btn btn-sm btn-ghost" onclick="doLogout()">خروج</button>
+    </div>
+    <div class="tabs">
+      <div class="tab active" onclick="clientTab('home',this)">ملفي</div>
+      <div class="tab" onclick="clientTab('work',this)">التمارين</div>
+      <div class="tab" onclick="clientTab('food',this)">التغذية</div>
+      <div class="tab" onclick="clientTab('meas',this)">القياسات</div>
+      <div class="tab" onclick="clientTab('sub',this)">الاشتراك</div>
+    </div>
+
+    <div id="uTabHome" class="card">
+      <h2>ملخص اليوم والبيانات</h2>
+      <div class="kpi-grid">
+        <div class="kpi"><b id="kpiCal">0</b><span>السعرات المستهدفة</span></div>
+        <div class="kpi"><b id="kpiPro">0 جم</b><span>البروتين المستهدف</span></div>
       </div>
-      <div id="registerMessage" class="notice"></div>
-      <div class="demo">رمز التحقق التجريبي: <strong style="color:#f0d18a">123456</strong><br>هذه نسخة اختبار فقط؛ لا تستخدم كلمة مرور حقيقية.</div>
-      <div class="switch">لديك حساب تجريبي؟ <a id="showLogin">تسجيل الدخول</a></div>
-    </section>
-
-    <section class="card hidden" id="loginView">
-      <h2>تسجيل الدخول</h2>
-      <p class="sub">استخدم رقم الجوال وكلمة المرور اللذين أنشأت بهما الحساب التجريبي على هذا الجهاز.</p>
-      <label for="loginPhone">رقم الجوال</label>
-      <div class="phone-row">
-        <input class="prefix" value="+966" aria-label="مفتاح الدولة" readonly>
-        <input id="loginPhone" type="tel" inputmode="numeric" placeholder="5XXXXXXXX">
+      <div id="coachNotesBox" class="item muted">لا توجد ملاحظات من المدرب حالياً.</div>
+      <h3>بيانات الجسم</h3>
+      <div class="row">
+        <input id="pAge" type="number" placeholder="العمر" style="flex:1">
+        <input id="pHeight" type="number" placeholder="الطول سم" style="flex:1">
+        <input id="pWeight" type="number" placeholder="الوزن كجم" style="flex:1">
       </div>
-      <label for="loginPassword">كلمة المرور</label>
-      <input id="loginPassword" type="password" placeholder="كلمة المرور">
-      <button id="loginBtn" type="button">تسجيل الدخول</button>
-      <div id="loginMessage" class="notice"></div>
-      <div class="switch">ليس لديك حساب؟ <a id="showRegister">إنشاء حساب</a></div>
-    </section>
+      <input id="pGoal" placeholder="الهدف (تضخيم / تنشيف / لياقة)" style="margin-top:6px">
+      <input id="pLevel" placeholder="المستوى (مبتدئ / متوسط / متقدم)" style="margin-top:6px">
+      <button class="btn btn-sm" onclick="saveMyProfile()">حفظ بياناتي</button>
+    </div>
 
-    <section class="card hidden" id="statusView">
-      <h2>تم إنشاء الحساب التجريبي</h2>
-      <p class="sub" id="welcomeText"></p>
-      <div class="notice show">حالة الحساب: <strong>بانتظار موافقة المدرب</strong><br>هذه حالة تجريبية للواجهة فقط. الموافقة الفعلية ستُربط بقاعدة البيانات لاحقاً.</div>
-      <button class="secondary" id="logoutBtn" type="button">تسجيل الخروج</button>
-    </section>
-    <div class="foot">FILTAR FITNESS · نسخة تجريبية محلية<br>لا تحفظ بيانات حقيقية أو حساسة في هذه النسخة.</div>
-  </main>
+    <div id="uTabWork" class="card hidden">
+      <h2>جدول التمارين</h2>
+      <div id="uWorkouts" class="muted">لا توجد تمارين مضافة بعد.</div>
+    </div>
+
+    <div id="uTabFood" class="card hidden">
+      <h2>خطة التغذية</h2>
+      <div id="uNutrition" class="muted">لا توجد وجبات مضافة بعد.</div>
+    </div>
+
+    <div id="uTabMeas" class="card hidden">
+      <h2>تسجيل القياسات وصورة التقدم</h2>
+      <div class="row">
+        <input id="msW" type="number" step="0.1" placeholder="الوزن كجم" style="flex:1">
+        <input id="msWaist" type="number" step="0.1" placeholder="الخصر سم" style="flex:1">
+      </div>
+      <div class="row" style="margin-top:6px">
+        <input id="msChest" type="number" step="0.1" placeholder="الصدر سم" style="flex:1">
+        <input id="msArm" type="number" step="0.1" placeholder="الذراع سم" style="flex:1">
+      </div>
+      <div class="row" style="margin-top:6px">
+        <input id="msThigh" type="number" step="0.1" placeholder="الفخذ سم" style="flex:1">
+        <input id="msFat" type="number" step="0.1" placeholder="نسبة الدهون %" style="flex:1">
+      </div>
+      <label>صورة التقدم (اختياري)</label>
+      <input id="msPhoto" type="file" accept="image/*">
+      <button class="btn" onclick="saveMeasurement()">حفظ القياس</button>
+      <h3 style="margin-top:14px">سجل القياسات</h3>
+      <div id="uMeasurements" class="muted"></div>
+    </div>
+
+    <div id="uTabSub" class="card hidden">
+      <h2>الاشتراك والدفع</h2>
+      <label>الباقة</label>
+      <select id="sPlan">
+        <option value="باقة شهرية">باقة شهرية - 300 ريال</option>
+        <option value="باقة 3 أشهر">باقة 3 أشهر - 750 ريال</option>
+      </select>
+      <label>المبلغ (ريال)</label>
+      <input id="sAmount" type="number" value="300">
+      <label>طريقة الدفع</label>
+      <select id="sMethod">
+        <option value="bank_transfer">تحويل بنكي (تأكيد يدوي)</option>
+        <option value="online">دفع إلكتروني</option>
+      </select>
+      <label>رقم الحوالة أو ملاحظة الدفع</label>
+      <input id="sNote" placeholder="اكتب رقم المرجع أو اسم المحوّل">
+      <button class="btn" onclick="submitSub()">إرسال طلب الاشتراك</button>
+      <h3 style="margin-top:14px">اشتراكاتي</h3>
+      <div id="uSubsList" class="muted"></div>
+    </div>
+  </div>
+</div>
 
 <script>
-(function () {
-  const $ = (id) => document.getElementById(id);
-  const registerView = $("registerView");
-  const loginView = $("loginView");
-  const statusView = $("statusView");
-  let pendingAccount = null;
+const sb = (SUPABASE_KEY && SUPABASE_KEY !== "PASTE_KEY_HERE")
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
-  function showMessage(id, text) {
-    const box = $(id);
-    box.textContent = text;
-    box.classList.add("show");
-  }
-  function cleanPhone(value) {
-    return value.replace(/\D/g, "").replace(/^0+/, "");
-  }
-  function switchView(view) {
-    registerView.classList.toggle("hidden", view !== "register");
-    loginView.classList.toggle("hidden", view !== "login");
-    statusView.classList.toggle("hidden", view !== "status");
-  }
-  function getAccounts() {
-    try { return JSON.parse(localStorage.getItem("filtar_demo_accounts") || "{}"); }
-    catch (_) { return {}; }
-  }
-  function saveAccounts(accounts) {
-    localStorage.setItem("filtar_demo_accounts", JSON.stringify(accounts));
-  }
+let me = null, authUser = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const cleanPhone = p => (p || "").replace(/\D/g, "");
+const toEmail = p => cleanPhone(p) + "@filtar.app";
 
-  $("sendCodeBtn").addEventListener("click", function () {
-    const name = $("fullName").value.trim();
-    const phone = cleanPhone($("phone").value);
-    const password = $("password").value;
-    $("registerMessage").classList.remove("show");
-    if (name.length < 2) return showMessage("registerMessage", "اكتب الاسم الكامل أولاً.");
-    if (!/^5\d{8}$/.test(phone)) return showMessage("registerMessage", "أدخل رقم جوال سعودي صحيحاً، مثال: 5XXXXXXXX.");
-    if (password.length < 6) return showMessage("registerMessage", "كلمة المرور يجب أن تكون 6 أحرف على الأقل.");
-    pendingAccount = { name, phone, password };
-    $("otpArea").classList.remove("hidden");
-    $("otp").focus();
-    showMessage("registerMessage", "تم تجهيز التحقق التجريبي. أدخل الرمز 123456 لإكمال إنشاء الحساب.");
+function showMsg(text, ok=false){
+  const m = $("authMsg");
+  m.textContent = text;
+  m.className = "msg show " + (ok ? "ok" : "err");
+}
+function switchAuth(t){
+  $("tabLoginBtn").classList.toggle("active", t==="login");
+  $("tabRegBtn").classList.toggle("active", t==="reg");
+  $("loginBox").classList.toggle("hidden", t!=="login");
+  $("regBox").classList.toggle("hidden", t!=="reg");
+  $("authMsg").className = "msg";
+}
+function hideAll(){
+  ["authView","gateView","coachView","clientView"].forEach(id => $(id).classList.add("hidden"));
+}
+
+async function doRegister(){
+  if(!sb) return showMsg("يرجى وضع مفتاح Supabase في الكود أولاً");
+  const name = $("rName").value.trim(), phone = cleanPhone($("rPhone").value), pass = $("rPass").value;
+  if(!name || phone.length < 9 || pass.length < 6) return showMsg("أدخل الاسم ورقم جوال صحيح وكلمة مرور (6+ أحرف)");
+  const { data, error } = await sb.auth.signUp({ email: toEmail(phone), password: pass });
+  if(error) return showMsg("تعذر التسجيل: " + error.message);
+  const uid = data.user?.id;
+  if(uid){
+    const { error: e2 } = await sb.from("clients").insert({ auth_id: uid, full_name: name, phone, role: "client", status: "pending" });
+    if(e2) return showMsg("خطأ بالحفظ: " + e2.message);
+  }
+  showMsg("تم إنشاء الحساب بنجاح — بانتظار موافقة المدرب", true);
+  setTimeout(loadSession, 700);
+}
+
+async function doLogin(){
+  if(!sb) return showMsg("يرجى وضع مفتاح Supabase في الكود أولاً");
+  const phone = cleanPhone($("lPhone").value), pass = $("lPass").value;
+  if(phone.length < 9 || !pass) return showMsg("أدخل رقم الجوال وكلمة المرور");
+  const { error } = await sb.auth.signInWithPassword({ email: toEmail(phone), password: pass });
+  if(error) return showMsg("بيانات الدخول غير صحيحة");
+  await loadSession();
+}
+
+async function doLogout(){
+  if(sb) await sb.auth.signOut();
+  me = null; authUser = null;
+  hideAll(); $("authView").classList.remove("hidden");
+}
+
+async function loadSession(){
+  if(!sb) return;
+  const { [invalid URL] { session } } = await sb.auth.getSession();
+  if(!session){ hideAll(); $("authView").classList.remove("hidden"); return; }
+  authUser = session.user;
+  const { [invalid URL] c } = await sb.from("clients").select("*").eq("auth_id", [invalid URL]).maybeSingle();
+  if(!c){ hideAll(); $("gateView").classList.remove("hidden"); return; }
+  me = c;
+  hideAll();
+  if(me.role === "coach" && me.status === "approved"){
+    $("coachView").classList.remove("hidden");
+    $("coachWelcome").textContent = me.full_name;
+    loadCoachClients(); loadCoachSubs();
+  } else if(me.status === "approved"){
+    $("clientView").classList.remove("hidden");
+    $("clientWelcome").textContent = "مرحباً، " + me.full_name;
+    $("clientPhoneLbl").textContent = [invalid URL];
+    loadMyClientData();
+  } else {
+    $("gateView").classList.remove("hidden");
+    $("gateTitle").textContent = me.status === "rejected" ? "تم رفض الطلب" : "بانتظار موافقة المدرب";
+    $("gateDesc").textContent = me.status === "rejected" ? "تواصل مع المدرب عبر واتساب لمراجعة حسابك." : "تم إنشاء حسابك وهو الآن بانتظار موافقة المدرب.";
+  }
+}
+
+function coachTab(t, el){
+  ["cTabClients","cTabManage","cTabSubs"].forEach(id => $(id).classList.add("hidden"));
+  $(t==="clients"?"cTabClients":t==="manage"?"cTabManage":"cTabSubs").classList.remove("hidden");
+  el.parentElement.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  el.classList.add("active");
+}
+function clientTab(t, el){
+  ["uTabHome","uTabWork","uTabFood","uTabMeas","uTabSub"].forEach(id => $(id).classList.add("hidden"));
+  const map={home:"uTabHome",work:"uTabWork",food:"uTabFood",meas:"uTabMeas",sub:"uTabSub"};
+  $(map[t]).classList.remove("hidden");
+  el.parentElement.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  el.classList.add("active");
+}
+
+async function loadCoachClients(){
+  const { data } = await sb.from("clients").select("*").neq("role","coach").order("created_at",{ascending:false});
+  const list = data || [];
+  $("clientsList").innerHTML = list.length ? [invalid URL](c => `
+    <div class="item">
+      <div class="row" style="justify-content:space-between">
+        <b>${esc(c.full_name)} (${esc([invalid URL])})</b>
+        <span class="badge b-${c.status}">${c.status==="approved"?"مقبول":c.status==="rejected"?"مرفوض":"بانتظار"}</span>
+      </div>
+      <div class="row">
+        <button class="btn btn-sm btn-ok" onclick="setClientStatus('${[invalid URL]}','approved')">موافقة</button>
+        <button class="btn btn-sm btn-bad" onclick="setClientStatus('${[invalid URL]}','rejected')">رفض</button>
+      </div>
+    </div>`).join("") : "لا يوجد متدربون مسجلون بعد.";
+  $("selClient").innerHTML = `<option value="">-- اختر متدرباً --</option>` +
+    list.filter(c=>c.status==="approved").map(c=>`<option value="${[invalid URL]}" data-auth="${c.auth_id}">${esc(c.full_name)} - ${esc([invalid URL])}</option>`).join("");
+}
+
+async function setClientStatus(id, status){
+  await sb.from("clients").update({ status }).eq("id", id);
+  loadCoachClients();
+}
+
+async function loadManagedClient(){
+  const cid = $("selClient").value;
+  if(!cid){ $("managedArea").classList.add("hidden"); return; }
+  $("managedArea").classList.remove("hidden");
+  const { [invalid URL] prof } = await sb.from("client_profiles").select("*").eq("client_id", cid).maybeSingle();
+  $("mProfileInfo").textContent = prof ? `العمر: ${prof.age||"-"} | الطول: ${prof.height_cm||"-"} سم | الوزن: ${prof.weight_kg||"-"} كجم | الهدف: ${prof.goal||"-"}` : "لم يكمل المتدرب بياناته بعد.";
+  $("mNotes").value = prof?.notes || "";
+
+  const { [invalid URL] wk } = await sb.from("workout_plans").select("*").eq("client_id", cid).order("created_at",{ascending:false});
+  $("mWorkouts").innerHTML = (wk||[]).map(w=>`<div class="item row" style="justify-content:space-between"><span><b>${esc([invalid URL]_name)}:</b> ${esc(w.exercise_name)} (${w.sets||"-"}×${esc(w.reps||"-")}) ${esc(w.weight_kg||"")}</span><button class="btn btn-sm btn-bad" onclick="delRow('workout_plans','${[invalid URL]}')">حذف</button></div>`).join("");
+
+  const { [invalid URL] nt } = await sb.from("nutrition_plans").select("*").eq("client_id", cid).order("created_at",{ascending:false});
+  $("mNutrition").innerHTML = (nt||[]).map(n=>`<div class="item row" style="justify-content:space-between"><span><b>${esc(n.meal_title)}:</b> ${n.calories||0} سعرة | ${n.protein_g||0} جم بروتين</span><button class="btn btn-sm btn-bad" onclick="delRow('nutrition_plans','${[invalid URL]}')">حذف</button></div>`).join("");
+
+  const { [invalid URL] ms } = await sb.from("measurements").select("*").eq("client_id", cid).order("recorded_at",{ascending:false});
+  $("mMeasurements").innerHTML = await renderMeasurements(ms || []);
+}
+
+async function saveCoachNotes(){
+  const cid = $("selClient").value; if(!cid) return;
+  await sb.from("client_profiles").upsert({ client_id: cid, notes: $("mNotes").value, updated_at: new Date().toISOString() });
+  alert("تم حفظ الملاحظات");
+}
+async function addWorkout(){
+  const cid = $("selClient").value; if(!cid || !$("wName").value.trim()) return;
+  await sb.from("workout_plans").insert({
+    client_id: cid, day_name: $("wDay").value, exercise_name: $("wName").value,
+    sets: +$("wSets").value||null, reps: $("wReps").value, weight_kg: $("wWeight").value,
+    media_url: $("wMedia").value, notes: $("wNotes").value
   });
-
-  $("verifyBtn").addEventListener("click", function () {
-    if (!pendingAccount) return showMessage("registerMessage", "اضغط متابعة أولاً.");
-    if ($("otp").value.trim() !== "123456") return showMessage("registerMessage", "رمز التحقق غير صحيح. استخدم 123456 في النسخة التجريبية.");
-    const accounts = getAccounts();
-    if (accounts[pendingAccount.phone]) return showMessage("registerMessage", "هذا الرقم مسجل على هذا الجهاز. انتقل إلى تسجيل الدخول.");
-    accounts[pendingAccount.phone] = { name: pendingAccount.name, password: pendingAccount.password, status: "pending" };
-    saveAccounts(accounts);
-    $("welcomeText").textContent = "مرحباً " + pendingAccount.name + "، تم حفظ حسابك التجريبي على هذا الجهاز.";
-    pendingAccount = null;
-    switchView("status");
+  ["wDay","wName","wSets","wReps","wWeight","wMedia","wNotes"].forEach(i=>$(i).value="");
+  loadManagedClient();
+}
+async function addNutrition(){
+  const cid = $("selClient").value; if(!cid || !$("nTitle").value.trim()) return;
+  await sb.from("nutrition_plans").insert({
+    client_id: cid, meal_title: $("nTitle").value, calories: +$("nCal").value||0,
+    protein_g: +$("nPro").value||0, carbs_g: +$("nCarb").value||0, fats_g: +$("nFat").value||0,
+    details: $("nDetails").value
   });
+  ["nTitle","nCal","nPro","nCarb","nFat","nDetails"].forEach(i=>$(i).value="");
+  loadManagedClient();
+}
+async function delRow(table, id){
+  await sb.from(table).delete().eq("id", id);
+  loadManagedClient();
+}
 
-  $("loginBtn").addEventListener("click", function () {
-    const phone = cleanPhone($("loginPhone").value);
-    const password = $("loginPassword").value;
-    const account = getAccounts()[phone];
-    if (!account || account.password !== password) return showMessage("loginMessage", "رقم الجوال أو كلمة المرور غير صحيحة، أو لا يوجد حساب على هذا الجهاز.");
-    $("welcomeText").textContent = "مرحباً " + account.name + "، حسابك ما زال بانتظار موافقة المدرب.";
-    switchView("status");
-  });
+async function loadCoachSubs(){
+  const { data } = await sb.from("subscriptions").select("*, clients(full_name, phone)").order("created_at",{ascending:false});
+  $("coachSubsList").innerHTML = (data||[]).length ? [invalid URL](s=>`
+    <div class="item">
+      <div class="row" style="justify-content:space-between">
+        <b>${esc(s.clients?.full_name)} - ${esc(s.plan_name)} (${s.amount_sar||0} ريال)</b>
+        <span class="badge b-${s.payment_status}">${s.payment_status==="confirmed"?"مؤكد":s.payment_status==="rejected"?"مرفوض":"بانتظار"}</span>
+      </div>
+      <div class="muted">الطريقة: ${s.payment_method==="online"?"دفع إلكتروني":"تحويل بنكي"} | المرجع: ${esc(s.receipt_note||"-")}</div>
+      <div class="row">
+        <button class="btn btn-sm btn-ok" onclick="setSubStatus('${[invalid URL]}','confirmed')">تأكيد</button>
+        <button class="btn btn-sm btn-bad" onclick="setSubStatus('${s.id}','rejected')">رفض</button>
+      </div>
+    </div>`).join("") : "لا توجد اشتراكات بعد.";
+}
+async function setSubStatus(id, payment_status){
+  const today = new Date().toISOString().slice(0,10);
+  await sb.from("subscriptions").update({ payment_status, start_date: payment_status==="confirmed"?today:null }).eq("id", id);
+  loadCoachSubs();
+}
 
-  $("showLogin").addEventListener("click", () => switchView("login"));
-  $("showRegister").addEventListener("click", () => switchView("register"));
-  $("logoutBtn").addEventListener("click", () => {
-    $("loginPassword").value = "";
-    switchView("login");
+async function loadMyClientData(){
+  const { [invalid URL] prof } = await sb.from("client_profiles").select("*").eq("client_id", [invalid URL]).maybeSingle();
+  if(prof){
+    $("pAge").value = prof.age||""; $("pHeight").value = prof.height_cm||"";
+    $("pWeight").value = prof.weight_kg||""; $("pGoal").value = prof.goal||""; $("pLevel").value = prof.level||"";
+    $("coachNotesBox").textContent = prof.notes ? "ملاحظات المدرب: " + prof.notes : "لا توجد ملاحظات من المدرب حالياً.";
+  }
+  const { [invalid URL] wk } = await sb.from("workout_plans").select("*").eq("client_id", [invalid URL]).order("created_at",{ascending:true});
+  $("uWorkouts").innerHTML = (wk||[]).length ? [invalid URL](w=>`
+    <div class="item">
+      <b>${esc([invalid URL]_name||"تمرين")} — ${esc(w.exercise_name)}</b>
+      <div class="muted">الجولات: ${w.sets||"-"} | التكرارات: ${esc(w.reps||"-")} | الوزن: ${esc(w.weight_kg||"-")}</div>
+      ${w.notes?`<div class="muted">${esc(w.notes)}</div>`:""}
+      ${w.media_url?`<a class="btn btn-sm btn-ghost" href="${esc([invalid URL]_url)}" target="_blank" style="display:inline-block;text-decoration:none">عرض صورة / فيديو التمرين</a>`:""}
+    </div>`).join("") : "لا توجد تمارين مضافة بعد.";
+
+  const { [invalid URL] nt } = await sb.from("nutrition_plans").select("*").eq("client_id", [invalid URL]).order("created_at",{ascending:true});
+  let totalCal = 0, totalPro = 0;
+  $("uNutrition").innerHTML = (nt||[]).length ? [invalid URL](n=>{
+    totalCal += (n.calories||0); totalPro += (n.protein_g||0);
+    return `<div class="item"><b>${esc(n.meal_title)}</b><div class="muted">${n.calories||0} سعرة | بروتين ${n.protein_g||0} جم | كارب ${n.carbs_g||0} جم | دهون ${n.fats_g||0} جم</div>${n.details?`<div style="margin-top:4px">${esc(n.details)}</div>`:""}</div>`;
+  }).join("") : "لا توجد وجبات مضافة بعد.";
+  $("kpiCal").textContent = totalCal;
+  $("kpiPro").textContent = totalPro + " جم";
+
+  const { [invalid URL] ms } = await sb.from("measurements").select("*").eq("client_id", [invalid URL]).order("recorded_at",{ascending:false});
+  $("uMeasurements").innerHTML = await renderMeasurements(ms || []);
+
+  const { [invalid URL] subs } = await sb.from("subscriptions").select("*").eq("client_id", [invalid URL]).order("created_at",{ascending:false});
+  $("uSubsList").innerHTML = (subs||[]).length ? [invalid URL](s=>`
+    <div class="item row" style="justify-content:space-between">
+      <div><b>${esc(s.plan_name)} (${s.amount_sar||0} ريال)</b><div class="muted">${esc(s.receipt_note||"")}</div></div>
+      <span class="badge b-${s.payment_status}">${s.payment_status==="confirmed"?"مؤكد":s.payment_status==="rejected"?"مرفوض":"بانتظار التأكيد"}</span>
+    </div>`).join("") : "لا توجد اشتراكات مسجلة.";
+}
+
+async function saveMyProfile(){
+  await sb.from("client_profiles").upsert({
+    client_id: [invalid URL], age: +$("pAge").value||null, height_cm: +$("pHeight").value||null,
+    weight_kg: +$("pWeight").value||null, goal: $("pGoal").value, level: $("pLevel").value,
+    updated_at: new Date().toISOString()
   });
-})();
+  alert("تم حفظ بياناتك");
+}
+
+async function saveMeasurement(){
+  let photo_url = null;
+  const file = $("msPhoto").files[0];
+  if(file){
+    const path = `${[invalid URL]}/${[invalid URL]()}.jpg`;
+    const { error } = await sb.storage.from("progress-photos").upload(path, file);
+    if(!error) photo_url = path;
+  }
+  await sb.from("measurements").insert({
+    client_id: [invalid URL], weight_kg: +$("msW").value||null, waist_cm: +$("msWaist").value||null,
+    chest_cm: +$("msChest").value||null, arm_cm: +$("msArm").value||null,
+    thigh_cm: +$("msThigh").value||null, body_fat_pct: +$("msFat").value||null, photo_url
+  });
+  ["msW","msWaist","msChest","msArm","msThigh","msFat","msPhoto"].forEach(i=>$(i).value="");
+  loadMyClientData();
+}
+
+async function renderMeasurements(list){
+  if(!list.length) return "لا توجد قياسات مسجلة.";
+  const rows = await Promise.all([invalid URL](async m => {
+    let imgHtml = "";
+    if([invalid URL]_url){
+      const { data } = await sb.storage.from("progress-photos").createSignedUrl([invalid URL]_url, 3600);
+      if(data?.signedUrl) imgHtml = `<img class="photo" src="${data.signedUrl}">`;
+    }
+    return `<div class="item"><div><b>الوزن: ${m.weight_kg||"-"} كجم</b> <span class="muted">(${(m.recorded_at||"").slice(0,10)})</span></div><div class="muted">خصر: ${m.waist_cm||"-"} | صدر: ${m.chest_cm||"-"} | ذراع: ${m.arm_cm||"-"} | فخذ: ${m.thigh_cm||"-"} | دهون: ${m.body_fat_pct||"-"}%</div>${imgHtml}</div>`;
+  }));
+  return rows.join("");
+}
+
+async function submitSub(){
+  await sb.from("subscriptions").insert({
+    client_id: [invalid URL], plan_name: $("sPlan").value, amount_sar: +$("sAmount").value||0,
+    payment_method: $("sMethod").value, receipt_note: $("sNote").value, payment_status: "pending"
+  });
+  $("sNote").value = "";
+  alert("تم إرسال طلب الاشتراك وبانتظار تأكيد المدرب");
+  loadMyClientData();
+}
+
+loadSession();
 </script>
 </body>
 </html>
