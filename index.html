@@ -31,8 +31,7 @@
     .logo-img{width:40px;height:40px;border-radius:12px;object-fit:cover;border:1.5px solid var(--gold);background:#000}
     .brand-mini b{color:var(--gold);font-size:15px;font-weight:900;display:block;line-height:1.1}
     .brand-mini span{color:var(--muted);font-size:11px}
-    .top-actions{display:flex;align-items:center;gap:6px}
-    .icon-btn{min-width:38px;height:38px;padding:0 8px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--gold);font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow)}
+    .icon-btn{min-width:40px;height:40px;padding:0 8px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--gold);font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow)}
     .wrap{max-width:540px;margin:0 auto;padding:14px}
     .card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
     .card-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
@@ -77,7 +76,7 @@
     .bnav-in{max-width:540px;margin:0 auto;display:flex;justify-content:space-around;gap:4px}
     .bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:12px;color:var(--muted);font-size:11px;font-weight:700;cursor:pointer}
     .bnav-item.active{color:var(--gold);background:rgba(213,173,99,.12)}
-    .bnav-item span.ic{font-size:18px;line-height:1}
+    .bnav-item span.ic{font-size:17px;line-height:1}
     .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
     .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
     .cal-dow{font-size:11px;color:var(--muted);font-weight:700;padding-bottom:4px}
@@ -86,11 +85,13 @@
     .cal-day.has-ev::after{content:'';width:5px;height:5px;border-radius:50%;background:var(--ok);position:absolute;bottom:3px;left:50%;transform:translateX(-50%)}
     .drawer-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:80;opacity:0;pointer-events:none;transition:.25s}
     .drawer-bg.open{opacity:1;pointer-events:auto}
-    .drawer{position:fixed;top:0;left:0;bottom:0;width:290px;max-width:85vw;background:var(--surface);border-right:1px solid var(--border);z-index:90;transform:translateX(-105%);transition:.28s cubic-bezier(.4,0,.2,1);padding:18px 14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+    .drawer{position:fixed;top:0;left:0;bottom:0;width:290px;max-width:85vw;background:var(--surface);border-right:1px solid var(--border);z-index:90;transform:translateX(-105%);transition:.28s cubic-bezier(.4,0,.2,1);padding:18px 14px;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
     .drawer.open{transform:translateX(0)}
     .d-head{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--border)}
-    .d-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;background:var(--input);border:1px solid var(--border);color:var(--text);font-size:13.5px;font-weight:700;cursor:pointer;text-decoration:none}
-    .d-sec{font-size:11px;color:var(--gold);font-weight:800;margin-top:6px;padding-inline:4px}
+    .d-item{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-radius:14px;background:var(--input);border:1px solid var(--border);color:var(--text);font-size:13.5px;font-weight:700;cursor:pointer;text-decoration:none}
+    .d-sec{font-size:11px;color:var(--gold);font-weight:800;margin-top:8px;padding-inline:4px}
+    .d-box{background:var(--input);border:1px solid var(--border);border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:6px}
+    .d-sub{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;border-radius:10px;background:var(--card);color:var(--text);font-size:13px;font-weight:700;cursor:pointer}
   </style>
 </head>
 <body>
@@ -104,17 +105,13 @@
         <span id="brandSub">التدريب الشخصي الاحترافي</span>
       </div>
     </div>
-    <div class="top-actions">
-      <button id="langBtn" class="icon-btn" onclick="toggleLang()" title="Language">EN</button>
-      <button id="themeBtn" class="icon-btn" onclick="toggleTheme()" title="Theme">☀️</button>
-      <button id="drawerBtn" class="icon-btn hidden" onclick="toggleDrawer(true)" title="Menu">☰</button>
-    </div>
+    <button id="drawerBtn" class="icon-btn" onclick="toggleDrawer(true)" title="القائمة">☰</button>
   </div>
 </div>
 
 <div id="drawerBg" class="drawer-bg" onclick="toggleDrawer(false)"></div>
 <aside id="drawer" class="drawer">
-  <div class="d-head">
+  <div id="dHeadUser" class="d-head hidden">
     <img id="dAvatar" class="avatar" src="https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png" alt="Avatar">
     <div style="flex:1;min-width:0">
       <b id="dName" style="color:var(--gold2);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">User</b>
@@ -122,22 +119,37 @@
     </div>
     <button class="icon-btn" style="min-width:34px;height:34px;font-size:14px" onclick="toggleDrawer(false)">✕</button>
   </div>
+  <div id="dHeadGuest" class="d-head">
+    <b style="color:var(--gold);flex:1">FILTAR FITNESS</b>
+    <button class="icon-btn" style="min-width:34px;height:34px;font-size:14px" onclick="toggleDrawer(false)">✕</button>
+  </div>
 
-  <div class="d-sec" id="dSecProf">الملف الشخصي والمظهر</div>
-  <label class="d-item" style="margin:0">
-    <span id="dChgAv">📷 تغيير الصورة الشخصية</span>
-    <input id="avatarInput" type="file" accept="image/*" class="hidden" onchange="uploadAvatar()">
-  </label>
-  <div id="avatarStatus" class="muted" style="font-size:12px;padding-inline:4px"></div>
-  <div class="d-item" id="dThemeItem" onclick="toggleTheme()">🌓 تبديل الوضع الليلي / النهاري</div>
-  <div class="d-item" onclick="toggleLang()">🌐 English / العربية</div>
+  <div id="dSecQuickBox" class="hidden">
+    <div class="d-sec" id="dSecQuick">اختصارات مهمة</div>
+    <div id="drawerLinks" style="display:flex;flex-direction:column;gap:7px;margin-top:6px"></div>
+  </div>
 
-  <div class="d-sec" id="dSecQuick">اختصارات سريعة</div>
-  <div id="drawerLinks" style="display:flex;flex-direction:column;gap:8px"></div>
+  <div class="d-sec" id="dSecSet">الضبط</div>
+  <div class="d-box">
+    <label id="dAvRow" class="d-sub hidden" style="margin:0">
+      <span id="dChgAv">تغيير الصورة الشخصية</span>
+      <span>📷</span>
+      <input id="avatarInput" type="file" accept="image/*" class="hidden" onchange="uploadAvatar()">
+    </label>
+    <div id="avatarStatus" class="muted hidden" style="font-size:12px;padding-inline:6px"></div>
+    <div class="d-sub" onclick="toggleTheme()">
+      <span id="dThemeLbl">المظهر: ليلي</span>
+      <span id="dThemeIcon">🌙</span>
+    </div>
+    <div class="d-sub" onclick="toggleLang()">
+      <span id="dLangLbl">اللغة: العربية</span>
+      <span style="color:var(--gold);font-size:12px" id="dLangCode">EN</span>
+    </div>
+  </div>
 
   <div style="margin-top:auto;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px">
-    <a class="d-item" id="dWa" href="https://wa.me/966548836046" target="_blank">💬 تواصل واتساب</a>
-    <button class="btn btn-bad" id="dOut" style="margin:0" onclick="doLogout()">🚪 تسجيل الخروج</button>
+    <a class="d-item" id="dWa" href="https://wa.me/966548836046" target="_blank"><span>تواصل واتساب</span></a>
+    <button class="btn btn-bad hidden" id="dOut" style="margin:0" onclick="doLogout()">تسجيل الخروج</button>
   </div>
 </aside>
 
@@ -193,8 +205,8 @@
           <div class="kpi"><b id="ckSubs">0</b><span id="lblCkSubs">دفعات معلقة</span></div>
         </div>
         <div class="grid2">
-          <button class="btn btn-sm" id="qkManage" style="width:100%" onclick="goCoachTab('manage')">🏋️ إدارة خطط المتدربين</button>
-          <button class="btn btn-sm btn-ghost" id="qkSubs" style="width:100%" onclick="goCoachTab('subs')">💳 تأكيد الاشتراكات</button>
+          <button class="btn btn-sm" id="qkManage" style="width:100%" onclick="goCoachTab('manage')">إدارة خطط المتدربين</button>
+          <button class="btn btn-sm btn-ghost" id="qkSubs" style="width:100%" onclick="goCoachTab('subs')">تأكيد الاشتراكات</button>
         </div>
       </div>
 
@@ -282,7 +294,7 @@
             <div class="field-grp"><label id="lblWWeight">الوزن</label><input id="wWeight" placeholder="20"></div>
           </div>
           <label class="upload-pill">
-            <span id="wFileLbl">📷 رفع صورة تمرين / جهاز من الجوال</span>
+            <span id="wFileLbl">رفع صورة تمرين / جهاز من الجوال</span>
             <input id="wFile" type="file" accept="image/*" class="hidden" onchange="elById('wFileLbl').textContent='✅ '+(this.files[0]?this.files[0].name:'')">
           </label>
           <div class="grid2" style="margin-top:8px">
@@ -374,7 +386,7 @@
         <div class="field-grp"><label id="lblMsFt">الدهون (%)</label><input id="msFat" type="number" step="0.1" placeholder="16"></div>
       </div>
       <label class="upload-pill">
-        <span id="msFileLbl">📷 إرفاق صورة تقدم من الجوال (اختياري)</span>
+        <span id="msFileLbl">إرفاق صورة تقدم من الجوال (اختياري)</span>
         <input id="msPhoto" type="file" accept="image/*" class="hidden" onchange="elById('msFileLbl').textContent='✅ '+(this.files[0]?this.files[0].name:'')">
       </label>
       <button class="btn" id="btnSaveMeas" onclick="saveMeasurement()">حفظ القياس</button>
@@ -435,22 +447,23 @@ const I18N = {
   ar: {
     brandSub:"التدريب الشخصي الاحترافي", authSub:"بوابة المدرب والمتدربين",
     loginTab:"تسجيل الدخول", regTab:"حساب جديد", phone:"رقم الجوال", pass:"كلمة المرور", name:"الاسم الكامل",
-    loginBtn:"دخول", regBtn:"إنشاء حساب", dSecProf:"الملف الشخصي والمظهر", dChgAv:"📷 تغيير الصورة الشخصية",
-    dTheme:"🌓 تبديل الوضع الليلي / النهاري", dSecQuick:"اختصارات سريعة", dWa:"💬 تواصل واتساب", dOut:"🚪 تسجيل الخروج",
+    loginBtn:"دخول", regBtn:"إنشاء حساب", dSecSet:"الضبط", dChgAv:"تغيير الصورة الشخصية",
+    themeDark:"المظهر: ليلي", themeLight:"المظهر: نهاري", langLbl:"اللغة: العربية", langCode:"EN",
+    dSecQuick:"اختصارات مهمة", dWa:"تواصل واتساب", dOut:"تسجيل الخروج",
     coachDash:"لوحة تحكم المدرب", coachBadge:"المدرب", clientBadge:"مشترك",
     hCoachTasks:"المهام الأساسية اليوم", ckActive:"متدرب نشط", ckPend:"طلبات جديدة", ckSubs:"دفعات معلقة",
-    qkManage:"🏋️ إدارة خطط المتدربين", qkSubs:"💳 تأكيد الاشتراكات", manageBtn:"إدارة الخطة 🏋️", noPend:"لا توجد طلبات جديدة حالياً.", noApp:"لا يوجد متدربون مقبولون بعد.",
+    qkManage:"إدارة خطط المتدربين", qkSubs:"تأكيد الاشتراكات", manageBtn:"إدارة الخطة", noPend:"لا توجد طلبات جديدة حالياً.", noApp:"لا يوجد متدربون مقبولون بعد.",
     hManage:"إدارة خطة متدرب", selClient:"اختر المتدرب",
     hMProf:"البيانات وملاحظاتك", saveNotes:"حفظ الملاحظات", hAddEx:"إضافة تمرين جديد", exLib:"مكتبة التمارين والأجهزة الجاهزة",
     wDay:"اليوم", wName:"اسم التمرين", wSets:"الجولات", wReps:"التكرارات", wWeight:"الوزن",
-    wFile:"📷 رفع صورة تمرين / جهاز من الجوال", wMedia:"رابط فيديو (اختياري)", wNotes:"ملاحظة", addExBtn:"إضافة التمرين للجدول",
+    wFile:"رفع صورة تمرين / جهاز من الجوال", wMedia:"رابط فيديو (اختياري)", wNotes:"ملاحظة", addExBtn:"إضافة التمرين للجدول",
     hAddFood:"إضافة وجبة تغذية", nTitle:"اسم الوجبة", nCal:"السعرات", nPro:"البروتين (جم)", nCarb:"الكارب (جم)", nFat:"الدهون (جم)",
     nDet:"تفاصيل الوجبة", addFoodBtn:"إضافة الوجبة", hMMeas:"القياسات وصور التقدم", hCSubs:"الاشتراكات والمدفوعات",
     hUSum:"ملخص اليوم والبيانات", kpiCal:"السعرات المستهدفة", kpiPro:"البروتين المستهدف", hUBody:"بيانات الجسم",
     pAge:"العمر", pH:"الطول سم", pW:"الوزن كجم", pGoal:"الهدف", pLvl:"المستوى", saveProf:"حفظ بياناتي",
     hUWork:"جدول التمارين", hUFood:"خطة التغذية", hUMeas:"القياسات وصور التقدم",
     msW:"الوزن (كجم)", msWa:"الخصر (سم)", msCh:"الصدر (سم)", msAr:"الذراع (سم)", msTh:"الفخذ (سم)", msFt:"الدهون (%)",
-    msFile:"📷 إرفاق صورة تقدم من الجوال (اختياري)", saveMeas:"حفظ القياس", hUMeasHist:"سجل القياسات",
+    msFile:"إرفاق صورة تقدم من الجوال (اختياري)", saveMeas:"حفظ القياس", hUMeasHist:"سجل القياسات",
     hUSub:"الاشتراك والدفع", sPlan:"اختر الباقة", sAmt:"المبلغ (ريال)", sMeth:"طريقة الدفع", sNote:"رقم الحوالة / المرجع",
     subBtn:"إرسال طلب الاشتراك", hUSubList:"اشتراكاتي",
     navClients:"الرئيسية", navManage:"إدارة", navSubs:"الاشتراكات", navCal:"التقويم",
@@ -462,22 +475,23 @@ const I18N = {
   en: {
     brandSub:"Pro Personal Coaching", authSub:"Coach & Trainee Portal",
     loginTab:"Sign In", regTab:"New Account", phone:"Phone Number", pass:"Password", name:"Full Name",
-    loginBtn:"Sign In", regBtn:"Create Account", dSecProf:"Profile & Theme", dChgAv:"📷 Change Profile Photo",
-    dTheme:"🌓 Toggle Dark / Light Mode", dSecQuick:"Quick Shortcuts", dWa:"💬 WhatsApp Coach", dOut:"🚪 Sign Out",
+    loginBtn:"Sign In", regBtn:"Create Account", dSecSet:"Settings", dChgAv:"Change Profile Photo",
+    themeDark:"Theme: Dark", themeLight:"Theme: Light", langLbl:"Language: English", langCode:"ع",
+    dSecQuick:"Important Shortcuts", dWa:"WhatsApp Coach", dOut:"Sign Out",
     coachDash:"Coach Dashboard", coachBadge:"Coach", clientBadge:"Member",
     hCoachTasks:"Essential Coach Tasks", ckActive:"Active Trainees", ckPend:"New Requests", ckSubs:"Pending Payments",
-    qkManage:"🏋️ Manage Plans", qkSubs:"💳 Confirm Payments", manageBtn:"Manage Plan 🏋️", noPend:"No pending requests.", noApp:"No approved trainees yet.",
+    qkManage:"Manage Trainee Plans", qkSubs:"Confirm Payments", manageBtn:"Manage Plan", noPend:"No pending requests.", noApp:"No approved trainees yet.",
     hManage:"Manage Trainee Plan", selClient:"Select Trainee",
     hMProf:"Profile & Coach Notes", saveNotes:"Save Notes", hAddEx:"Add New Exercise", exLib:"Ready Exercise & Machine Library",
     wDay:"Day", wName:"Exercise Name", wSets:"Sets", wReps:"Reps", wWeight:"Weight",
-    wFile:"📷 Upload Exercise / Machine Photo", wMedia:"Video URL (Optional)", wNotes:"Note", addExBtn:"Add Exercise",
+    wFile:"Upload Exercise / Machine Photo", wMedia:"Video URL (Optional)", wNotes:"Note", addExBtn:"Add Exercise",
     hAddFood:"Add Meal", nTitle:"Meal Title", nCal:"Calories", nPro:"Protein (g)", nCarb:"Carbs (g)", nFat:"Fats (g)",
     nDet:"Meal Details", addFoodBtn:"Add Meal", hMMeas:"Measurements & Photos", hCSubs:"Subscriptions & Payments",
     hUSum:"Today Summary & Profile", kpiCal:"Target Calories", kpiPro:"Target Protein", hUBody:"Body Stats",
     pAge:"Age", pH:"Height cm", pW:"Weight kg", pGoal:"Goal", pLvl:"Level", saveProf:"Save My Profile",
     hUWork:"Workout Plan", hUFood:"Nutrition Plan", hUMeas:"Measurements & Progress Photos",
     msW:"Weight (kg)", msWa:"Waist (cm)", msCh:"Chest (cm)", msAr:"Arm (cm)", msTh:"Thigh (cm)", msFt:"Body Fat (%)",
-    msFile:"📷 Attach Progress Photo (Optional)", saveMeas:"Save Measurement", hUMeasHist:"Measurements History",
+    msFile:"Attach Progress Photo (Optional)", saveMeas:"Save Measurement", hUMeasHist:"Measurements History",
     hUSub:"Subscription & Payment", sPlan:"Choose Plan", sAmt:"Amount (SAR)", sMeth:"Payment Method", sNote:"Transfer Ref / Note",
     subBtn:"Submit Subscription", hUSubList:"My Subscriptions",
     navClients:"Home", navManage:"Manage", navSubs:"Payments", navCal:"Calendar",
@@ -494,11 +508,15 @@ function applyLang(l){
   localStorage.setItem("filtar_lang", l);
   document.documentElement.lang = l;
   document.documentElement.dir = l === "en" ? "ltr" : "rtl";
-  elById("langBtn").textContent = l === "en" ? "ع" : "EN";
+  const curTheme = document.documentElement.getAttribute("data-theme") || "dark";
+  elById("dThemeLbl").textContent = curTheme === "light" ? tr("themeLight") : tr("themeDark");
+  elById("dLangLbl").textContent = tr("langLbl");
+  elById("dLangCode").textContent = tr("langCode");
+
   const mapTxt = {
     brandSub:"brandSub", authSub:"authSub", tabLoginBtn:"loginTab", tabRegBtn:"regTab",
     lblLPhone:"phone", lblLPass:"pass", btnLogin:"loginBtn", lblRName:"name", lblRPhone:"phone", lblRPass:"pass", btnReg:"regBtn",
-    dSecProf:"dSecProf", dChgAv:"dChgAv", dThemeItem:"dTheme", dSecQuick:"dSecQuick", dWa:"dWa", dOut:"dOut",
+    dSecSet:"dSecSet", dChgAv:"dChgAv", dSecQuick:"dSecQuick", dWa:"dWa", dOut:"dOut",
     coachDashTitle:"coachDash", coachBadge:"coachBadge", clientBadge:"clientBadge",
     hCoachTasks:"hCoachTasks", lblCkActive:"ckActive", lblCkPend:"ckPend", lblCkSubs:"ckSubs", qkManage:"qkManage", qkSubs:"qkSubs",
     hManage:"hManage", lblSelClient:"selClient", hMProf:"hMProf", btnSaveNotes:"saveNotes",
@@ -536,7 +554,8 @@ const toEmail = function(p){ return cleanPhone(p) + "@filtar.app"; };
 
 function applyTheme(t){
   document.documentElement.setAttribute("data-theme", t);
-  elById("themeBtn").textContent = t === "light" ? "🌙" : "☀️";
+  elById("dThemeIcon").textContent = t === "light" ? "☀️" : "🌙";
+  elById("dThemeLbl").textContent = t === "light" ? tr("themeLight") : tr("themeDark");
   localStorage.setItem("filtar_theme", t);
 }
 function toggleTheme(){
@@ -594,7 +613,7 @@ function getExtraMediaLink(url){
   if(!url || url.indexOf("preset:") === 0) return "";
   const low = url.toLowerCase();
   if(low.indexOf("exercise-media") !== -1 || low.indexOf("data:image") === 0 || /\.(jpg|jpeg|png|webp|gif)(\?|$)/.test(low)) return "";
-  return `<a class="btn btn-sm btn-ghost" href="${esc(url)}" target="_blank" style="display:inline-block;text-decoration:none;margin-top:6px">🎬 Video</a>`;
+  return `<a class="btn btn-sm btn-ghost" href="${esc(url)}" target="_blank" style="display:inline-block;text-decoration:none;margin-top:6px">Video</a>`;
 }
 
 function pickPreset(){
@@ -713,14 +732,29 @@ async function doLogout(){
   const sb = getSb();
   if(sb) await sb.auth.signOut();
   currentProfile = null; currentAuth = null;
-  elById("drawerBtn").classList.add("hidden");
+  setGuestDrawer();
   elById("bottomNav").classList.add("hidden");
   hideAll(); elById("authView").classList.remove("hidden");
 }
 
+function setGuestDrawer(){
+  elById("dHeadUser").classList.add("hidden");
+  elById("dHeadGuest").classList.remove("hidden");
+  elById("dSecQuickBox").classList.add("hidden");
+  elById("dAvRow").classList.add("hidden");
+  elById("avatarStatus").classList.add("hidden");
+  elById("dOut").classList.add("hidden");
+}
+
 function setupNavAndDrawer(isCoach){
-  elById("drawerBtn").classList.remove("hidden");
+  elById("dHeadGuest").classList.add("hidden");
+  elById("dHeadUser").classList.remove("hidden");
+  elById("dSecQuickBox").classList.remove("hidden");
+  elById("dAvRow").classList.remove("hidden");
+  elById("avatarStatus").classList.remove("hidden");
+  elById("dOut").classList.remove("hidden");
   elById("bottomNav").classList.remove("hidden");
+
   const av = currentProfile["avatar_url"] || DEFAULT_LOGO;
   elById("dAvatar").src = av;
   if(elById("coachAvatar")) elById("coachAvatar").src = av;
@@ -731,21 +765,21 @@ function setupNavAndDrawer(isCoach){
   let links = "";
   let bnav = "";
   if(isCoach){
-    links += `<div class="d-item" onclick="goCoachTab('clients')">🏠 ${tr("navClients")}</div>`;
-    links += `<div class="d-item" onclick="goCoachTab('manage')">🏋️ ${tr("navManage")}</div>`;
-    links += `<div class="d-item" onclick="goCoachTab('subs')">💳 ${tr("navSubs")}</div>`;
-    links += `<div class="d-item" onclick="goCoachTab('cal')">📅 ${tr("navCal")}</div>`;
+    links += `<div class="d-item" onclick="goCoachTab('clients')"><span>${tr("navClients")}</span></div>`;
+    links += `<div class="d-item" onclick="goCoachTab('manage')"><span>${tr("navManage")}</span></div>`;
+    links += `<div class="d-item" onclick="goCoachTab('subs')"><span>${tr("navSubs")}</span></div>`;
+    links += `<div class="d-item" onclick="goCoachTab('cal')"><span>${tr("navCal")}</span></div>`;
     bnav += `<div class="bnav-item active" id="bn_clients" onclick="goCoachTab('clients')"><span class="ic">🏠</span><span>${tr("navClients")}</span></div>`;
     bnav += `<div class="bnav-item" id="bn_manage" onclick="goCoachTab('manage')"><span class="ic">🏋️</span><span>${tr("navManage")}</span></div>`;
     bnav += `<div class="bnav-item" id="bn_subs" onclick="goCoachTab('subs')"><span class="ic">💳</span><span>${tr("navSubs")}</span></div>`;
     bnav += `<div class="bnav-item" id="bn_cal" onclick="goCoachTab('cal')"><span class="ic">📅</span><span>${tr("navCal")}</span></div>`;
   } else {
-    links += `<div class="d-item" onclick="goClientTab('home')">👤 ${tr("navHome")}</div>`;
-    links += `<div class="d-item" onclick="goClientTab('work')">🏋️ ${tr("navWork")}</div>`;
-    links += `<div class="d-item" onclick="goClientTab('food')">🥗 ${tr("navFood")}</div>`;
-    links += `<div class="d-item" onclick="goClientTab('meas')">📏 ${tr("navMeas")}</div>`;
-    links += `<div class="d-item" onclick="goClientTab('cal')">📅 ${tr("navCal")}</div>`;
-    links += `<div class="d-item" onclick="goClientTab('sub')">💳 ${tr("navSub")}</div>`;
+    links += `<div class="d-item" onclick="goClientTab('home')"><span>${tr("navHome")}</span></div>`;
+    links += `<div class="d-item" onclick="goClientTab('work')"><span>${tr("navWork")}</span></div>`;
+    links += `<div class="d-item" onclick="goClientTab('food')"><span>${tr("navFood")}</span></div>`;
+    links += `<div class="d-item" onclick="goClientTab('meas')"><span>${tr("navMeas")}</span></div>`;
+    links += `<div class="d-item" onclick="goClientTab('cal')"><span>${tr("navCal")}</span></div>`;
+    links += `<div class="d-item" onclick="goClientTab('sub')"><span>${tr("navSub")}</span></div>`;
     bnav += `<div class="bnav-item active" id="bn_home" onclick="goClientTab('home')"><span class="ic">👤</span><span>${tr("navHome")}</span></div>`;
     bnav += `<div class="bnav-item" id="bn_work" onclick="goClientTab('work')"><span class="ic">🏋️</span><span>${tr("navWork")}</span></div>`;
     bnav += `<div class="bnav-item" id="bn_food" onclick="goClientTab('food')"><span class="ic">🥗</span><span>${tr("navFood")}</span></div>`;
@@ -805,11 +839,11 @@ async function loadSession(){
   const sRes = await sb.auth.getSession();
   const sObj = sRes["data"];
   const session = sObj ? sObj.session : null;
-  if(!session){ elById("drawerBtn").classList.add("hidden"); elById("bottomNav").classList.add("hidden"); hideAll(); elById("authView").classList.remove("hidden"); return; }
+  if(!session){ setGuestDrawer(); elById("bottomNav").classList.add("hidden"); hideAll(); elById("authView").classList.remove("hidden"); return; }
   currentAuth = session.user;
   const cRes = await sb.from("clients").select("*").eq("auth_id", currentAuth["id"]).maybeSingle();
   const c = cRes["data"];
-  if(!c){ hideAll(); elById("gateView").classList.remove("hidden"); return; }
+  if(!c){ setGuestDrawer(); hideAll(); elById("gateView").classList.remove("hidden"); return; }
   currentProfile = c;
   hideAll();
   if(currentProfile["role"] === "coach" && currentProfile["status"] === "approved"){
@@ -824,7 +858,7 @@ async function loadSession(){
     setupNavAndDrawer(false);
     loadMyClientData();
   } else {
-    elById("drawerBtn").classList.add("hidden");
+    setGuestDrawer();
     elById("bottomNav").classList.add("hidden");
     elById("gateView").classList.remove("hidden");
   }
