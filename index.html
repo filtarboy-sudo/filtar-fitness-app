@@ -243,6 +243,41 @@ body.light-mode .prog-track { background: rgba(0,0,0,0.08); }
   padding: 6px 10px; border-inline-start: 3px solid var(--gold);
   background: var(--gold-dim); border-radius: 8px; margin: 12px 0 8px;
 }
+.week-day-card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 12px;
+  margin-bottom: 12px;
+  background: rgba(255,255,255,0.02);
+}
+body.light-mode .week-day-card { background: #fcfaf4; }
+.week-day-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--gold-bright);
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.wo-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.wo-chip {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(213,173,99,0.2);
+  color: var(--text);
+}
+body.light-mode .wo-chip { background: #f3efe4; }
 
 .photo-3-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
 .photo-slot {
@@ -541,7 +576,7 @@ body.light-mode .drawer-item { background: #f8f5ee; }
     </div>
 
     <div id="cm-tab-workout" class="card hidden">
-      <div class="card-title">🏋️ إضافة تمرين</div>
+      <div class="card-title">🏋️ الجدول الأسبوعي للتمارين</div>
       <label>اختيار سريع من مكتبة التمارين</label>
       <select id="cw-preset" onchange="applyWorkoutPreset()">
         <option value="">-- اختر تمريناً جاهزاً أو اكتب يدوياً --</option>
@@ -551,18 +586,32 @@ body.light-mode .drawer-item { background: #f8f5ee; }
         <option value="أكتاف|رفرفة جانبي دمبل|4|12-15|45">أكتاف — رفرفة جانبي دمبل</option>
       </select>
       <div class="grid-2">
-        <div><label>اليوم</label><input id="cw-day" placeholder="اليوم الأول - صدر"></div>
-        <div><label>العضلة</label><input id="cw-muscle" placeholder="صدر"></div>
+        <div>
+          <label>اليوم</label>
+          <select id="cw-day">
+            <option value="السبت">السبت</option>
+            <option value="الأحد">الأحد</option>
+            <option value="الإثنين">الإثنين</option>
+            <option value="الثلاثاء">الثلاثاء</option>
+            <option value="الأربعاء">الأربعاء</option>
+            <option value="الخميس">الخميس</option>
+            <option value="الجمعة">الجمعة</option>
+          </select>
+        </div>
+        <div><label>العضلة</label><input id="cw-muscle" placeholder="صدر / ظهر / أرجل"></div>
         <div><label>اسم التمرين</label><input id="cw-name" placeholder="بنش برس"></div>
+        <div><label>الوزن (اختياري)</label><input id="cw-weight" placeholder="مثال: 60 كجم"></div>
         <div><label>المجموعات</label><input id="cw-sets" type="number" value="4"></div>
         <div><label>التكرارات</label><input id="cw-reps" value="10-12"></div>
         <div><label>الراحة (ثانية)</label><input id="cw-rest" type="number" value="60"></div>
+        <div><label>رابط صورة أو فيديو (اختياري)</label><input id="cw-media" placeholder="https://..."></div>
       </div>
-      <label>رابط صورة أو فيديو (اختياري)</label>
-      <input id="cw-media" placeholder="https://...">
       <label>ملاحظات</label>
       <input id="cw-notes" placeholder="تركيز على النزول البطيء">
-      <button class="btn" style="margin-top:10px" onclick="addCoachWorkout()">إضافة التمرين</button>
+      <div class="grid-2" style="margin-top:10px">
+        <button class="btn" onclick="addCoachWorkout()">➕ إضافة التمرين</button>
+        <button class="btn btn-outline" onclick="addCoachRestDay()">🛌 تعيين اليوم راحة</button>
+      </div>
       <div id="cm-workouts-list" style="margin-top:14px"></div>
     </div>
 
@@ -819,6 +868,40 @@ let selectedClient = null;
 let isSaving = false;
 let currentLang = localStorage.getItem("filtar_lang") || "ar";
 
+const WEEK_DAYS = [
+  { ar: "السبت", en: "Saturday" },
+  { ar: "الأحد", en: "Sunday" },
+  { ar: "الإثنين", en: "Monday" },
+  { ar: "الثلاثاء", en: "Tuesday" },
+  { ar: "الأربعاء", en: "Wednesday" },
+  { ar: "الخميس", en: "Thursday" },
+  { ar: "الجمعة", en: "Friday" }
+];
+
+function parseWorkoutMeta(rawNotes) {
+  let txt = String(rawNotes || "");
+  let weight = "";
+  const m = txt.match(/\[W:(.*?)\]/);
+  if (m) {
+    weight = (m[1] || "").trim();
+    txt = txt.replace(/\[W:.*?\]/, "").trim();
+  }
+  return { weight: weight, cleanNotes: txt };
+}
+
+function isRestItem(w) {
+  return w["muscle_group"] === "راحة" || w["exercise_name"] === "يوم راحة واستشفاء";
+}
+
+function normalizeDayKey(dayName) {
+  const s = String(dayName || "").trim();
+  for (const d of WEEK_DAYS) {
+    if (s.includes(d["ar"]) || s.toLowerCase().includes(d["en"].toLowerCase())) return d["ar"];
+  }
+  if (s.includes("الاثنين")) return "الإثنين";
+  return s || "السبت";
+}
+
 function updateProtection() {
   const wm = document.getElementById("app-watermark");
   const isTrainee = currentClient && currentClient["role"] !== "coach";
@@ -1026,7 +1109,7 @@ function applyLang() {
     ["lbl-btn-chat", en ? "Chat" : "المحادثة"],
     ["lbl-tr-pkgs", en ? "💎 Subscription Packages" : "💎 باقات الاشتراك والتجديد"],
     ["lbl-tr-offer", en ? "Up to -50% Off" : "عروض تصل إلى -50%"],
-    ["lbl-wo-page", en ? "🏋️ Your Workout Plan" : "🏋️ برنامجك التدريبي"],
+    ["lbl-wo-page", en ? "🏋️ Weekly Workout Schedule" : "🏋️ جدولك التدريبي الأسبوعي"],
     ["lbl-nut-page", en ? "🥗 Daily Nutrition Plan" : "🥗 خطتك الغذائية اليومية"],
     ["lbl-inbody-page", en ? "🧬 InBody & Profile" : "🧬 نتائج InBody والبيانات"],
     ["lbl-wchart-page", en ? "📉 Weight Progress" : "📉 تطور الوزن"],
@@ -1419,14 +1502,46 @@ async function loadCoachClientDetails() {
   document.getElementById("cm-bmr").value = p["bmr_kcal"] || "";
   document.getElementById("cm-notes").value = p["notes"] || "";
 
-  const wRes = await sb.from("workout_plans").select("*").eq("client_id", cid).order("created_at", { ascending: false });
+  const wRes = await sb.from("workout_plans").select("*").eq("client_id", cid).order("created_at", { ascending: true });
+  const wos = wRes["data"] || [];
   let wHtml = "";
-  for (const w of (wRes["data"] || [])) {
-    wHtml += '<div class="row-item"><div><strong>' + esc(w["exercise_name"]) + '</strong> <span class="badge ' + (w["is_completed"] ? "badge-green" : "badge-gold") + '">' + (w["is_completed"] ? "مكتمل" : "قيد التنفيذ") + '</span>' +
-      '<div style="font-size:12px;color:var(--muted)">' + esc(w["day_name"]) + ' | ' + esc(w["sets"]) + '×' + esc(w["reps"]) + ' | راحة ' + esc(w["rest_sec"] || 60) + 'ث</div></div>' +
-      '<button class="btn btn-danger btn-sm" onclick="delCoachItem(\'workout_plans\',\'' + w["id"] + '\')">حذف</button></div>';
+  if (wos.length) {
+    const groups = {};
+    for (const d of WEEK_DAYS) groups[d["ar"]] = [];
+    for (const w of wos) {
+      const dk = normalizeDayKey(w["day_name"]);
+      if (!groups[dk]) groups[dk] = [];
+      groups[dk].push(w);
+    }
+    for (const d of WEEK_DAYS) {
+      const items = groups[d["ar"]] || [];
+      wHtml += '<div class="week-day-card"><div class="week-day-title"><span>📅 ' + esc(d["ar"]) + '</span><span class="badge badge-gold">' + items.length + '</span></div>';
+      if (!items.length) {
+        wHtml += '<div style="font-size:12px;color:var(--muted)">لم يُضف تمرين بعد (سيظهر للمشترك: يوم راحة)</div>';
+      } else {
+        for (const w of items) {
+          if (isRestItem(w)) {
+            wHtml += '<div class="row-item"><div><strong>🛌 يوم راحة واستشفاء</strong></div><button class="btn btn-danger btn-sm" onclick="delCoachItem(\'workout_plans\',\'' + w["id"] + '\')">حذف</button></div>';
+          } else {
+            const meta = parseWorkoutMeta(w["notes"]);
+            wHtml += '<div class="row-item" style="align-items:flex-start"><div>' +
+              '<strong>' + esc(w["exercise_name"]) + '</strong>' +
+              (w["muscle_group"] ? ' <span class="badge badge-gold">' + esc(w["muscle_group"]) + '</span>' : '') +
+              ' <span class="badge ' + (w["is_completed"] ? "badge-green" : "badge-warn") + '">' + (w["is_completed"] ? "مكتمل" : "قيد التنفيذ") + '</span>' +
+              '<div class="wo-specs">' +
+              '<span class="wo-chip">' + esc(w["sets"]) + '×' + esc(w["reps"]) + '</span>' +
+              (meta["weight"] ? '<span class="wo-chip">الوزن: ' + esc(meta["weight"]) + '</span>' : '') +
+              '<span class="wo-chip">راحة ' + esc(w["rest_sec"] || 60) + ' ث</span>' +
+              '</div>' +
+              (meta["cleanNotes"] ? '<div style="font-size:11px;color:var(--muted);margin-top:4px">📝 ' + esc(meta["cleanNotes"]) + '</div>' : '') +
+              '</div><button class="btn btn-danger btn-sm" onclick="delCoachItem(\'workout_plans\',\'' + w["id"] + '\')">حذف</button></div>';
+          }
+        }
+      }
+      wHtml += '</div>';
+    }
   }
-  document.getElementById("cm-workouts-list").innerHTML = wHtml || '<div class="empty-state">لا توجد تمارين</div>';
+  document.getElementById("cm-workouts-list").innerHTML = wHtml || '<div class="empty-state">لا توجد تمارين مضافة</div>';
 
   const nRes = await sb.from("nutrition_plans").select("*").eq("client_id", cid).order("created_at", { ascending: false });
   let nHtml = "";
@@ -1481,21 +1596,44 @@ async function saveCoachClientProfile() {
   toast("تم حفظ الملف الشخصي بنجاح", "ok");
 }
 async function addCoachWorkout() {
+  const weightVal = document.getElementById("cw-weight").value.trim();
+  const rawNotes = document.getElementById("cw-notes").value.trim();
+  const combinedNotes = (weightVal ? "[W:" + weightVal + "] " : "") + rawNotes;
   const payload = {
     client_id: selectedClient["id"],
-    day_name: document.getElementById("cw-day").value.trim() || "اليوم الأول",
+    day_name: document.getElementById("cw-day").value || "السبت",
     muscle_group: document.getElementById("cw-muscle").value.trim(),
     exercise_name: document.getElementById("cw-name").value.trim(),
     sets: Number(document.getElementById("cw-sets").value) || 3,
     reps: document.getElementById("cw-reps").value.trim() || "12",
     rest_sec: Number(document.getElementById("cw-rest").value) || 60,
     media_url: document.getElementById("cw-media").value.trim(),
-    notes: document.getElementById("cw-notes").value.trim()
+    notes: combinedNotes.trim()
   };
   if (!payload["exercise_name"]) return toast("اكتب اسم التمرين", "err");
   const res = await sb.from("workout_plans").insert(payload);
   if (res["error"]) return toast(res["error"]["message"], "err");
+  document.getElementById("cw-name").value = "";
+  document.getElementById("cw-weight").value = "";
+  document.getElementById("cw-notes").value = "";
   toast("تمت إضافة التمرين", "ok"); loadCoachClientDetails();
+}
+async function addCoachRestDay() {
+  const day = document.getElementById("cw-day").value || "الجمعة";
+  const payload = {
+    client_id: selectedClient["id"],
+    day_name: day,
+    muscle_group: "راحة",
+    exercise_name: "يوم راحة واستشفاء",
+    sets: 0,
+    reps: "-",
+    rest_sec: 0,
+    media_url: "",
+    notes: ""
+  };
+  const res = await sb.from("workout_plans").insert(payload);
+  if (res["error"]) return toast(res["error"]["message"], "err");
+  toast("تم تعيين " + day + " كيوم راحة", "ok"); loadCoachClientDetails();
 }
 async function addCoachNutrition() {
   const payload = {
@@ -1651,35 +1789,55 @@ async function loadTraineeAll() {
 
   const wRes = await sb.from("workout_plans").select("*").eq("client_id", cid).order("created_at", { ascending: true });
   const wos = wRes["data"] || [];
-  const pct = wos.length ? Math.round((wos.filter(x => x["is_completed"]).length / wos.length) * 100) : 0;
+  const activeWos = wos.filter(x => !isRestItem(x));
+  const pct = activeWos.length ? Math.round((activeWos.filter(x => x["is_completed"]).length / activeWos.length) * 100) : 0;
   document.getElementById("tr-wo-pct-lbl").textContent = pct + "%";
   document.getElementById("tr-wo-prog").style.width = pct + "%";
-  document.getElementById("tr-wo-count").textContent = wos.length;
+  document.getElementById("tr-wo-count").textContent = activeWos.length;
 
-  const groups = {};
-  for (const w of wos) {
-    const d = w["day_name"] || (en ? "Program" : "البرنامج");
-    if (!groups[d]) groups[d] = [];
-    groups[d].push(w);
-  }
   let wHtml = "";
-  for (const dayKey of Object.keys(groups)) {
-    wHtml += '<div class="day-hdr">' + esc(dayKey) + '</div>';
-    for (const w of groups[dayKey]) {
-      wHtml += '<div class="row-item" style="align-items:flex-start"><div>' +
-        '<div style="font-size:11px;color:var(--gold);font-weight:800">' + esc(w["muscle_group"] || (en ? "Exercise" : "تمرين")) + '</div>' +
-        '<strong style="font-size:15px">' + esc(w["exercise_name"]) + '</strong>' +
-        '<div style="font-size:12px;color:var(--muted)">' + (en ? "Sets: " : "المجموعات: ") + esc(w["sets"]) + ' | ' + (en ? "Reps: " : "التكرارات: ") + esc(w["reps"]) + ' | ' + (en ? "Rest: " : "الراحة: ") + esc(w["rest_sec"] || 60) + (en ? "s" : " ث") + '</div>' +
-        (w["notes"] ? '<div style="font-size:11px;color:var(--muted);margin-top:3px">📝 ' + esc(w["notes"]) + '</div>' : '') +
-        (w["media_url"] ? '<div style="margin-top:6px"><a href="' + esc(w["media_url"]) + '" target="_blank" style="color:var(--gold-bright);font-size:12px">🎥 ' + (en ? "Watch Demo" : "عرض شرح التمرين") + '</a></div>' : '') +
-        '</div><button class="btn btn-sm ' + (w["is_completed"] ? "btn-success" : "btn-outline") + '" onclick="toggleTraineeWorkout(\'' + w["id"] + '\',' + (!w["is_completed"]) + ')">' + (w["is_completed"] ? (en ? "✓ Done" : "✓ مكتمل") : (en ? "Complete" : "إتمام")) + '</button></div>';
+  if (wos.length) {
+    const groups = {};
+    for (const d of WEEK_DAYS) groups[d["ar"]] = [];
+    for (const w of wos) {
+      const dk = normalizeDayKey(w["day_name"]);
+      if (!groups[dk]) groups[dk] = [];
+      groups[dk].push(w);
+    }
+    for (const d of WEEK_DAYS) {
+      const dayTitle = en ? d["en"] : d["ar"];
+      const items = groups[d["ar"]] || [];
+      const realItems = items.filter(x => !isRestItem(x));
+      wHtml += '<div class="week-day-card"><div class="week-day-title"><span>📅 ' + esc(dayTitle) + '</span>' +
+        '<span class="badge ' + (realItems.length ? "badge-gold" : "badge-green") + '">' + (realItems.length ? (realItems.length + (en ? " exercises" : " تمارين")) : (en ? "Rest Day" : "راحة")) + '</span></div>';
+      if (!items.length || !realItems.length) {
+        wHtml += '<div class="row-item" style="justify-content:center;color:var(--muted);font-weight:700">🛌 ' + (en ? "Rest & Recovery Day" : "يوم راحة واستشفاء") + '</div>';
+      } else {
+        for (const w of realItems) {
+          const meta = parseWorkoutMeta(w["notes"]);
+          wHtml += '<div class="row-item" style="align-items:flex-start"><div>' +
+            (w["muscle_group"] ? '<div style="font-size:11px;color:var(--gold);font-weight:800">' + esc(w["muscle_group"]) + '</div>' : '') +
+            '<strong style="font-size:15px">' + esc(w["exercise_name"]) + '</strong>' +
+            '<div class="wo-specs">' +
+            '<span class="wo-chip">' + (en ? "Sets: " : "المجموعات: ") + esc(w["sets"]) + '</span>' +
+            '<span class="wo-chip">' + (en ? "Reps: " : "التكرار: ") + esc(w["reps"]) + '</span>' +
+            (meta["weight"] ? '<span class="wo-chip">' + (en ? "Weight: " : "الوزن: ") + esc(meta["weight"]) + '</span>' : '') +
+            '<span class="wo-chip">' + (en ? "Rest: " : "الراحة: ") + esc(w["rest_sec"] || 60) + (en ? "s" : " ث") + '</span>' +
+            '</div>' +
+            (meta["cleanNotes"] ? '<div style="font-size:11px;color:var(--muted);margin-top:4px">📝 ' + esc(meta["cleanNotes"]) + '</div>' : '') +
+            (w["media_url"] ? '<div style="margin-top:6px"><a href="' + esc(w["media_url"]) + '" target="_blank" style="color:var(--gold-bright);font-size:12px">🎥 ' + (en ? "Watch Demo" : "عرض شرح التمرين") + '</a></div>' : '') +
+            '</div><button class="btn btn-sm ' + (w["is_completed"] ? "btn-success" : "btn-outline") + '" onclick="toggleTraineeWorkout(\'' + w["id"] + '\',' + (!w["is_completed"]) + ')">' + (w["is_completed"] ? (en ? "✓ Done" : "✓ مكتمل") : (en ? "Complete" : "إتمام")) + '</button></div>';
+        }
+      }
+      wHtml += '</div>';
     }
   }
   document.getElementById("tr-workouts-list").innerHTML = wHtml || '<div class="empty-state">' + (en ? "No workouts assigned yet." : "لم يُضف لك برنامج تدريبي بعد.") + '</div>';
 
   let prevW = "";
-  for (const w of wos.slice(0, 3)) {
-    prevW += '<div class="row-item"><div><strong>' + esc(w["exercise_name"]) + '</strong><div style="font-size:11px;color:var(--muted)">' + esc(w["sets"]) + '×' + esc(w["reps"]) + '</div></div>' +
+  for (const w of activeWos.slice(0, 3)) {
+    const meta = parseWorkoutMeta(w["notes"]);
+    prevW += '<div class="row-item"><div><strong>' + esc(w["exercise_name"]) + '</strong><div style="font-size:11px;color:var(--muted)">' + esc(normalizeDayKey(w["day_name"])) + ' • ' + esc(w["sets"]) + '×' + esc(w["reps"]) + (meta["weight"] ? ' • ' + esc(meta["weight"]) : '') + '</div></div>' +
       '<button class="btn btn-sm ' + (w["is_completed"] ? "btn-success" : "btn-outline") + '" onclick="toggleTraineeWorkout(\'' + w["id"] + '\',' + (!w["is_completed"]) + ')">' + (w["is_completed"] ? "✓" : (en ? "Done" : "إتمام")) + '</button></div>';
   }
   document.getElementById("tr-home-wo-preview").innerHTML = prevW || '<div class="empty-state">' + (en ? "No workouts right now" : "لا توجد تمارين حالياً") + '</div>';
