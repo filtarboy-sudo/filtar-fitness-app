@@ -76,6 +76,7 @@ body.light .topbar { background: rgba(245,242,235,0.92); }
 /* Inputs & Buttons */
 .field { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card2); font-size: 14px; margin-bottom: 10px; outline: none; }
 .field:focus { border-color: var(--gold); }
+.field-label { display: block; font-size: 12px; font-weight: 700; color: var(--gold); margin-bottom: 5px; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 .btn {
@@ -102,6 +103,33 @@ body.light .topbar { background: rgba(245,242,235,0.92); }
 }
 .ex-thumb { width: 54px; height: 54px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
 .ex-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Structured Measurements & 3-Angle Photos */
+.ms-card {
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px; margin-bottom: 12px;
+}
+.ms-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px; font-size: 12px; color: var(--muted); font-weight: 600;
+}
+.ms-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.ms-stat {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px 6px; text-align: center;
+}
+.ms-stat strong { display: block; font-size: 14px; color: var(--gold); }
+.ms-stat span { font-size: 11px; color: var(--muted); }
+.ms-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ms-slot { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.ms-slot-label { font-size: 11px; font-weight: 700; color: var(--gold); }
+.ms-slot-box {
+  width: 100%; aspect-ratio: 3/4; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--card);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; font-size: 11px; color: var(--muted); text-decoration: none; text-align: center; padding: 4px;
+}
+.ms-slot-box img { width: 100%; height: 100%; object-fit: cover; }
 
 /* Bottom Nav */
 .bottom-nav {
@@ -473,7 +501,12 @@ body.light .bottom-nav { background: rgba(255,255,255,0.96); }
         <input class="field" id="ms-waist" type="number" step="0.1" placeholder="الخصر سم">
         <input class="field" id="ms-fat" type="number" step="0.1" placeholder="الدهون %">
       </div>
-      <input class="field" id="ms-photo" type="file" accept="image/*">
+      <label class="field-label" data-t="frontPhoto">صورة من الأمام</label>
+      <input class="field" id="ms-photo-front" type="file" accept="image/*">
+      <label class="field-label" data-t="backPhoto">صورة من الخلف</label>
+      <input class="field" id="ms-photo-back" type="file" accept="image/*">
+      <label class="field-label" data-t="sidePhoto">صورة من الجنب</label>
+      <input class="field" id="ms-photo-side" type="file" accept="image/*">
       <button class="btn btn-gold" onclick="addMeasurement()" data-t="save">حفظ</button>
     </div>
     <div class="card">
@@ -568,6 +601,15 @@ const I18N = {
     calories: "سعرة",
     protein: "بروتين (جم)",
     weight: "الوزن",
+    waist: "الخصر",
+    bodyFat: "الدهون",
+    frontPhoto: "صورة من الأمام",
+    backPhoto: "صورة من الخلف",
+    sidePhoto: "صورة من الجنب",
+    frontShort: "الأمام",
+    backShort: "الخلف",
+    sideShort: "الجنب",
+    noPhoto: "لا توجد صورة",
     coachNotes: "ملاحظات المدرب",
     workouts: "التمارين",
     nutrition: "التغذية",
@@ -620,6 +662,15 @@ const I18N = {
     calories: "Calories",
     protein: "Protein (g)",
     weight: "Weight",
+    waist: "Waist",
+    bodyFat: "Body Fat",
+    frontPhoto: "Front Photo",
+    backPhoto: "Back Photo",
+    sidePhoto: "Side Photo",
+    frontShort: "Front",
+    backShort: "Back",
+    sideShort: "Side",
+    noPhoto: "No photo",
     coachNotes: "Coach Notes",
     workouts: "Workouts",
     nutrition: "Nutrition",
@@ -985,6 +1036,43 @@ async function getProgressImgUrl(path) {
   return sRes["data"]["signedUrl"] || "";
 }
 
+function buildPhotoSlot(label, url) {
+  if (url) {
+    return `<div class="ms-slot">
+      <span class="ms-slot-label">${label}</span>
+      <a href="${url}" target="_blank" class="ms-slot-box"><img src="${url}" alt="${label}"></a>
+    </div>`;
+  }
+  return `<div class="ms-slot">
+    <span class="ms-slot-label">${label}</span>
+    <div class="ms-slot-box">${t("noPhoto")}</div>
+  </div>`;
+}
+
+async function renderMeasurementsHtml(rows) {
+  let html = "";
+  for (const m of (rows || [])) {
+    const frontUrl = await getProgressImgUrl(m["photo_url"]);
+    const backUrl = await getProgressImgUrl(m["photo_back_url"]);
+    const sideUrl = await getProgressImgUrl(m["photo_side_url"]);
+    const dt = m["recorded_at"] ? m["recorded_at"].slice(0, 10) : "-";
+    html += `<div class="ms-card">
+      <div class="ms-head"><span>${dt}</span></div>
+      <div class="ms-stats">
+        <div class="ms-stat"><strong>${m["weight_kg"] || "-"} kg</strong><span>${t("weight")}</span></div>
+        <div class="ms-stat"><strong>${m["waist_cm"] || "-"} cm</strong><span>${t("waist")}</span></div>
+        <div class="ms-stat"><strong>${m["body_fat_pct"] || "-"}%</strong><span>${t("bodyFat")}</span></div>
+      </div>
+      <div class="ms-photos">
+        ${buildPhotoSlot(t("frontShort"), frontUrl)}
+        ${buildPhotoSlot(t("backShort"), backUrl)}
+        ${buildPhotoSlot(t("sideShort"), sideUrl)}
+      </div>
+    </div>`;
+  }
+  return html || `<p style="color:var(--muted);font-size:13px;">-</p>`;
+}
+
 async function loadSelectedTraineeData() {
   const cid = document.getElementById("coach-trainee-select").value;
   if (!cid) { document.getElementById("coach-manage-body").classList.add("hidden"); return; }
@@ -1029,22 +1117,7 @@ async function loadSelectedTraineeData() {
   document.getElementById("coach-nt-list").innerHTML = nHtml;
 
   const mRes = await sb["from"]("measurements")["select"]("*")["eq"]("client_id", cid)["order"]("recorded_at", { ascending: false });
-  let mHtml = "";
-  for (const m of (mRes["data"] || [])) {
-    const imgUrl = await getProgressImgUrl(m["photo_url"]);
-    const dt = m["recorded_at"] ? m["recorded_at"].slice(0, 10) : "";
-    const thumb = imgUrl
-      ? `<a href="${imgUrl}" target="_blank" class="ex-thumb" style="width:64px;height:64px;"><img src="${imgUrl}" alt="progress"></a>`
-      : "";
-    mHtml += `<div class="item-box">
-      <div>
-        <div><strong>${m["weight_kg"] || "-"} kg</strong> | ${m["waist_cm"] || "-"} cm | ${m["body_fat_pct"] || "-"}%</div>
-        ${dt ? `<div style="font-size:11px;color:var(--muted);margin-top:4px;">${dt}</div>` : ""}
-      </div>
-      ${thumb}
-    </div>`;
-  }
-  document.getElementById("coach-ms-list").innerHTML = mHtml || `<p style="color:var(--muted);font-size:13px;">-</p>`;
+  document.getElementById("coach-ms-list").innerHTML = await renderMeasurementsHtml(mRes["data"]);
 }
 
 async function saveClientProfile() {
@@ -1186,45 +1259,37 @@ async function loadTraineeNutrition() {
   document.getElementById("tr-nt-list").innerHTML = html || `<p style="color:var(--muted);font-size:13px;">-</p>`;
 }
 
+async function uploadProgressPhoto(inputId, tag) {
+  const fEl = document.getElementById(inputId);
+  if (!fEl || !fEl.files || !fEl.files[0]) return null;
+  const path = currentUser["id"] + "/" + tag + "_" + new Date().getTime() + ".jpg";
+  const up = await sb["storage"]["from"]("progress-photos")["upload"](path, fEl.files[0]);
+  fEl.value = "";
+  if (up["error"]) return null;
+  return path;
+}
+
 async function addMeasurement() {
   const cid = currentClient["id"];
-  let photoPath = null;
-  const fEl = document.getElementById("ms-photo");
-  if (fEl.files && fEl.files[0]) {
-    const path = currentUser["id"] + "/" + new Date().getTime() + ".jpg";
-    const up = await sb["storage"]["from"]("progress-photos")["upload"](path, fEl.files[0]);
-    if (!up["error"]) photoPath = path;
-  }
+  const frontPath = await uploadProgressPhoto("ms-photo-front", "front");
+  const backPath = await uploadProgressPhoto("ms-photo-back", "back");
+  const sidePath = await uploadProgressPhoto("ms-photo-side", "side");
   await sb["from"]("measurements")["insert"]({
     client_id: cid,
     weight_kg: parseFloat(document.getElementById("ms-wt").value) || null,
     waist_cm: parseFloat(document.getElementById("ms-waist").value) || null,
     body_fat_pct: parseFloat(document.getElementById("ms-fat").value) || null,
-    photo_url: photoPath
+    photo_url: frontPath,
+    photo_back_url: backPath,
+    photo_side_url: sidePath
   });
-  fEl.value = "";
-  showMsg("تم حفظ القياس");
+  showMsg("تم حفظ القياس والصور");
   await loadTraineeMeasurements();
 }
 
 async function loadTraineeMeasurements() {
   const res = await sb["from"]("measurements")["select"]("*")["eq"]("client_id", currentClient["id"])["order"]("recorded_at", { ascending: false });
-  let html = "";
-  for (const m of (res["data"] || [])) {
-    const imgUrl = await getProgressImgUrl(m["photo_url"]);
-    const dt = m["recorded_at"] ? m["recorded_at"].slice(0, 10) : "";
-    const thumb = imgUrl
-      ? `<a href="${imgUrl}" target="_blank" class="ex-thumb" style="width:64px;height:64px;"><img src="${imgUrl}" alt="progress"></a>`
-      : "";
-    html += `<div class="item-box">
-      <div>
-        <div><strong>${m["weight_kg"] || "-"} kg</strong> | ${m["waist_cm"] || "-"} cm | ${m["body_fat_pct"] || "-"}%</div>
-        ${dt ? `<div style="font-size:11px;color:var(--muted);margin-top:4px;">${dt}</div>` : ""}
-      </div>
-      ${thumb}
-    </div>`;
-  }
-  document.getElementById("tr-ms-list").innerHTML = html || `<p style="color:var(--muted);font-size:13px;">-</p>`;
+  document.getElementById("tr-ms-list").innerHTML = await renderMeasurementsHtml(res["data"]);
 }
 
 async function submitSubscription() {
