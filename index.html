@@ -1,6 +1,4 @@
-from pathlib import Path
-
-html = r'''<!doctype html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -155,7 +153,4 @@ db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"&&session&&!pr
 (async()=>{try{const {data:{session}}=await db.auth.getSession();if(session)await boot()}catch(e){toast(e.message)}})();
 </script>
 </body>
-</html>'''
-path = Path("/mnt/data/index.html")
-path.write_text(html, encoding="utf-8")
-print(f"تم إنشاء الملف: {path.name} — الحجم {path.stat().st_size:,} بايت")
+</html>
