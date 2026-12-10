@@ -50,7 +50,6 @@ body {
 .hidden { display: none !important; }
 .app-shell { max-width: 1120px; margin: 0 auto; padding-bottom: 92px; }
 
-/* Splash */
 #splash {
   position: fixed; inset: 0; z-index: 9999;
   background: radial-gradient(circle at center, #1b1710 0%, #050504 75%);
@@ -61,7 +60,6 @@ body {
 #splash h2 { color: var(--gold-bright); margin: 14px 0 4px; letter-spacing: 1px; font-weight: 900; }
 #splash p { color: var(--muted); font-size: 13px; margin: 0; }
 
-/* Topbar */
 .topbar {
   position: sticky; top: 0; z-index: 50;
   display: flex; align-items: center; justify-content: space-between;
@@ -82,7 +80,6 @@ body.light-mode .topbar { background: rgba(255, 255, 255, 0.9); }
   display: inline-flex; align-items: center; justify-content: center;
 }
 
-/* Cards & Grids */
 .page-pad { padding: 14px 16px; }
 .card {
   background: var(--card); border: 1px solid var(--border);
@@ -100,7 +97,6 @@ body.light-mode .topbar { background: rgba(255, 255, 255, 0.9); }
   .grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
-/* KPI */
 .kpi-card {
   background: var(--card); border: 1px solid var(--border);
   border-radius: 16px; padding: 13px; text-align: center;
@@ -108,13 +104,11 @@ body.light-mode .topbar { background: rgba(255, 255, 255, 0.9); }
 .kpi-val { font-size: 21px; font-weight: 900; color: var(--gold-bright); line-height: 1.2; }
 .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 3px; }
 
-/* Bar Chart */
 .rev-bars { display: flex; align-items: flex-end; gap: 8px; height: 110px; padding-top: 12px; }
 .rev-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
 .rev-bar { width: 100%; max-width: 34px; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, #edd090, #a87d2d); min-height: 6px; }
 .rev-lbl { font-size: 10px; color: var(--muted); }
 
-/* Inputs & Buttons */
 label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; font-weight: 700; }
 input, select, textarea {
   width: 100%; padding: 11px 13px; border-radius: 12px;
@@ -136,7 +130,6 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); }
 .btn-danger { background: rgba(224, 82, 82, 0.16); color: #ff8080; border: 1px solid rgba(224,82,82,0.45); }
 .btn-success { background: rgba(56, 184, 124, 0.18); color: #67e0a3; border: 1px solid rgba(56,184,124,0.45); }
 
-/* Badges */
 .badge {
   display: inline-flex; align-items: center; gap: 4px;
   padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
@@ -146,7 +139,6 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); }
 .badge-red { background: rgba(224,82,82,0.16); color: #ff8080; }
 .badge-warn { background: rgba(229,169,60,0.18); color: #f6c76b; }
 
-/* Lists & Rows */
 .row-item {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 12px; border-radius: 14px;
@@ -169,7 +161,6 @@ body.light-mode .hero-card { background: linear-gradient(135deg, #fff8ea 0%, #f5
 .prog-track { width: 100%; height: 9px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 6px; }
 .prog-fill { height: 100%; background: linear-gradient(90deg, #b48436, #edd090); border-radius: 999px; transition: width 0.35s; }
 
-/* Photo 3-angle grid */
 .photo-3-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
 .photo-slot {
   border: 1px dashed var(--border-strong); border-radius: 12px; overflow: hidden;
@@ -178,7 +169,6 @@ body.light-mode .hero-card { background: linear-gradient(135deg, #fff8ea 0%, #f5
 .photo-slot img { width: 100%; height: 110px; object-fit: cover; border-radius: 8px; cursor: pointer; display: block; }
 .photo-slot span { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 700; }
 
-/* Sub-tabs */
 .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
 .tab-btn {
   flex-shrink: 0; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
@@ -187,7 +177,6 @@ body.light-mode .hero-card { background: linear-gradient(135deg, #fff8ea 0%, #f5
 }
 .tab-btn.active { background: var(--gold); color: #120f08; border-color: var(--gold); }
 
-/* Bottom Nav */
 .bottom-nav {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
   background: rgba(12, 11, 9, 0.95); backdrop-filter: blur(14px);
@@ -203,7 +192,6 @@ body.light-mode .bottom-nav { background: rgba(255, 255, 255, 0.96); }
 .nav-item.active { color: var(--gold-bright); }
 .nav-item span.ico { font-size: 19px; line-height: 1; }
 
-/* Left Slide Drawer */
 .drawer-backdrop {
   position: fixed; inset: 0; z-index: 120; background: rgba(0,0,0,0.65);
   opacity: 0; pointer-events: none; transition: opacity 0.25s;
@@ -227,7 +215,6 @@ body.light-mode .drawer-item { background: #f8f5ee; }
 .drawer-item:hover { border-color: var(--gold); }
 .drawer-section-lbl { font-size: 11px; font-weight: 800; color: var(--gold); margin: 12px 4px 6px; }
 
-/* Modal & Toast */
 .modal-bg {
   position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,0.78);
   display: none; align-items: center; justify-content: center; padding: 16px;
@@ -247,7 +234,6 @@ body.light-mode .drawer-item { background: #f8f5ee; }
 #toast.err { background: #311212; color: #ffb3b3; border-color: var(--danger); }
 #toast.ok { background: #102a1d; color: #8ff0be; border-color: var(--success); }
 
-/* Chat */
 .chat-box { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 6px 0; }
 .msg { max-width: 82%; padding: 10px 13px; border-radius: 14px; font-size: 13px; line-height: 1.5; }
 .msg-coach { align-self: flex-start; background: var(--gold-dim); border: 1px solid var(--border-strong); }
@@ -282,7 +268,6 @@ body.light-mode .drawer-item { background: #f8f5ee; }
   <button class="icon-btn" onclick="openDrawer()" aria-label="القائمة">☰</button>
 </header>
 
-<!-- Left Slide Drawer -->
 <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()"></div>
 <aside class="drawer" id="left-drawer">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
@@ -296,7 +281,6 @@ body.light-mode .drawer-item { background: #f8f5ee; }
     <button class="icon-btn" onclick="closeDrawer()" style="width:34px;height:34px;font-size:15px">✕</button>
   </div>
 
-  <!-- هذه المجموعة تظهر للمتدرب المشترك فقط -->
   <div id="drawer-trainee-info-group" class="hidden">
     <div class="drawer-section-lbl">الحساب والمعلومات</div>
     <button class="drawer-item" onclick="closeDrawer(); openPersonalInfoModal()"><span>👤 المعلومات الشخصية</span><span>‹</span></button>
@@ -315,7 +299,6 @@ body.light-mode .drawer-item { background: #f8f5ee; }
 </aside>
 
 <main class="app-shell">
-  <!-- AUTH VIEW -->
   <section id="view-auth" class="page-pad" style="max-width:460px;margin:28px auto">
     <div style="text-align:center;margin-bottom:22px">
       <img src="https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png" alt="FILTAR" style="width:84px;height:84px;border-radius:22px;border:2px solid var(--gold)">
@@ -347,7 +330,6 @@ body.light-mode .drawer-item { background: #f8f5ee; }
     </div>
   </section>
 
-  <!-- PENDING VIEW -->
   <section id="view-pending" class="page-pad hidden" style="max-width:500px;margin:30px auto">
     <div class="card" style="text-align:center">
       <div style="font-size:46px">⏳</div>
@@ -358,7 +340,7 @@ body.light-mode .drawer-item { background: #f8f5ee; }
     </div>
   </section>
 
-  <!-- ==================== COACH VIEWS (PHASE 3) ==================== -->
+  <!-- COACH VIEWS -->
   <section id="view-coach-home" class="page-pad hidden">
     <div class="grid-5" style="margin-bottom:14px">
       <div class="kpi-card"><div class="kpi-val" id="kpi-approved">0</div><div class="kpi-lbl">متدربون نشطون</div></div>
@@ -400,7 +382,6 @@ body.light-mode .drawer-item { background: #f8f5ee; }
     </div>
   </section>
 
-  <!-- Coach Manage Trainee 360 -->
   <section id="view-coach-manage" class="page-pad hidden">
     <div class="card">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
@@ -505,7 +486,6 @@ body.light-mode .drawer-item { background: #f8f5ee; }
     </div>
   </section>
 
-  <!-- Coach Subscriptions -->
   <section id="view-coach-subs" class="page-pad hidden">
     <div class="card">
       <div class="card-title">💳 إضافة / تجديد اشتراك</div>
@@ -526,7 +506,6 @@ body.light-mode .drawer-item { background: #f8f5ee; }
     </div>
   </section>
 
-  <!-- Coach Calendar -->
   <section id="view-coach-cal" class="page-pad hidden">
     <div class="card">
       <div class="card-title">📅 إضافة موعد جديد</div>
@@ -546,7 +525,7 @@ body.light-mode .drawer-item { background: #f8f5ee; }
     </div>
   </section>
 
-  <!-- ==================== TRAINEE VIEWS ==================== -->
+  <!-- TRAINEE VIEWS -->
   <section id="view-tr-home" class="page-pad hidden">
     <div class="hero-card">
       <div style="display:flex;align-items:center;gap:12px">
@@ -670,7 +649,7 @@ function toast(msg, kind) {
   el.className = kind === "err" ? "err" : (kind === "ok" ? "ok" : "");
   el.style.display = "block";
   clearTimeout(window["_tTimer"]);
-  window["_tTimer"] = setTimeout(() => { el.style.display = "none"; }, 3400);
+  window["_tTimer"] = setTimeout(() => { el.style.display = "none"; }, 4200);
 }
 function phoneToEmail(p) { return String(p || "").replace(/\D/g, "") + "@filtar.app"; }
 function openDrawer() { document.getElementById("drawer-backdrop").classList.add("open"); document.getElementById("left-drawer").classList.add("open"); }
@@ -683,7 +662,6 @@ function openModal(title, html) {
 }
 function closeModal() { document.getElementById("modal-bg").classList.remove("open"); }
 
-/* Trainee-only Drawer Modals */
 function openPersonalInfoModal() {
   if (!currentClient) return;
   openModal("👤 المعلومات الشخصية",
@@ -721,7 +699,6 @@ async function shareApp() {
   if (navigator["clipboard"]) { await navigator["clipboard"].writeText(url); toast("تم نسخ رابط التطبيق", "ok"); }
 }
 
-/* Auth */
 function switchAuthTab(mode) {
   document.getElementById("tab-login-btn").classList.toggle("active", mode === "login");
   document.getElementById("tab-reg-btn").classList.toggle("active", mode === "register");
@@ -729,6 +706,7 @@ function switchAuthTab(mode) {
   document.getElementById("auth-reg-box").classList.toggle("hidden", mode !== "register");
 }
 async function handleLogin() {
+  if (!SUPABASE_KEY || SUPABASE_KEY === "PASTE_KEY_HERE") return toast("يرجى لصق مفتاح Supabase في السطر 10", "err");
   const phone = document.getElementById("login-phone").value.trim();
   const pass = document.getElementById("login-pass").value;
   if (!phone || !pass) return toast("أدخل الجوال وكلمة المرور", "err");
@@ -736,10 +714,11 @@ async function handleLogin() {
   btn.disabled = true;
   const res = await sb.auth.signInWithPassword({ email: phoneToEmail(phone), password: pass });
   btn.disabled = false;
-  if (res["error"]) return toast("بيانات الدخول غير صحيحة", "err");
+  if (res["error"]) return toast("خطأ الدخول: " + res["error"]["message"], "err");
   await initSession();
 }
 async function handleRegister() {
+  if (!SUPABASE_KEY || SUPABASE_KEY === "PASTE_KEY_HERE") return toast("يرجى لصق مفتاح Supabase في السطر 10", "err");
   const fullName = document.getElementById("reg-name").value.trim();
   const phone = document.getElementById("reg-phone").value.trim();
   const pass = document.getElementById("reg-pass").value;
@@ -772,17 +751,26 @@ function hideAllViews() {
 }
 
 async function initSession() {
+  if (!SUPABASE_KEY || SUPABASE_KEY === "PASTE_KEY_HERE") {
+    toast("تنبيه: مفتاح Supabase غير مضاف في السطر 10", "err");
+    return;
+  }
   const sRes = await sb.auth.getSession();
   const sess = sRes["data"] ? sRes["data"]["session"] : null;
   if (!sess) { hideAllViews(); document.getElementById("view-auth").classList.remove("hidden"); return; }
   currentUser = sess["user"];
+
   let cRes = await sb.from("clients").select("*").eq("user_id", currentUser["id"]).maybeSingle();
+  if (cRes["error"]) {
+    return toast("خطأ قراءة الحساب: " + cRes["error"]["message"], "err");
+  }
   if (!cRes["data"]) {
     const meta = currentUser["user_metadata"] || {};
-    cRes = await sb.from("clients").insert({
+    cRes = await sb.from("clients").upsert({
       user_id: currentUser["id"], full_name: meta["full_name"] || "متدرب جديد",
       phone: meta["phone"] || "", email: currentUser["email"], role: "client", status: "pending"
-    }).select().single();
+    }, { onConflict: "user_id" }).select().single();
+    if (cRes["error"]) return toast("خطأ إنشاء ملف الحساب: " + cRes["error"]["message"], "err");
   }
   currentClient = cRes["data"];
   if (!currentClient) return toast("تعذر تحميل بيانات الحساب", "err");
@@ -792,7 +780,6 @@ async function initSession() {
   document.getElementById("drawer-avatar").textContent = (currentClient["full_name"] || "F").charAt(0);
   document.getElementById("drawer-user-role").textContent = currentClient["role"] === "coach" ? "حساب المدرب" : "حساب المتدرب";
 
-  // إظهار العناصر الأربعة للمتدرب المشترك فقط وإخفاؤها عن المدرب
   const isApprovedTrainee = (currentClient["role"] !== "coach" && currentClient["status"] === "approved");
   document.getElementById("drawer-trainee-info-group").classList.toggle("hidden", !isApprovedTrainee);
 
@@ -826,7 +813,6 @@ async function initSession() {
   }
 }
 
-/* Photos */
 async function uploadProgressPhoto(file, clientId, angle) {
   if (!file) return null;
   const allowed = ["image/jpeg", "image/png", "image/webp"];
@@ -848,7 +834,6 @@ function openPhotoPreview(url, title) {
   openModal(title || "معاينة الصورة", '<img src="' + esc(url) + '" style="width:100%;border-radius:14px">');
 }
 
-/* Coach Logic (Phase 3) */
 function coachNav(tab) {
   hideAllViews();
   const map = { home: "view-coach-home", manage: "view-coach-manage", subs: "view-coach-subs", cal: "view-coach-cal" };
@@ -876,7 +861,6 @@ async function loadCoachDashboard() {
   document.getElementById("kpi-subs").textContent = subs.length;
   document.getElementById("kpi-rev").textContent = rev;
 
-  // Revenue bar chart by month
   const months = {};
   for (const s of paidSubs) {
     const m = (s["created_at"] || "").slice(0, 7) || "الحالي";
@@ -892,7 +876,6 @@ async function loadCoachDashboard() {
   }
   document.getElementById("coach-rev-chart").innerHTML = chartHtml || '<div style="font-size:12px;color:var(--muted)">لا توجد بيانات إيرادات بعد</div>';
 
-  // Upcoming appointments
   const apRes = await sb.from("appointments").select("*").order("appt_date", { ascending: true }).limit(4);
   let apHtml = "";
   for (const a of (apRes["data"] || [])) {
@@ -1154,7 +1137,6 @@ async function openCoachAlerts() {
   openModal("🔔 تنبيهات الاشتراكات", html || '<p style="color:var(--muted)">لا توجد اشتراكات قريبة الانتهاء خلال 7 أيام.</p>');
 }
 
-/* Trainee Basic Logic */
 function trNav(tab) {
   hideAllViews();
   const map = { home: "view-tr-home", workouts: "view-tr-workouts", nutrition: "view-tr-nutrition", progress: "view-tr-progress", chat: "view-tr-chat" };
