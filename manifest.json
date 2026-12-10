@@ -1,0 +1,27 @@
+{
+  "name": "FILTAR FITNESS",
+  "short_name": "FILTAR",
+  "description": "منصة التدريب الشخصي الاحترافي مع الكابتن محمد عبدالقادر",
+  "start_url": "/filtar-fitness-app/",
+  "scope": "/filtar-fitness-app/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#060605",
+  "theme_color": "#060605",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
