@@ -53,6 +53,30 @@ body {
 .hidden { display: none !important; }
 .app-shell { max-width: 1180px; margin: 0 auto; padding-bottom: 92px; transition: padding 0.25s; }
 
+body.protect-content {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+body.protect-content input,
+body.protect-content textarea,
+body.protect-content select {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+body.protect-content img {
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+#app-watermark {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  pointer-events: none;
+  background-repeat: repeat;
+}
+
 #splash {
   position: fixed; inset: 0; z-index: 9999;
   background: radial-gradient(circle at center, #1b1710 0%, #050504 75%);
@@ -301,6 +325,7 @@ body.light-mode .drawer-item { background: #f8f5ee; }
 
 @media print {
   .topbar, .bottom-nav, .drawer, .drawer-backdrop, .desktop-rail, .no-print { display: none !important; }
+  body.protect-content .app-shell { display: none !important; }
   body.has-rail .app-shell { padding-inline-start: 0 !important; }
   body { background: #fff !important; color: #000 !important; }
   .card { border: 1px solid #ccc !important; box-shadow: none !important; background: #fff !important; }
@@ -308,6 +333,8 @@ body.light-mode .drawer-item { background: #f8f5ee; }
 </style>
 </head>
 <body>
+
+<div id="app-watermark" class="hidden"></div>
 
 <div id="splash">
   <img src="https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png" alt="FILTAR">
@@ -792,6 +819,40 @@ let selectedClient = null;
 let isSaving = false;
 let currentLang = localStorage.getItem("filtar_lang") || "ar";
 
+function updateProtection() {
+  const wm = document.getElementById("app-watermark");
+  const isTrainee = currentClient && currentClient["role"] !== "coach";
+  document.body.classList.toggle("protect-content", !!isTrainee);
+  if (!wm) return;
+  if (!isTrainee) {
+    wm.classList.add("hidden");
+    wm.style.backgroundImage = "";
+    return;
+  }
+  const label = esc((currentClient["full_name"] || "FILTAR") + (currentClient["phone"] ? " • " + currentClient["phone"] : "") + " • FILTAR");
+  const isLight = document.body.classList.contains("light-mode");
+  const fill = isLight ? "rgba(120,90,30,0.09)" : "rgba(213,173,99,0.08)";
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="280" height="180">' +
+    '<text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" ' +
+    'transform="rotate(-26 140 90)" fill="' + fill + '" ' +
+    'font-family="Cairo, sans-serif" font-size="14" font-weight="800">' + label + '</text></svg>';
+  wm.style.backgroundImage = 'url("data:image/svg+xml;utf8,' + encodeURIComponent(svg) + '")';
+  wm.classList.remove("hidden");
+}
+
+document.addEventListener("contextmenu", (e) => {
+  if (document.body.classList.contains("protect-content")) e.preventDefault();
+});
+document.addEventListener("copy", (e) => {
+  if (document.body.classList.contains("protect-content")) {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName : "";
+    if (tag !== "INPUT" && tag !== "TEXTAREA") e.preventDefault();
+  }
+});
+document.addEventListener("dragstart", (e) => {
+  if (document.body.classList.contains("protect-content")) e.preventDefault();
+});
+
 function renderPackages() {
   const en = currentLang === "en";
   const pkgs = [
@@ -1054,7 +1115,11 @@ function toast(msg, kind) {
 function phoneToEmail(p) { return String(p || "").replace(/\D/g, "") + "@filtar.app"; }
 function openDrawer() { document.getElementById("drawer-backdrop").classList.add("open"); document.getElementById("left-drawer").classList.add("open"); }
 function closeDrawer() { document.getElementById("drawer-backdrop").classList.remove("open"); document.getElementById("left-drawer").classList.remove("open"); }
-function toggleTheme() { document.body.classList.toggle("light-mode"); localStorage.setItem("filtar_theme", document.body.classList.contains("light-mode") ? "light" : "dark"); }
+function toggleTheme() {
+  document.body.classList.toggle("light-mode");
+  localStorage.setItem("filtar_theme", document.body.classList.contains("light-mode") ? "light" : "dark");
+  updateProtection();
+}
 function openModal(title, html) {
   document.getElementById("modal-title").textContent = title;
   document.getElementById("modal-body").innerHTML = html;
@@ -1079,6 +1144,7 @@ async function savePersonalInfo() {
   currentClient["full_name"] = n;
   document.getElementById("drawer-user-name").textContent = n;
   if (document.getElementById("tr-hero-name")) document.getElementById("tr-hero-name").textContent = n;
+  updateProtection();
   closeModal();
   toast("تم تحديث المعلومات الشخصية", "ok");
 }
@@ -1140,6 +1206,7 @@ async function logoutUser() {
   closeDrawer();
   await sb.auth.signOut();
   currentUser = null; currentClient = null;
+  updateProtection();
   hideAllViews();
   syncRail(null);
   document.getElementById("app-topbar").classList.add("hidden");
@@ -1159,7 +1226,7 @@ async function initSession() {
   }
   const sRes = await sb.auth.getSession();
   const sess = sRes["data"] ? sRes["data"]["session"] : null;
-  if (!sess) { hideAllViews(); syncRail(null); document.getElementById("view-auth").classList.remove("hidden"); return; }
+  if (!sess) { updateProtection(); hideAllViews(); syncRail(null); document.getElementById("view-auth").classList.remove("hidden"); return; }
   currentUser = sess["user"];
 
   let cRes = await sb.from("clients").select("*").eq("auth_id", currentUser["id"]).maybeSingle();
@@ -1175,6 +1242,7 @@ async function initSession() {
   currentClient = cRes["data"];
   if (!currentClient) return toast("تعذر تحميل بيانات الحساب", "err");
 
+  updateProtection();
   document.getElementById("app-topbar").classList.remove("hidden");
   document.getElementById("drawer-user-name").textContent = currentClient["full_name"] || "المستخدم";
   document.getElementById("drawer-avatar").textContent = (currentClient["full_name"] || "F").charAt(0);
