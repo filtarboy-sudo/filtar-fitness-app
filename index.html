@@ -279,6 +279,15 @@ body.light-mode .week-day-card { background: #fcfaf4; }
 }
 body.light-mode .wo-chip { background: #f3efe4; }
 
+.muscle-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.muscle-chip {
+  padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+  background: rgba(255,255,255,0.03); color: var(--muted);
+  font-family: 'Cairo', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+body.light-mode .muscle-chip { background: #f8f5ee; }
+.muscle-chip.active { background: var(--gold); color: #120f08; border-color: var(--gold); }
+
 .photo-3-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
 .photo-slot {
   border: 1px dashed var(--border-strong); border-radius: 12px; overflow: hidden;
@@ -577,14 +586,10 @@ body.light-mode .drawer-item { background: #f8f5ee; }
 
     <div id="cm-tab-workout" class="card hidden">
       <div class="card-title">🏋️ الجدول الأسبوعي للتمارين</div>
+      <label>اختر العضلة (تُصفّى التمارين تلقائياً)</label>
+      <div class="muscle-chips" id="cw-muscle-chips"></div>
       <label>اختيار سريع من مكتبة التمارين</label>
-      <select id="cw-preset" onchange="applyWorkoutPreset()">
-        <option value="">-- اختر تمريناً جاهزاً أو اكتب يدوياً --</option>
-        <option value="صدر|بنش برس بار|4|8-10|90">صدر — بنش برس بار</option>
-        <option value="ظهر|سحب عالي أمامي|4|10-12|60">ظهر — سحب عالي أمامي</option>
-        <option value="أرجل|سكوات بار|4|8-10|120">أرجل — سكوات بار</option>
-        <option value="أكتاف|رفرفة جانبي دمبل|4|12-15|45">أكتاف — رفرفة جانبي دمبل</option>
-      </select>
+      <select id="cw-preset" onchange="applyWorkoutPreset()"></select>
       <div class="grid-2">
         <div>
           <label>اليوم</label>
@@ -867,6 +872,97 @@ let coachClients = [];
 let selectedClient = null;
 let isSaving = false;
 let currentLang = localStorage.getItem("filtar_lang") || "ar";
+let activeMuscleFilter = "الكل";
+
+const MUSCLE_GROUPS = ["الكل", "صدر", "ظهر", "أرجل", "أكتاف", "بايسبس", "ترايسبس", "بطن", "كارديو"];
+const EXERCISE_LIBRARY = [
+  "صدر|بنش برس بار مستوي|4|8-10|90",
+  "صدر|بنش برس دمبل مستوي|4|10-12|90",
+  "صدر|انكلاين برس بار|4|8-10|90",
+  "صدر|انكلاين برس دمبل|4|10-12|75",
+  "صدر|ديكلاين بنش برس|3|10-12|75",
+  "صدر|تفتيح صدر دمبل|3|12-15|60",
+  "صدر|ماشين فلاي (تفتيح جهاز)|3|12-15|60",
+  "صدر|كابل كروس أوفر|3|12-15|60",
+  "صدر|متوازي صدر (ديبس)|3|10-12|75",
+  "ظهر|سحب عالي أمامي واسع|4|10-12|75",
+  "ظهر|سحب عالي مقبض ضيق|4|10-12|75",
+  "ظهر|سحب أرضي كابل (Seated Row)|4|10-12|75",
+  "ظهر|تجديف بار (Barbell Row)|4|8-10|90",
+  "ظهر|تجديف دمبل فردي|3|10-12|60",
+  "ظهر|عقلة (Pull-ups)|4|8-12|90",
+  "ظهر|سحب كابل ذراع مستقيم|3|12-15|60",
+  "ظهر|ديدليفت (Deadlift)|4|6-8|120",
+  "أرجل|سكوات بار|4|8-10|120",
+  "أرجل|دفع أرجل جهاز (Leg Press)|4|10-12|90",
+  "أرجل|هاك سكوات|4|10-12|90",
+  "أرجل|لانجز دمبل|3|10-12|75",
+  "أرجل|رفرفة أمامي جهاز (Leg Extension)|4|12-15|60",
+  "أرجل|مرجحة خلفي جهاز (Leg Curl)|4|12-15|60",
+  "أرجل|رومانيان ديدليفت|4|8-10|90",
+  "أرجل|دفع حوض (Hip Thrust)|4|10-12|90",
+  "أرجل|سمانة واقف / جالس|4|15-20|45",
+  "أكتاف|ضغط أكتاف بار|4|8-10|90",
+  "أكتاف|ضغط أكتاف دمبل جالس|4|10-12|75",
+  "أكتاف|رفرفة جانبي دمبل|4|12-15|45",
+  "أكتاف|رفرفة جانبي كابل|3|12-15|45",
+  "أكتاف|رفرفة أمامي دمبل|3|12-15|45",
+  "أكتاف|فراشة خلفي جهاز (Reverse Fly)|4|12-15|60",
+  "أكتاف|سحب وجه كابل (Face Pull)|4|12-15|45",
+  "أكتاف|هز أكتاف دمبل (Shrugs)|3|12-15|60",
+  "بايسبس|بايسبس بار مستقيم|4|10-12|60",
+  "بايسبس|بايسبس بار متعرج (EZ)|4|10-12|60",
+  "بايسبس|بايسبس دمبل متبادل|3|10-12|60",
+  "بايسبس|هامر كيرل دمبل|3|10-12|60",
+  "بايسبس|بايسبس ارتكاز (Preacher Curl)|3|12|60",
+  "ترايسبس|دفع حبل كابل (Pushdown)|4|12-15|60",
+  "ترايسبس|دفع مسطرة كابل|3|10-12|60",
+  "ترايسبس|سكل كراشر بار متعرج|4|10-12|75",
+  "ترايسبس|ترايسبس دمبل خلف الرأس|3|10-12|60",
+  "ترايسبس|متوازي بنش (Bench Dips)|3|12-15|60",
+  "بطن|كرانش بطن|4|15-20|45",
+  "بطن|رفع أرجل معلق / مستلقي|4|12-15|45",
+  "بطن|بلانك|3|45-60ث|45",
+  "بطن|تويست روسي|3|20|45",
+  "بطن|كابل كرانش|4|15|45",
+  "كارديو|مشي سريع على السير (25 دقيقة)|1|25د|0",
+  "كارديو|جري متقطع HIIT (15 دقيقة)|1|15د|0",
+  "كارديو|دراجة ثابتة (20 دقيقة)|1|20د|0",
+  "كارديو|جهاز الإيليبتيكال (20 دقيقة)|1|20د|0",
+  "كارديو|صعود الدرج Stairmaster (15 دقيقة)|1|15د|0"
+];
+
+function renderMuscleChips() {
+  const wrap = document.getElementById("cw-muscle-chips");
+  if (!wrap) return;
+  let html = "";
+  for (const m of MUSCLE_GROUPS) {
+    html += '<button type="button" class="muscle-chip' + (activeMuscleFilter === m ? " active" : "") + '" onclick="selectMuscleChip(\'' + m + '\')">' + esc(m) + '</button>';
+  }
+  wrap.innerHTML = html;
+  renderExerciseOptions();
+}
+
+function selectMuscleChip(muscle) {
+  activeMuscleFilter = muscle;
+  if (muscle !== "الكل") {
+    const mInp = document.getElementById("cw-muscle");
+    if (mInp) mInp.value = muscle;
+  }
+  renderMuscleChips();
+}
+
+function renderExerciseOptions() {
+  const sel = document.getElementById("cw-preset");
+  if (!sel) return;
+  let opts = '<option value="">-- اختر تمريناً جاهزاً أو اكتب يدوياً --</option>';
+  for (const row of EXERCISE_LIBRARY) {
+    const p = row.split("|");
+    if (activeMuscleFilter !== "الكل" && p[0] !== activeMuscleFilter) continue;
+    opts += '<option value="' + esc(row) + '">' + esc(p[0]) + ' — ' + esc(p[1]) + '</option>';
+  }
+  sel.innerHTML = opts;
+}
 
 const WEEK_DAYS = [
   { ar: "السبت", en: "Saturday" },
@@ -1476,6 +1572,7 @@ async function openCoachClient(id) {
   document.getElementById("cm-name").textContent = selectedClient["full_name"];
   document.getElementById("cm-phone").textContent = selectedClient["phone"] || "";
   document.getElementById("cm-avatar").textContent = (selectedClient["full_name"] || "M").charAt(0);
+  renderMuscleChips();
   coachNav("manage");
   await loadCoachClientDetails();
 }
@@ -2005,6 +2102,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   if ("serviceWorker" in navigator) {
     navigator["serviceWorker"].register("./sw.js").catch(() => {});
   }
+  renderMuscleChips();
   applyLang();
   setTimeout(() => {
     const sp = document.getElementById("splash");
