@@ -8,6 +8,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>const SUPABASE_URL = "https://quexjqnlylgkfysgtvoj.supabase.co"; const SUPABASE_KEY = "sb_publishable_8Sh4_DwWZaviHJ3df_be6w_oiaaHpiV";</script>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#060605">
+<link rel="apple-touch-icon" href="https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png">
 <style>
 :root {
   --bg: #060605;
@@ -1642,6 +1645,9 @@ function renderChatBox(elId, msgs) {
 
 window.addEventListener("DOMContentLoaded", async () => {
   if (localStorage.getItem("filtar_theme") === "light") document.body.classList.add("light-mode");
+  if ("serviceWorker" in navigator) {
+    navigator["serviceWorker"].register("./sw.js").catch(() => {});
+  }
   applyLang();
   setTimeout(() => {
     const sp = document.getElementById("splash");
