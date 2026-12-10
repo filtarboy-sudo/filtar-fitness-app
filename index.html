@@ -217,7 +217,7 @@ body.light-mode .bottom-nav { background: rgba(255, 255, 255, 0.96); }
   padding: 12px 13px; margin-bottom: 8px; border-radius: 13px;
   background: rgba(255,255,255,0.03); border: 1px solid var(--border);
   color: var(--text); font-family: 'Cairo', sans-serif; font-size: 14px; font-weight: 700;
-  cursor: pointer; text-align: right;
+  cursor: pointer; text-align: start;
 }
 body.light-mode .drawer-item { background: #f8f5ee; }
 .drawer-item:hover { border-color: var(--gold); }
@@ -273,7 +273,7 @@ body.light-mode .drawer-item { background: #f8f5ee; }
       <div class="brand-sub" id="topbar-role-lbl">التدريب الشخصي الاحترافي</div>
     </div>
   </div>
-  <button class="icon-btn" onclick="openDrawer()" aria-label="القائمة">☰</button>
+  <button class="icon-btn" onclick="openDrawer()" aria-label="Menu">☰</button>
 </header>
 
 <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()"></div>
@@ -289,21 +289,26 @@ body.light-mode .drawer-item { background: #f8f5ee; }
     <button class="icon-btn" onclick="closeDrawer()" style="width:34px;height:34px;font-size:15px">✕</button>
   </div>
 
+  <!-- للمتدرب المشترك فقط -->
   <div id="drawer-trainee-info-group" class="hidden">
-    <div class="drawer-section-lbl">الحساب والمعلومات</div>
-    <button class="drawer-item" onclick="closeDrawer(); openPersonalInfoModal()"><span>👤 المعلومات الشخصية</span><span>‹</span></button>
-    <button class="drawer-item" onclick="closeDrawer(); openTermsModal()"><span>📜 الشروط والأحكام</span><span>‹</span></button>
-    <button class="drawer-item" onclick="closeDrawer(); openPrivacyModal()"><span>🔒 سياسة الخصوصية</span><span>‹</span></button>
-    <button class="drawer-item" onclick="closeDrawer(); shareApp()"><span>📤 مشاركة التطبيق</span><span>‹</span></button>
+    <div class="drawer-section-lbl" id="lbl-sec-info">الحساب والمعلومات</div>
+    <button class="drawer-item" onclick="closeDrawer(); openPersonalInfoModal()"><span id="lbl-d-personal">👤 المعلومات الشخصية</span><span>‹</span></button>
+    <button class="drawer-item" onclick="closeDrawer(); openTermsModal()"><span id="lbl-d-terms">📜 الشروط والأحكام</span><span>‹</span></button>
+    <button class="drawer-item" onclick="closeDrawer(); openPrivacyModal()"><span id="lbl-d-privacy">🔒 سياسة الخصوصية</span><span>‹</span></button>
+    <button class="drawer-item" onclick="closeDrawer(); shareApp()"><span id="lbl-d-share">📤 مشاركة التطبيق</span><span>‹</span></button>
   </div>
 
-  <div class="drawer-section-lbl">التنقل السريع</div>
-  <div id="drawer-shortcuts"></div>
+  <!-- للمدرب فقط -->
+  <div id="drawer-coach-nav-group" class="hidden">
+    <div class="drawer-section-lbl">التنقل السريع</div>
+    <div id="drawer-shortcuts"></div>
+  </div>
 
-  <div class="drawer-section-lbl">المظهر والدعم</div>
-  <button class="drawer-item" onclick="toggleTheme()"><span>🌓 تبديل المظهر (داكن / فاتح)</span><span>‹</span></button>
-  <button class="drawer-item" onclick="window.open('https://wa.me/966548836046','_blank')"><span>💬 تواصل واتساب</span><span>‹</span></button>
-  <button class="drawer-item" onclick="logoutUser()" style="color:#ff8080;border-color:rgba(224,82,82,0.35);margin-top:8px"><span>🚪 تسجيل الخروج</span><span>‹</span></button>
+  <div class="drawer-section-lbl" id="lbl-sec-pref">المظهر والدعم</div>
+  <button class="drawer-item" onclick="toggleLang()"><span id="lbl-d-lang">🌐 اللغة: العربية / English</span><span>‹</span></button>
+  <button class="drawer-item" onclick="toggleTheme()"><span id="lbl-d-theme">🌓 تبديل المظهر (داكن / فاتح)</span><span>‹</span></button>
+  <button class="drawer-item" onclick="window.open('https://wa.me/966548836046','_blank')"><span id="lbl-d-wa">💬 تواصل واتساب</span><span>‹</span></button>
+  <button class="drawer-item" onclick="logoutUser()" style="color:#ff8080;border-color:rgba(224,82,82,0.35);margin-top:8px"><span id="lbl-d-logout">🚪 تسجيل الخروج</span><span>‹</span></button>
 </aside>
 
 <main class="app-shell">
@@ -533,34 +538,34 @@ body.light-mode .drawer-item { background: #f8f5ee; }
     </div>
   </section>
 
-  <!-- ==================== TRAINEE VIEWS (PHASE 4 FULL) ==================== -->
+  <!-- TRAINEE VIEWS -->
   <section id="view-tr-home" class="page-pad hidden">
     <div class="hero-card">
       <div style="display:flex;align-items:center;gap:12px">
         <div class="avatar avatar-lg" id="tr-hero-avatar">M</div>
         <div style="flex:1">
-          <div style="font-size:12px;color:var(--gold);font-weight:800">مرحباً بعودتك 💪</div>
+          <div style="font-size:12px;color:var(--gold);font-weight:800" id="lbl-tr-welcome">مرحباً بعودتك 💪</div>
           <div id="tr-hero-name" style="font-size:20px;font-weight:900">المتدرب</div>
           <div id="tr-hero-goal" style="font-size:12px;color:var(--muted)">الهدف: تحسين اللياقة وبناء العضل</div>
         </div>
-        <span class="badge badge-green">نشط</span>
+        <span class="badge badge-green" id="lbl-tr-active">نشط</span>
       </div>
       <div class="grid-3" style="margin-top:14px">
-        <div class="kpi-card"><div class="kpi-val" id="tr-kpi-weight">--</div><div class="kpi-lbl">الوزن الحالي (كجم)</div></div>
-        <div class="kpi-card"><div class="kpi-val" id="tr-kpi-target">--</div><div class="kpi-lbl">الهدف (كجم)</div></div>
-        <div class="kpi-card"><div class="kpi-val" id="tr-kpi-cal">0</div><div class="kpi-lbl">سعرات اليوم</div></div>
+        <div class="kpi-card"><div class="kpi-val" id="tr-kpi-weight">--</div><div class="kpi-lbl" id="lbl-k-weight">الوزن الحالي</div></div>
+        <div class="kpi-card"><div class="kpi-val" id="tr-kpi-target">--</div><div class="kpi-lbl" id="lbl-k-target">الهدف</div></div>
+        <div class="kpi-card"><div class="kpi-val" id="tr-kpi-cal">0</div><div class="kpi-lbl" id="lbl-k-cal">سعرات اليوم</div></div>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title"><span>💳 حالة الاشتراك</span><span class="badge badge-gold" id="tr-sub-badge">--</span></div>
-      <div id="tr-sub-body" style="font-size:13px;color:var(--muted)">جاري التحميل...</div>
+      <div class="card-title"><span id="lbl-tr-sub">💳 حالة الاشتراك</span><span class="badge badge-gold" id="tr-sub-badge">--</span></div>
+      <div id="tr-sub-body" style="font-size:13px;color:var(--muted)">...</div>
     </div>
 
     <div class="card">
-      <div class="card-title"><span>🏋️ تمرين اليوم وإنجازك</span><button class="btn btn-outline btn-sm" onclick="trNav('workouts')">عرض الكل</button></div>
+      <div class="card-title"><span id="lbl-tr-today-wo">🏋️ تمرين اليوم وإنجازك</span><button class="btn btn-outline btn-sm" onclick="trNav('workouts')" id="lbl-btn-all-wo">عرض الكل</button></div>
       <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)">
-        <span>نسبة إتمام التمارين</span>
+        <span id="lbl-wo-rate">نسبة إتمام التمارين</span>
         <span id="tr-wo-pct-lbl" style="color:var(--gold-bright);font-weight:800">0%</span>
       </div>
       <div class="prog-track"><div class="prog-fill" id="tr-wo-prog" style="width:0%"></div></div>
@@ -568,31 +573,31 @@ body.light-mode .drawer-item { background: #f8f5ee; }
     </div>
 
     <div class="card">
-      <div class="card-title"><span>🥗 ملخص التغذية والماكروز</span><button class="btn btn-outline btn-sm" onclick="trNav('nutrition')">الوجبات</button></div>
+      <div class="card-title"><span id="lbl-tr-macros">🥗 ملخص التغذية والماكروز</span><button class="btn btn-outline btn-sm" onclick="trNav('nutrition')" id="lbl-btn-meals">الوجبات</button></div>
       <div class="grid-3" style="margin-bottom:8px">
-        <div class="kpi-card"><div class="kpi-val" id="tr-sum-p" style="font-size:17px">0g</div><div class="kpi-lbl">بروتين</div></div>
-        <div class="kpi-card"><div class="kpi-val" id="tr-sum-c" style="font-size:17px">0g</div><div class="kpi-lbl">كارب</div></div>
-        <div class="kpi-card"><div class="kpi-val" id="tr-sum-f" style="font-size:17px">0g</div><div class="kpi-lbl">دهون</div></div>
+        <div class="kpi-card"><div class="kpi-val" id="tr-sum-p" style="font-size:17px">0g</div><div class="kpi-lbl" id="lbl-m-p">بروتين</div></div>
+        <div class="kpi-card"><div class="kpi-val" id="tr-sum-c" style="font-size:17px">0g</div><div class="kpi-lbl" id="lbl-m-c">كارب</div></div>
+        <div class="kpi-card"><div class="kpi-val" id="tr-sum-f" style="font-size:17px">0g</div><div class="kpi-lbl" id="lbl-m-f">دهون</div></div>
       </div>
       <div id="tr-home-nut-status" style="font-size:12px;color:var(--muted)"></div>
     </div>
 
     <div class="card">
-      <div class="card-title"><span>📅 مواعيدك القادمة</span><button class="btn btn-outline btn-sm" onclick="trNav('chat')">المحادثة</button></div>
+      <div class="card-title"><span id="lbl-tr-appts">📅 مواعيدك القادمة</span><button class="btn btn-outline btn-sm" onclick="trNav('chat')" id="lbl-btn-chat">المحادثة</button></div>
       <div id="tr-home-appts"></div>
     </div>
   </section>
 
   <section id="view-tr-workouts" class="page-pad hidden">
     <div class="card">
-      <div class="card-title"><span>🏋️ برنامجك التدريبي</span><span class="badge badge-gold" id="tr-wo-count">0 تمارين</span></div>
+      <div class="card-title"><span id="lbl-wo-page">🏋️ برنامجك التدريبي</span><span class="badge badge-gold" id="tr-wo-count">0</span></div>
       <div id="tr-workouts-list"></div>
     </div>
   </section>
 
   <section id="view-tr-nutrition" class="page-pad hidden">
     <div class="card">
-      <div class="card-title"><span>🥗 خطتك الغذائية اليومية</span><span class="badge badge-gold" id="tr-nut-cal-badge">0 kcal</span></div>
+      <div class="card-title"><span id="lbl-nut-page">🥗 خطتك الغذائية اليومية</span><span class="badge badge-gold" id="tr-nut-cal-badge">0 kcal</span></div>
       <div id="tr-nutrition-macros-bar" class="grid-3" style="margin-bottom:12px"></div>
       <div id="tr-nutrition-list"></div>
     </div>
@@ -600,23 +605,23 @@ body.light-mode .drawer-item { background: #f8f5ee; }
 
   <section id="view-tr-progress" class="page-pad hidden">
     <div class="card">
-      <div class="card-title">🧬 نتائج InBody والبيانات</div>
+      <div class="card-title" id="lbl-inbody-page">🧬 نتائج InBody والبيانات</div>
       <div class="grid-4" id="tr-inbody-grid"></div>
       <div id="tr-coach-note-box" style="margin-top:10px;font-size:13px;color:var(--muted)"></div>
     </div>
 
     <div class="card">
-      <div class="card-title">📉 تطور الوزن</div>
+      <div class="card-title" id="lbl-wchart-page">📉 تطور الوزن</div>
       <div class="rev-bars" id="tr-weight-chart"></div>
     </div>
 
     <div class="card">
-      <div class="card-title">🔄 مقارنة قبل وبعد</div>
+      <div class="card-title" id="lbl-ba-page">🔄 مقارنة قبل وبعد</div>
       <div id="tr-before-after"></div>
     </div>
 
     <div class="card">
-      <div class="card-title">📸 تسجيل قياس وصور تقدم (3 زوايا)</div>
+      <div class="card-title" id="lbl-add-meas">📸 تسجيل قياس وصور تقدم (3 زوايا)</div>
       <div class="grid-2">
         <div><label>الوزن (كجم)</label><input id="tp-weight" type="number" step="0.1" placeholder="75.5"></div>
         <div><label>نسبة الدهون (%)</label><input id="tp-fat" type="number" step="0.1" placeholder="18"></div>
@@ -624,32 +629,32 @@ body.light-mode .drawer-item { background: #f8f5ee; }
         <div><label>محيط الذراع (سم)</label><input id="tp-arm" type="number" step="0.1" placeholder="36"></div>
       </div>
       <div class="grid-3" style="margin-top:8px">
-        <div><label>صورة الأمام</label><input id="tp-file-front" type="file" accept="image/jpeg,image/png,image/webp"></div>
-        <div><label>صورة الخلف</label><input id="tp-file-back" type="file" accept="image/jpeg,image/png,image/webp"></div>
-        <div><label>صورة الجنب</label><input id="tp-file-side" type="file" accept="image/jpeg,image/png,image/webp"></div>
+        <div><label>الأمام</label><input id="tp-file-front" type="file" accept="image/jpeg,image/png,image/webp"></div>
+        <div><label>الخلف</label><input id="tp-file-back" type="file" accept="image/jpeg,image/png,image/webp"></div>
+        <div><label>الجنب</label><input id="tp-file-side" type="file" accept="image/jpeg,image/png,image/webp"></div>
       </div>
       <label>ملاحظاتك</label>
-      <input id="tp-notes" placeholder="مثال: قياس الصباح على معدة فارغة">
+      <input id="tp-notes" placeholder="مثال: قياس الصباح">
       <button class="btn" id="btn-save-meas" style="margin-top:12px" onclick="saveTraineeMeasurement()">حفظ القياس والصور</button>
     </div>
 
     <div class="card">
-      <div class="card-title">📈 سجل القياسات</div>
+      <div class="card-title" id="lbl-hist-meas">📈 سجل القياسات</div>
       <div id="tr-measurements-list"></div>
     </div>
   </section>
 
   <section id="view-tr-chat" class="page-pad hidden">
     <div class="card">
-      <div class="card-title"><span>💬 محادثة الكابتن محمد عبدالقادر</span><button class="btn btn-outline btn-sm" onclick="loadTraineeAll()">🔄</button></div>
+      <div class="card-title"><span id="lbl-chat-page">💬 محادثة الكابتن محمد عبدالقادر</span><button class="btn btn-outline btn-sm" onclick="loadTraineeAll()">🔄</button></div>
       <div class="chat-box" id="tr-chat-box"></div>
       <div style="display:flex;gap:8px;margin-top:10px">
         <input id="tr-chat-input" placeholder="اكتب رسالتك للكابتن...">
-        <button class="btn btn-sm" onclick="sendTraineeMessage()">إرسال</button>
+        <button class="btn btn-sm" onclick="sendTraineeMessage()" id="lbl-btn-send">إرسال</button>
       </div>
     </div>
     <div class="card">
-      <div class="card-title">🏆 الإنجازات والشهادات</div>
+      <div class="card-title" id="lbl-ach-page">🏆 الإنجازات والشهادات</div>
       <div id="tr-achievements-list"></div>
     </div>
   </section>
@@ -662,11 +667,11 @@ body.light-mode .drawer-item { background: #f8f5ee; }
 </nav>
 
 <nav class="bottom-nav hidden" id="nav-trainee">
-  <button class="nav-item active" data-tab="home" onclick="trNav('home')"><span class="ico">🏠</span><span>الرئيسية</span></button>
-  <button class="nav-item" data-tab="workouts" onclick="trNav('workouts')"><span class="ico">🏋️</span><span>التمارين</span></button>
-  <button class="nav-item" data-tab="nutrition" onclick="trNav('nutrition')"><span class="ico">🥗</span><span>التغذية</span></button>
-  <button class="nav-item" data-tab="progress" onclick="trNav('progress')"><span class="ico">📊</span><span>التطور</span></button>
-  <button class="nav-item" data-tab="chat" onclick="trNav('chat')"><span class="ico">💬</span><span>المحادثة</span></button>
+  <button class="nav-item active" data-tab="home" onclick="trNav('home')"><span class="ico">🏠</span><span id="nav-t-home">الرئيسية</span></button>
+  <button class="nav-item" data-tab="workouts" onclick="trNav('workouts')"><span class="ico">🏋️</span><span id="nav-t-wo">التمارين</span></button>
+  <button class="nav-item" data-tab="nutrition" onclick="trNav('nutrition')"><span class="ico">🥗</span><span id="nav-t-nut">التغذية</span></button>
+  <button class="nav-item" data-tab="progress" onclick="trNav('progress')"><span class="ico">📊</span><span id="nav-t-prog">التطور</span></button>
+  <button class="nav-item" data-tab="chat" onclick="trNav('chat')"><span class="ico">💬</span><span id="nav-t-chat">المحادثة</span></button>
 </nav>
 
 <div class="modal-bg" id="modal-bg" onclick="if(event.target===this) closeModal()">
@@ -686,6 +691,65 @@ let currentClient = null;
 let coachClients = [];
 let selectedClient = null;
 let isSaving = false;
+let currentLang = localStorage.getItem("filtar_lang") || "ar";
+
+function applyLang() {
+  const en = currentLang === "en";
+  document.documentElement.lang = en ? "en" : "ar";
+  document.documentElement.dir = en ? "ltr" : "rtl";
+  const pairs = [
+    ["lbl-sec-info", en ? "Account & Info" : "الحساب والمعلومات"],
+    ["lbl-d-personal", en ? "👤 Personal Info" : "👤 المعلومات الشخصية"],
+    ["lbl-d-terms", en ? "📜 Terms & Conditions" : "📜 الشروط والأحكام"],
+    ["lbl-d-privacy", en ? "🔒 Privacy Policy" : "🔒 سياسة الخصوصية"],
+    ["lbl-d-share", en ? "📤 Share App" : "📤 مشاركة التطبيق"],
+    ["lbl-sec-pref", en ? "Appearance & Support" : "المظهر والدعم"],
+    ["lbl-d-lang", en ? "🌐 Language: English / العربية" : "🌐 اللغة: العربية / English"],
+    ["lbl-d-theme", en ? "🌓 Toggle Theme (Dark / Light)" : "🌓 تبديل المظهر (داكن / فاتح)"],
+    ["lbl-d-wa", en ? "💬 WhatsApp Coach" : "💬 تواصل واتساب"],
+    ["lbl-d-logout", en ? "🚪 Logout" : "🚪 تسجيل الخروج"],
+    ["lbl-tr-welcome", en ? "Welcome Back 💪" : "مرحباً بعودتك 💪"],
+    ["lbl-tr-active", en ? "Active" : "نشط"],
+    ["lbl-k-weight", en ? "Weight (kg)" : "الوزن الحالي"],
+    ["lbl-k-target", en ? "Target (kg)" : "الهدف"],
+    ["lbl-k-cal", en ? "Today kcal" : "سعرات اليوم"],
+    ["lbl-tr-sub", en ? "💳 Subscription" : "💳 حالة الاشتراك"],
+    ["lbl-tr-today-wo", en ? "🏋️ Today's Workout" : "🏋️ تمرين اليوم وإنجازك"],
+    ["lbl-btn-all-wo", en ? "View All" : "عرض الكل"],
+    ["lbl-wo-rate", en ? "Completion Rate" : "نسبة إتمام التمارين"],
+    ["lbl-tr-macros", en ? "🥗 Nutrition & Macros" : "🥗 ملخص التغذية والماكروز"],
+    ["lbl-btn-meals", en ? "Meals" : "الوجبات"],
+    ["lbl-m-p", en ? "Protein" : "بروتين"],
+    ["lbl-m-c", en ? "Carbs" : "كارب"],
+    ["lbl-m-f", en ? "Fats" : "دهون"],
+    ["lbl-tr-appts", en ? "📅 Upcoming Appointments" : "📅 مواعيدك القادمة"],
+    ["lbl-btn-chat", en ? "Chat" : "المحادثة"],
+    ["lbl-wo-page", en ? "🏋️ Your Workout Plan" : "🏋️ برنامجك التدريبي"],
+    ["lbl-nut-page", en ? "🥗 Daily Nutrition Plan" : "🥗 خطتك الغذائية اليومية"],
+    ["lbl-inbody-page", en ? "🧬 InBody & Profile" : "🧬 نتائج InBody والبيانات"],
+    ["lbl-wchart-page", en ? "📉 Weight Progress" : "📉 تطور الوزن"],
+    ["lbl-ba-page", en ? "🔄 Before & After" : "🔄 مقارنة قبل وبعد"],
+    ["lbl-add-meas", en ? "📸 Log Measurement & Photos" : "📸 تسجيل قياس وصور تقدم (3 زوايا)"],
+    ["lbl-hist-meas", en ? "📈 Measurement History" : "📈 سجل القياسات"],
+    ["lbl-chat-page", en ? "💬 Chat with Coach Mohammed" : "💬 محادثة الكابتن محمد عبدالقادر"],
+    ["lbl-btn-send", en ? "Send" : "إرسال"],
+    ["lbl-ach-page", en ? "🏆 Achievements" : "🏆 الإنجازات والشهادات"],
+    ["nav-t-home", en ? "Home" : "الرئيسية"],
+    ["nav-t-wo", en ? "Workouts" : "التمارين"],
+    ["nav-t-nut", en ? "Nutrition" : "التغذية"],
+    ["nav-t-prog", en ? "Progress" : "التطور"],
+    ["nav-t-chat", en ? "Chat" : "المحادثة"]
+  ];
+  for (const p of pairs) {
+    const el = document.getElementById(p[0]);
+    if (el) el.textContent = p[1];
+  }
+}
+function toggleLang() {
+  currentLang = currentLang === "ar" ? "en" : "ar";
+  localStorage.setItem("filtar_lang", currentLang);
+  applyLang();
+}
 
 function esc(s) {
   if (s === null || s === undefined) return "";
@@ -712,10 +776,11 @@ function closeModal() { document.getElementById("modal-bg").classList.remove("op
 
 function openPersonalInfoModal() {
   if (!currentClient) return;
-  openModal("👤 المعلومات الشخصية",
-    '<label>الاسم الكامل</label><input id="pi-name" value="' + esc(currentClient["full_name"]) + '">' +
-    '<label>رقم الجوال</label><input value="' + esc(currentClient["phone"] || "") + '" disabled>' +
-    '<button class="btn" style="margin-top:12px" onclick="savePersonalInfo()">حفظ التعديل</button>'
+  const en = currentLang === "en";
+  openModal(en ? "👤 Personal Info" : "👤 المعلومات الشخصية",
+    '<label>' + (en ? "Full Name" : "الاسم الكامل") + '</label><input id="pi-name" value="' + esc(currentClient["full_name"]) + '">' +
+    '<label>' + (en ? "Phone" : "رقم الجوال") + '</label><input value="' + esc(currentClient["phone"] || "") + '" disabled>' +
+    '<button class="btn" style="margin-top:12px" onclick="savePersonalInfo()">' + (en ? "Save Changes" : "حفظ التعديل") + '</button>'
   );
 }
 async function savePersonalInfo() {
@@ -730,12 +795,12 @@ async function savePersonalInfo() {
   toast("تم تحديث المعلومات الشخصية", "ok");
 }
 function openTermsModal() {
-  openModal("📜 الشروط والأحكام",
+  openModal(currentLang === "en" ? "📜 Terms & Conditions" : "📜 الشروط والأحكام",
     '<p style="font-size:13px;line-height:1.8;color:var(--muted)">1. البرامج التدريبية والغذائية مخصصة للاستخدام الشخصي للمشترك فقط.<br>2. يُنصح بمراجعة الطبيب قبل بدء أي برنامج رياضي.<br>3. الاشتراكات غير قابلة للتحويل لطرف آخر بعد التفعيل.<br>4. يلتزم المتدرب برفع قياساته الدورية لضمان أفضل متابعة.</p>'
   );
 }
 function openPrivacyModal() {
-  openModal("🔒 سياسة الخصوصية",
+  openModal(currentLang === "en" ? "🔒 Privacy Policy" : "🔒 سياسة الخصوصية",
     '<p style="font-size:13px;line-height:1.8;color:var(--muted)">جميع بياناتك وقياساتك وصور التقدم محفوظة بشكل آمن ومشفر، ولا يطلع عليها سوى حسابك وحساب المدرب المسؤول فقط عبر روابط مؤمنة ومؤقتة.</p>'
   );
 }
@@ -828,6 +893,7 @@ async function initSession() {
 
   const isApprovedTrainee = (currentClient["role"] !== "coach" && currentClient["status"] === "approved");
   document.getElementById("drawer-trainee-info-group").classList.toggle("hidden", !isApprovedTrainee);
+  document.getElementById("drawer-coach-nav-group").classList.toggle("hidden", currentClient["role"] !== "coach");
 
   if (currentClient["role"] === "coach") {
     document.getElementById("topbar-role-lbl").textContent = "لوحة تحكم المدرب";
@@ -845,18 +911,13 @@ async function initSession() {
     document.getElementById("nav-trainee").classList.add("hidden");
     document.getElementById("view-pending").classList.remove("hidden");
   } else {
-    document.getElementById("topbar-role-lbl").textContent = "واجهة المتدرب";
+    document.getElementById("topbar-role-lbl").textContent = currentLang === "en" ? "Trainee Portal" : "واجهة المتدرب";
     document.getElementById("nav-coach").classList.add("hidden");
     document.getElementById("nav-trainee").classList.remove("hidden");
-    document.getElementById("drawer-shortcuts").innerHTML =
-      '<button class="drawer-item" onclick="closeDrawer();trNav(\'home\')"><span>🏠 الرئيسية</span><span>‹</span></button>' +
-      '<button class="drawer-item" onclick="closeDrawer();trNav(\'workouts\')"><span>🏋️ التمارين</span><span>‹</span></button>' +
-      '<button class="drawer-item" onclick="closeDrawer();trNav(\'nutrition\')"><span>🥗 التغذية</span><span>‹</span></button>' +
-      '<button class="drawer-item" onclick="closeDrawer();trNav(\'progress\')"><span>📊 التطور والصور</span><span>‹</span></button>' +
-      '<button class="drawer-item" onclick="closeDrawer();trNav(\'chat\')"><span>💬 المحادثة والشهادات</span><span>‹</span></button>';
     trNav("home");
     loadTraineeAll();
   }
+  applyLang();
 }
 
 async function uploadProgressPhoto(file, clientId, angle) {
@@ -880,7 +941,6 @@ function openPhotoPreview(url, title) {
   openModal(title || "معاينة الصورة", '<img src="' + esc(url) + '" style="width:100%;border-radius:14px">');
 }
 
-/* ==================== COACH LOGIC ==================== */
 function coachNav(tab) {
   hideAllViews();
   const map = { home: "view-coach-home", manage: "view-coach-manage", subs: "view-coach-subs", cal: "view-coach-cal" };
@@ -1184,7 +1244,7 @@ async function openCoachAlerts() {
   openModal("🔔 تنبيهات الاشتراكات", html || '<p style="color:var(--muted)">لا توجد اشتراكات قريبة الانتهاء خلال 7 أيام.</p>');
 }
 
-/* ==================== TRAINEE LOGIC (PHASE 4 FULL) ==================== */
+/* ==================== TRAINEE LOGIC ==================== */
 function trNav(tab) {
   hideAllViews();
   const map = { home: "view-tr-home", workouts: "view-tr-workouts", nutrition: "view-tr-nutrition", progress: "view-tr-progress", chat: "view-tr-chat" };
@@ -1196,10 +1256,9 @@ async function loadTraineeAll() {
   document.getElementById("tr-hero-name").textContent = currentClient["full_name"] || "المتدرب";
   document.getElementById("tr-hero-avatar").textContent = (currentClient["full_name"] || "M").charAt(0);
 
-  // Profile & InBody
   const pRes = await sb.from("client_profiles").select("*").eq("client_id", cid).maybeSingle();
   const prof = pRes["data"] || {};
-  document.getElementById("tr-hero-goal").textContent = "الهدف: " + (prof["goal"] || "تحسين اللياقة البدنية");
+  document.getElementById("tr-hero-goal").textContent = (currentLang === "en" ? "Goal: " : "الهدف: ") + (prof["goal"] || "تحسين اللياقة البدنية");
   document.getElementById("tr-kpi-target").textContent = prof["target_weight_kg"] || "--";
   document.getElementById("tr-inbody-grid").innerHTML =
     '<div class="kpi-card"><div class="kpi-val">' + esc(prof["muscle_mass_kg"] || "--") + '</div><div class="kpi-lbl">الكتلة العضلية (كجم)</div></div>' +
@@ -1208,7 +1267,6 @@ async function loadTraineeAll() {
     '<div class="kpi-card"><div class="kpi-val">' + esc(prof["bmr_kcal"] || "--") + '</div><div class="kpi-lbl">معدل الحرق BMR</div></div>';
   document.getElementById("tr-coach-note-box").innerHTML = prof["notes"] ? ('<strong>ملاحظة الكابتن:</strong> ' + esc(prof["notes"])) : "";
 
-  // Subscription with days remaining
   const sRes = await sb.from("subscriptions").select("*").eq("client_id", cid).order("created_at", { ascending: false }).limit(1);
   const sub = (sRes["data"] && sRes["data"][0]) ? sRes["data"][0] : null;
   if (sub) {
@@ -1230,13 +1288,12 @@ async function loadTraineeAll() {
     document.getElementById("tr-sub-body").textContent = "تواصل مع الكابتن لتفعيل باقة الاشتراك.";
   }
 
-  // Workouts grouped by day
   const wRes = await sb.from("workout_plans").select("*").eq("client_id", cid).order("created_at", { ascending: true });
   const wos = wRes["data"] || [];
   const pct = wos.length ? Math.round((wos.filter(x => x["is_completed"]).length / wos.length) * 100) : 0;
   document.getElementById("tr-wo-pct-lbl").textContent = pct + "%";
   document.getElementById("tr-wo-prog").style.width = pct + "%";
-  document.getElementById("tr-wo-count").textContent = wos.length + " تمارين";
+  document.getElementById("tr-wo-count").textContent = wos.length;
 
   const groups = {};
   for (const w of wos) {
@@ -1266,7 +1323,6 @@ async function loadTraineeAll() {
   }
   document.getElementById("tr-home-wo-preview").innerHTML = prevW || '<div style="font-size:12px;color:var(--muted)">لا توجد تمارين حالياً</div>';
 
-  // Nutrition & Macros
   const nRes = await sb.from("nutrition_plans").select("*").eq("client_id", cid).order("created_at", { ascending: true });
   const nuts = nRes["data"] || [];
   let sumCal = 0, sumP = 0, sumC = 0, sumF = 0, nutDone = 0, nHtml = "";
@@ -1294,7 +1350,6 @@ async function loadTraineeAll() {
     '<div class="kpi-card"><div class="kpi-val" style="font-size:16px">' + sumF + 'g</div><div class="kpi-lbl">دهون</div></div>';
   document.getElementById("tr-nutrition-list").innerHTML = nHtml || '<div style="font-size:13px;color:var(--muted)">لا توجد وجبات حالياً.</div>';
 
-  // Measurements, Weight Chart, Before/After & 3-angle photos
   const mRes = await sb.from("measurements").select("*").eq("client_id", cid).order("measured_at", { ascending: false });
   const meas = mRes["data"] || [];
   document.getElementById("tr-kpi-weight").textContent = meas[0] ? meas[0]["weight_kg"] : (prof["start_weight_kg"] || "--");
@@ -1336,7 +1391,6 @@ async function loadTraineeAll() {
   }
   document.getElementById("tr-measurements-list").innerHTML = mHtml || '<div style="font-size:13px;color:var(--muted)">لا توجد قياسات مسجلة.</div>';
 
-  // Appointments
   const apRes = await sb.from("appointments").select("*").eq("client_id", cid).order("appt_date", { ascending: true });
   let apHtml = "";
   for (const a of (apRes["data"] || [])) {
@@ -1344,7 +1398,6 @@ async function loadTraineeAll() {
   }
   document.getElementById("tr-home-appts").innerHTML = apHtml || '<div style="font-size:12px;color:var(--muted)">لا توجد مواعيد مجدولة</div>';
 
-  // Chat & Achievements
   const msgRes = await sb.from("messages").select("*").eq("client_id", cid).order("created_at", { ascending: true });
   renderChatBox("tr-chat-box", msgRes["data"] || []);
 
@@ -1419,6 +1472,7 @@ function renderChatBox(elId, msgs) {
 
 window.addEventListener("DOMContentLoaded", async () => {
   if (localStorage.getItem("filtar_theme") === "light") document.body.classList.add("light-mode");
+  applyLang();
   setTimeout(() => {
     const sp = document.getElementById("splash");
     sp.style.opacity = "0";
