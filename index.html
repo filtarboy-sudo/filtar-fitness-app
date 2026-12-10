@@ -761,7 +761,7 @@ body.light-mode .drawer-item { background: #f8f5ee; }
 
   <section id="view-tr-workouts" class="page-pad hidden">
     <div class="card">
-      <div class="card-title"><span id="lbl-wo-page">🏋️ برنامجك التدريبي</span><span class="badge badge-gold" id="tr-wo-count">0</span></div>
+      <div class="card-title"><span id="lbl-wo-page">🏋️ جدولك التدريبي الأسبوعي</span><span class="badge badge-gold" id="tr-wo-count">0</span></div>
       <div id="tr-workouts-list"></div>
     </div>
   </section>
@@ -881,16 +881,23 @@ const WEEK_DAYS = [
 function parseWorkoutMeta(rawNotes) {
   let txt = String(rawNotes || "");
   let weight = "";
-  const m = txt.match(/\[W:(.*?)\]/);
-  if (m) {
-    weight = (m[1] || "").trim();
+  let muscle = "";
+  const mm = txt.match(/\[M:(.*?)\]/);
+  if (mm) {
+    muscle = (mm[1] || "").trim();
+    txt = txt.replace(/\[M:.*?\]/, "").trim();
+  }
+  const mw = txt.match(/\[W:(.*?)\]/);
+  if (mw) {
+    weight = (mw[1] || "").trim();
     txt = txt.replace(/\[W:.*?\]/, "").trim();
   }
-  return { weight: weight, cleanNotes: txt };
+  return { muscle: muscle, weight: weight, cleanNotes: txt };
 }
 
 function isRestItem(w) {
-  return w["muscle_group"] === "راحة" || w["exercise_name"] === "يوم راحة واستشفاء";
+  const meta = parseWorkoutMeta(w["notes"]);
+  return w["exercise_name"] === "يوم راحة واستشفاء" || meta["muscle"] === "راحة";
 }
 
 function normalizeDayKey(dayName) {
@@ -1524,9 +1531,10 @@ async function loadCoachClientDetails() {
             wHtml += '<div class="row-item"><div><strong>🛌 يوم راحة واستشفاء</strong></div><button class="btn btn-danger btn-sm" onclick="delCoachItem(\'workout_plans\',\'' + w["id"] + '\')">حذف</button></div>';
           } else {
             const meta = parseWorkoutMeta(w["notes"]);
+            const mGroup = meta["muscle"] || w["muscle_group"] || "";
             wHtml += '<div class="row-item" style="align-items:flex-start"><div>' +
               '<strong>' + esc(w["exercise_name"]) + '</strong>' +
-              (w["muscle_group"] ? ' <span class="badge badge-gold">' + esc(w["muscle_group"]) + '</span>' : '') +
+              (mGroup ? ' <span class="badge badge-gold">' + esc(mGroup) + '</span>' : '') +
               ' <span class="badge ' + (w["is_completed"] ? "badge-green" : "badge-warn") + '">' + (w["is_completed"] ? "مكتمل" : "قيد التنفيذ") + '</span>' +
               '<div class="wo-specs">' +
               '<span class="wo-chip">' + esc(w["sets"]) + '×' + esc(w["reps"]) + '</span>' +
@@ -1596,13 +1604,13 @@ async function saveCoachClientProfile() {
   toast("تم حفظ الملف الشخصي بنجاح", "ok");
 }
 async function addCoachWorkout() {
+  const muscleVal = document.getElementById("cw-muscle").value.trim();
   const weightVal = document.getElementById("cw-weight").value.trim();
   const rawNotes = document.getElementById("cw-notes").value.trim();
-  const combinedNotes = (weightVal ? "[W:" + weightVal + "] " : "") + rawNotes;
+  const combinedNotes = (muscleVal ? "[M:" + muscleVal + "] " : "") + (weightVal ? "[W:" + weightVal + "] " : "") + rawNotes;
   const payload = {
     client_id: selectedClient["id"],
     day_name: document.getElementById("cw-day").value || "السبت",
-    muscle_group: document.getElementById("cw-muscle").value.trim(),
     exercise_name: document.getElementById("cw-name").value.trim(),
     sets: Number(document.getElementById("cw-sets").value) || 3,
     reps: document.getElementById("cw-reps").value.trim() || "12",
@@ -1613,23 +1621,24 @@ async function addCoachWorkout() {
   if (!payload["exercise_name"]) return toast("اكتب اسم التمرين", "err");
   const res = await sb.from("workout_plans").insert(payload);
   if (res["error"]) return toast(res["error"]["message"], "err");
+  document.getElementById("cw-preset").value = "";
   document.getElementById("cw-name").value = "";
   document.getElementById("cw-weight").value = "";
+  document.getElementById("cw-media").value = "";
   document.getElementById("cw-notes").value = "";
-  toast("تمت إضافة التمرين", "ok"); loadCoachClientDetails();
+  toast("تمت إضافة التمرين بنجاح", "ok"); loadCoachClientDetails();
 }
 async function addCoachRestDay() {
   const day = document.getElementById("cw-day").value || "الجمعة";
   const payload = {
     client_id: selectedClient["id"],
     day_name: day,
-    muscle_group: "راحة",
     exercise_name: "يوم راحة واستشفاء",
     sets: 0,
     reps: "-",
     rest_sec: 0,
     media_url: "",
-    notes: ""
+    notes: "[M:راحة]"
   };
   const res = await sb.from("workout_plans").insert(payload);
   if (res["error"]) return toast(res["error"]["message"], "err");
@@ -1815,8 +1824,9 @@ async function loadTraineeAll() {
       } else {
         for (const w of realItems) {
           const meta = parseWorkoutMeta(w["notes"]);
+          const mGroup = meta["muscle"] || w["muscle_group"] || "";
           wHtml += '<div class="row-item" style="align-items:flex-start"><div>' +
-            (w["muscle_group"] ? '<div style="font-size:11px;color:var(--gold);font-weight:800">' + esc(w["muscle_group"]) + '</div>' : '') +
+            (mGroup ? '<div style="font-size:11px;color:var(--gold);font-weight:800">' + esc(mGroup) + '</div>' : '') +
             '<strong style="font-size:15px">' + esc(w["exercise_name"]) + '</strong>' +
             '<div class="wo-specs">' +
             '<span class="wo-chip">' + (en ? "Sets: " : "المجموعات: ") + esc(w["sets"]) + '</span>' +
