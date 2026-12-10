@@ -130,6 +130,22 @@ body.light-mode .topbar { background: rgba(255, 255, 255, 0.9); }
   .grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
+.pkg-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 640px) { .pkg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1080px) { .pkg-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.pkg-card {
+  background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+  border-radius: 16px; padding: 14px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  text-align: start;
+}
+body.light-mode .pkg-card { background: #fbf9f4; }
+.pkg-card.featured { border-color: var(--gold); background: var(--gold-dim); }
+.pkg-price { font-size: 24px; font-weight: 900; color: var(--text); line-height: 1.2; }
+.pkg-price span { font-size: 12px; color: var(--muted); font-weight: 600; }
+.pkg-old { font-size: 12px; color: var(--muted); text-decoration: line-through; }
+.pkg-disc { padding: 2px 8px; border-radius: 999px; background: #b91c1c; color: #fff; font-size: 11px; font-weight: 800; }
+
 .kpi-card {
   background: var(--card); border: 1px solid var(--border);
   border-radius: 16px; padding: 13px; text-align: center;
@@ -361,7 +377,7 @@ body.light-mode .drawer-item { background: #f8f5ee; }
   <div class="drawer-section-lbl" id="lbl-sec-pref">المظهر والدعم</div>
   <button class="drawer-item" onclick="toggleLang()"><span id="lbl-d-lang">🌐 اللغة: العربية / English</span><span>‹</span></button>
   <button class="drawer-item" onclick="toggleTheme()"><span id="lbl-d-theme">🌓 تبديل المظهر (داكن / فاتح)</span><span>‹</span></button>
-  <button class="drawer-item" onclick="window.open('https://wa.me/966548836046','_blank')"><span id="lbl-d-wa">💬 تواصل واتساب</span><span>‹</span></button>
+  <button class="drawer-item" onclick="window['open']('https://wa.me/966548836046','_blank')"><span id="lbl-d-wa">💬 تواصل واتساب</span><span>‹</span></button>
   <button class="drawer-item" onclick="logoutUser()" style="color:#ff8080;border-color:rgba(224,82,82,0.35);margin-top:8px"><span id="lbl-d-logout">🚪 تسجيل الخروج</span><span>‹</span></button>
 </aside>
 
@@ -397,13 +413,17 @@ body.light-mode .drawer-item { background: #f8f5ee; }
     </div>
   </section>
 
-  <section id="view-pending" class="page-pad hidden" style="max-width:500px;margin:30px auto">
+  <section id="view-pending" class="page-pad hidden" style="max-width:960px;margin:20px auto">
     <div class="card" style="text-align:center">
       <div style="font-size:46px">⏳</div>
       <h2 id="lbl-pend-title" style="color:var(--gold-bright);margin:8px 0">طلبك قيد المراجعة</h2>
       <p id="lbl-pend-desc" style="color:var(--muted);font-size:14px">شكراً لانضمامك إلى FILTAR FITNESS. سيقوم الكابتن محمد عبدالقادر بتفعيل حسابك قريباً.</p>
-      <button class="btn" id="lbl-pend-wa" style="margin-top:12px" onclick="window.open('https://wa.me/966548836046','_blank')">تواصل مع الكابتن عبر واتساب</button>
+      <button class="btn" id="lbl-pend-wa" style="margin-top:12px" onclick="window['open']('https://wa.me/966548836046','_blank')">تواصل مع الكابتن عبر واتساب</button>
       <button class="btn btn-outline" id="lbl-pend-ref" style="margin-top:8px" onclick="initSession()">تحديث الحالة</button>
+    </div>
+    <div class="card">
+      <div class="card-title"><span id="lbl-pend-pkgs">💳 باقات الاشتراك المتاحة</span><span class="badge badge-gold" id="lbl-pend-offer">عروض تصل إلى -50%</span></div>
+      <div class="pkg-grid" id="pend-packages-grid"></div>
     </div>
   </section>
 
@@ -561,9 +581,17 @@ body.light-mode .drawer-item { background: #f8f5ee; }
         <div class="card-title" id="lbl-cs-add">💳 إضافة / تجديد اشتراك</div>
         <label>المتدرب</label>
         <select id="cs-client"></select>
+        <label>اختيار سريع للباقة</label>
+        <select id="cs-preset" onchange="applySubPreset()">
+          <option value="">-- اختر الباقة أو اكتب يدوياً --</option>
+          <option value="الباقة التجريبية (شهر)|250|30">الباقة التجريبية (شهر) — 250 ر.س</option>
+          <option value="باقة 3 أشهر|500|90">باقة 3 أشهر — 500 ر.س</option>
+          <option value="باقة 6 أشهر|1000|180">باقة 6 أشهر — 1,000 ر.س</option>
+          <option value="الباقة السنوية|1600|365">الباقة السنوية — 1,600 ر.س</option>
+        </select>
         <div class="grid-2">
-          <div><label>اسم الباقة</label><input id="cs-plan" value="اشتراك شهري VIP"></div>
-          <div><label>المبلغ (ر.س)</label><input id="cs-amount" type="number" value="499"></div>
+          <div><label>اسم الباقة</label><input id="cs-plan" value="الباقة التجريبية (شهر)"></div>
+          <div><label>المبلغ (ر.س)</label><input id="cs-amount" type="number" value="250"></div>
           <div><label>الحالة</label><select id="cs-status"><option value="paid">مدفوع</option><option value="pending">معلق</option><option value="expired">منتهي</option></select></div>
           <div><label>تاريخ البداية</label><input id="cs-start" type="date"></div>
           <div><label>تاريخ الانتهاء</label><input id="cs-end" type="date"></div>
@@ -646,6 +674,11 @@ body.light-mode .drawer-item { background: #f8f5ee; }
       <div class="card">
         <div class="card-title"><span id="lbl-tr-appts">📅 مواعيدك القادمة</span><button class="btn btn-outline btn-sm" onclick="trNav('chat')" id="lbl-btn-chat">المحادثة</button></div>
         <div id="tr-home-appts"></div>
+      </div>
+
+      <div class="card span-full">
+        <div class="card-title"><span id="lbl-tr-pkgs">💎 باقات الاشتراك والتجديد</span><span class="badge badge-gold" id="lbl-tr-offer">عروض تصل إلى -50%</span></div>
+        <div class="pkg-grid" id="tr-packages-grid"></div>
       </div>
     </div>
   </section>
@@ -759,6 +792,89 @@ let selectedClient = null;
 let isSaving = false;
 let currentLang = localStorage.getItem("filtar_lang") || "ar";
 
+function renderPackages() {
+  const en = currentLang === "en";
+  const pkgs = [
+    {
+      badge: en ? "Trial Package" : "باقة تجريبية",
+      title: en ? "1-Month Trial Plan" : "الباقة التجريبية (شهر)",
+      price: "250",
+      unit: en ? "SAR / 1 mo" : "ر.س / شهر",
+      old: "",
+      subNote: en ? "For new clients" : "للمشتركين الجدد",
+      desc: en ? "Great for experiencing training, nutrition, and coaching for one full month." : "مناسبة لتجربة برنامج التمارين والتغذية والمتابعة لمدة شهر كامل قبل الالتزام بباقة أطول.",
+      wa: "https://wa.me/966548836046?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20FILTAR%20FITNESS%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A8%D8%A7%D9%82%D8%A9%20%D8%A7%D9%84%D8%AA%D8%AC%D8%B1%D9%8A%D8%A8%D9%8A%D8%A9%20%D8%B4%D9%87%D8%B1%20(250%20%D8%B1.%D8%B3)",
+      featured: false
+    },
+    {
+      badge: en ? "Training & Nutrition" : "التمارين والتغذية",
+      title: en ? "3-Month Plan" : "باقة 3 أشهر",
+      price: "500",
+      unit: en ? "SAR / 3 mo" : "ر.س / 3 أشهر",
+      old: "1,000 SAR",
+      subNote: "",
+      desc: en ? "Ideal for starting your fitness journey and building lasting habits with full support." : "مثالية لمن يرغب في بدء رحلته الصحية وبناء عادات مستمرة بخطة متكاملة ودعم مستمر.",
+      wa: "https://wa.me/966548836046?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20FILTAR%20FITNESS%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20%D8%A8%D8%A7%D9%82%D8%A9%203%20%D8%A3%D8%B4%D9%87%D8%B1%20(500%20%D8%B1.%D8%B3)",
+      featured: false
+    },
+    {
+      badge: en ? "Training & Nutrition" : "التمارين والتغذية",
+      title: en ? "6-Month Plan" : "باقة 6 أشهر",
+      price: "1,000",
+      unit: en ? "SAR / 6 mo" : "ر.س / 6 أشهر",
+      old: "2,000 SAR",
+      subNote: "",
+      desc: en ? "Best choice for visible results and consistency with dedicated follow-up." : "الخيار الأفضل لتحقيق نتائج واضحة والحفاظ على الاستمرارية، مع متابعة تساعدك على الالتزام والوصول إلى هدفك.",
+      wa: "https://wa.me/966548836046?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20FILTAR%20FITNESS%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20%D8%A8%D8%A7%D9%82%D8%A9%206%20%D8%A3%D8%B4%D9%87%D8%B1%20(1000%20%D8%B1.%D8%B3)",
+      featured: true
+    },
+    {
+      badge: en ? "Training & Nutrition" : "التمارين والتغذية",
+      title: en ? "Annual Plan" : "الباقة السنوية",
+      price: "1,600",
+      unit: en ? "SAR / 12 mo" : "ر.س / 12 شهر",
+      old: "3,200 SAR",
+      subNote: "",
+      desc: en ? "Best value for a sustainable lifestyle transformation with full year coaching." : "أفضل قيمة وأكثر توفيراً! مناسبة لمن يبحث عن تغيير حقيقي ومستدام في أسلوب حياته، مع برنامج متكامل ومتابعة طوال فترة الاشتراك.",
+      wa: "https://wa.me/966548836046?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20FILTAR%20FITNESS%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A8%D8%A7%D9%82%D8%A9%20%D8%A7%D9%84%D8%B3%D9%86%D9%88%D9%8A%D8%A9%20(1600%20%D8%B1.%D8%B3)",
+      featured: false
+    }
+  ];
+  let html = "";
+  for (const p of pkgs) {
+    const subRow = p["old"]
+      ? '<span class="pkg-old">' + esc(p["old"]) + '</span><span class="pkg-disc">-50%</span>'
+      : '<span style="color:var(--gold);font-size:12px;font-weight:700">' + esc(p["subNote"]) + '</span>';
+    html += '<div class="pkg-card' + (p["featured"] ? " featured" : "") + '">' +
+      '<div>' +
+      '<span class="badge badge-gold">' + esc(p["badge"]) + '</span>' +
+      '<div style="font-size:17px;font-weight:900;color:var(--gold-bright);margin:8px 0 4px">' + esc(p["title"]) + '</div>' +
+      '<div class="pkg-price">' + esc(p["price"]) + ' <span>' + esc(p["unit"]) + '</span></div>' +
+      '<div style="display:flex;align-items:center;gap:8px;margin:4px 0 8px;min-height:22px">' + subRow + '</div>' +
+      '<div style="font-size:12px;color:var(--muted);line-height:1.7">' + esc(p["desc"]) + '</div>' +
+      '</div>' +
+      '<button class="btn btn-sm" style="width:100%" onclick="window[\'open\'](\'' + p["wa"] + '\',\'_blank\')">' + (en ? "Subscribe Now" : "اشترك الآن") + '</button>' +
+      '</div>';
+  }
+  const elTr = document.getElementById("tr-packages-grid");
+  if (elTr) elTr.innerHTML = html;
+  const elPend = document.getElementById("pend-packages-grid");
+  if (elPend) elPend.innerHTML = html;
+}
+
+function applySubPreset() {
+  const v = document.getElementById("cs-preset").value;
+  if (!v) return;
+  const parts = v.split("|");
+  document.getElementById("cs-plan").value = parts[0] || "";
+  document.getElementById("cs-amount").value = parts[1] || "";
+  const days = Number(parts[2] || 30);
+  const start = new Date();
+  const end = new Date(start.getTime() + days * 86400000);
+  document.getElementById("cs-start").value = start.toISOString().slice(0, 10);
+  document.getElementById("cs-end").value = end.toISOString().slice(0, 10);
+}
+
 function applyLang() {
   const en = currentLang === "en";
   document.documentElement.lang = en ? "en" : "ar";
@@ -787,6 +903,8 @@ function applyLang() {
     ["lbl-pend-desc", en ? "Thanks for joining FILTAR FITNESS. Coach Mohammed will activate your account soon." : "شكراً لانضمامك إلى FILTAR FITNESS. سيقوم الكابتن محمد عبدالقادر بتفعيل حسابك قريباً."],
     ["lbl-pend-wa", en ? "Contact Coach on WhatsApp" : "تواصل مع الكابتن عبر واتساب"],
     ["lbl-pend-ref", en ? "Refresh Status" : "تحديث الحالة"],
+    ["lbl-pend-pkgs", en ? "💳 Available Packages" : "💳 باقات الاشتراك المتاحة"],
+    ["lbl-pend-offer", en ? "Up to -50% Off" : "عروض تصل إلى -50%"],
     ["lbl-sec-info", en ? "Account & Info" : "الحساب والمعلومات"],
     ["lbl-d-personal", en ? "👤 Personal Info" : "👤 المعلومات الشخصية"],
     ["lbl-d-terms", en ? "📜 Terms & Conditions" : "📜 الشروط والأحكام"],
@@ -845,6 +963,8 @@ function applyLang() {
     ["lbl-m-f", en ? "Fats" : "دهون"],
     ["lbl-tr-appts", en ? "📅 Upcoming Appointments" : "📅 مواعيدك القادمة"],
     ["lbl-btn-chat", en ? "Chat" : "المحادثة"],
+    ["lbl-tr-pkgs", en ? "💎 Subscription Packages" : "💎 باقات الاشتراك والتجديد"],
+    ["lbl-tr-offer", en ? "Up to -50% Off" : "عروض تصل إلى -50%"],
     ["lbl-wo-page", en ? "🏋️ Your Workout Plan" : "🏋️ برنامجك التدريبي"],
     ["lbl-nut-page", en ? "🥗 Daily Nutrition Plan" : "🥗 خطتك الغذائية اليومية"],
     ["lbl-inbody-page", en ? "🧬 InBody & Profile" : "🧬 نتائج InBody والبيانات"],
@@ -878,6 +998,7 @@ function applyLang() {
   if (sInp) sInp.placeholder = en ? "Search by name or phone..." : "ابحث بالاسم أو رقم الجوال...";
   const cInp = document.getElementById("tr-chat-input");
   if (cInp) cInp.placeholder = en ? "Write a message to Coach..." : "اكتب رسالتك للكابتن...";
+  renderPackages();
 }
 function toggleLang() {
   currentLang = currentLang === "ar" ? "en" : "ar";
@@ -1454,10 +1575,10 @@ async function loadTraineeAll() {
     badgeEl.className = "badge " + (sub["status"] === "paid" ? (isExpiring ? "badge-warn" : "badge-green") : "badge-red");
     document.getElementById("tr-sub-body").innerHTML =
       (en ? "Plan: " : "الباقة: ") + '<strong style="color:var(--text)">' + esc(sub["plan_name"]) + '</strong> | ' + (en ? "Ends: " : "ينتهي: ") + '<strong style="color:var(--gold-bright)">' + esc(sub["end_date"] || (en ? "N/A" : "غير محدد")) + esc(daysLeftHtml) + '</strong>' +
-      (isExpiring || sub["status"] !== "paid" ? '<div style="margin-top:8px"><button class="btn btn-sm" onclick="window.open(\'https://wa.me/966548836046\',\'_blank\')">' + (en ? "Renew via WhatsApp" : "تجديد الاشتراك عبر واتساب") + '</button></div>' : '');
+      (isExpiring || sub["status"] !== "paid" ? '<div style="margin-top:8px"><button class="btn btn-sm" onclick="window[\'open\'](\'https://wa.me/966548836046\',\'_blank\')">' + (en ? "Renew via WhatsApp" : "تجديد الاشتراك عبر واتساب") + '</button></div>' : '');
   } else {
     document.getElementById("tr-sub-badge").textContent = en ? "None" : "لا يوجد";
-    document.getElementById("tr-sub-body").textContent = en ? "Contact Coach to activate your plan." : "تواصل مع الكابتن لتفعيل باقة الاشتراك.";
+    document.getElementById("tr-sub-body").textContent = en ? "Choose a package below or contact Coach to activate your plan." : "اختر إحدى الباقات بالأسفل أو تواصل مع الكابتن لتفعيل اشتراكك.";
   }
 
   const wRes = await sb.from("workout_plans").select("*").eq("client_id", cid).order("created_at", { ascending: true });
