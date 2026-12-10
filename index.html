@@ -1,156 +1,1655 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090a0b">
-<title>FILTAR FITNESS</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FILTAR FITNESS | التدريب الشخصي الاحترافي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>const SUPABASE_URL = "https://quexjqnlylgkfysgtvoj.supabase.co"; const SUPABASE_KEY = "sb_publishable_8Sh4_DwWZaviHJ3df_be6w_oiaaHpiV";</script>
 <style>
-:root{--bg:#090a0b;--panel:#121416;--panel2:#191c1f;--line:#2b2e30;--gold:#d9b56d;--gold2:#f0d89e;--txt:#f5f2eb;--muted:#a6a39c;--red:#ef6666;--green:#57c895;--r:18px}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -10%,#302719 0,transparent 36%),var(--bg);color:var(--txt);font-family:Cairo,system-ui,sans-serif;min-height:100vh}button,input,select,textarea{font:inherit}button{cursor:pointer}.wrap{max-width:1100px;margin:auto;padding:18px 16px 100px}.hidden{display:none!important}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(145deg,#f0d89e,#a87d38);color:#15120c;display:grid;place-items:center;font-weight:900;font-size:19px;box-shadow:0 7px 25px #d9b56d30}.brand h1{font-size:18px;margin:0;letter-spacing:1px}.brand small{display:block;color:var(--muted);font-size:11px}.pill{border:1px solid var(--line);border-radius:30px;padding:7px 12px;color:var(--muted);font-size:12px}.hero{border:1px solid #80683d66;border-radius:26px;padding:24px;background:linear-gradient(120deg,#262016,#131516 65%);margin-bottom:18px}.eyebrow{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:1px}.hero h2{font-size:clamp(24px,5vw,36px);line-height:1.35;margin:8px 0}.hero p{color:var(--muted);margin:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:linear-gradient(145deg,#171a1c,#101213);border:1px solid var(--line);border-radius:var(--r);padding:17px;margin-bottom:14px}.card h3{margin:0 0 12px;font-size:16px}.stat{font-size:26px;font-weight:900;color:var(--gold2)}.muted{color:var(--muted);font-size:12px}.field{margin:10px 0}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}.field input,.field select,.field textarea{width:100%;background:#0b0d0e;border:1px solid #34383a;border-radius:12px;padding:12px;color:var(--txt);outline:none}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--gold)}textarea{min-height:75px;resize:vertical}.btn{border:0;border-radius:12px;padding:12px 17px;font-weight:800;background:linear-gradient(135deg,var(--gold2),#b78a43);color:#17130b}.btn.secondary{background:#24282a;color:var(--txt);border:1px solid var(--line)}.btn.danger{background:#492222;color:#ffdede}.btn.full{width:100%}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tabs{display:flex;gap:8px;overflow:auto;padding:5px 0 14px;position:sticky;top:0;background:#090a0bf0;z-index:5}.tab{white-space:nowrap;border:1px solid var(--line);border-radius:30px;background:#151819;color:var(--muted);padding:9px 14px;font-size:12px}.tab.active{background:var(--gold);color:#17130b;border-color:var(--gold);font-weight:900}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.badge{font-size:11px;border-radius:30px;padding:4px 9px;background:#26372f;color:#8de0b8}.badge.wait{background:#42351f;color:#f0cf83}.empty{text-align:center;color:var(--muted);padding:22px}.auth{max-width:460px;margin:7vh auto}.auth .card{padding:22px}.notice{padding:11px 13px;border-radius:12px;background:#2b2519;color:#e9d39e;font-size:12px;margin:12px 0}.toast{position:fixed;bottom:20px;left:16px;right:16px;max-width:520px;margin:auto;background:#252a2b;border:1px solid var(--line);border-radius:14px;padding:13px 16px;z-index:20;box-shadow:0 10px 30px #0008}.photo{width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:8px}.split{display:grid;grid-template-columns:1fr 1fr;gap:10px}.small{font-size:11px;color:var(--muted)}@media(max-width:600px){.grid{grid-template-columns:1fr 1fr;gap:9px}.card{padding:13px}.hero{padding:19px}.top{margin-bottom:16px}.split{grid-template-columns:1fr 1fr}}@media(min-width:800px){.grid.three{grid-template-columns:repeat(3,1fr)}}
+:root {
+  --bg: #060605;
+  --bg-elev: #0f0e0c;
+  --card: linear-gradient(145deg, #161512 0%, #0d0c0a 100%);
+  --border: rgba(213, 173, 99, 0.22);
+  --border-strong: rgba(213, 173, 99, 0.5);
+  --gold: #d5ad63;
+  --gold-bright: #edd090;
+  --gold-dim: rgba(213, 173, 99, 0.14);
+  --text: #f7f4ec;
+  --muted: #a69f91;
+  --danger: #e05252;
+  --success: #38b87c;
+  --warn: #e5a93c;
+  --radius: 18px;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+body.light-mode {
+  --bg: #f5f2eb;
+  --bg-elev: #ffffff;
+  --card: linear-gradient(145deg, #ffffff 0%, #f9f6ef 100%);
+  --border: rgba(168, 125, 45, 0.24);
+  --border-strong: rgba(168, 125, 45, 0.55);
+  --gold: #a87d2d;
+  --gold-bright: #c5963c;
+  --gold-dim: rgba(168, 125, 45, 0.1);
+  --text: #181612;
+  --muted: #6e6759;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0; padding: 0;
+  font-family: 'Cairo', sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh; overflow-x: hidden;
+  transition: background 0.25s, color 0.25s;
+}
+.hidden { display: none !important; }
+.app-shell { max-width: 1180px; margin: 0 auto; padding-bottom: 92px; transition: padding 0.25s; }
+
+#splash {
+  position: fixed; inset: 0; z-index: 9999;
+  background: radial-gradient(circle at center, #1b1710 0%, #050504 75%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: opacity 0.4s;
+}
+#splash img { width: 96px; height: 96px; border-radius: 24px; border: 2px solid var(--gold); box-shadow: 0 0 36px rgba(213,173,99,0.35); }
+#splash h2 { color: var(--gold-bright); margin: 14px 0 4px; letter-spacing: 1px; font-weight: 900; }
+#splash p { color: var(--muted); font-size: 13px; margin: 0; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px;
+  background: rgba(10, 9, 8, 0.88);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  transition: padding 0.25s;
+}
+body.light-mode .topbar { background: rgba(255, 255, 255, 0.9); }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand img { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--gold); object-fit: cover; }
+.brand-title { font-weight: 900; font-size: 16px; color: var(--gold-bright); line-height: 1.1; }
+.brand-sub { font-size: 11px; color: var(--muted); }
+.icon-btn {
+  width: 42px; height: 42px; border-radius: 12px;
+  background: var(--gold-dim); border: 1px solid var(--border);
+  color: var(--gold-bright); font-size: 19px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: border-color 0.2s, transform 0.15s;
+}
+.icon-btn:hover { border-color: var(--gold); }
+
+.desktop-rail { display: none; }
+@media (min-width: 960px) {
+  body.has-rail .bottom-nav { display: none !important; }
+  body.has-rail .app-shell { padding-inline-start: 248px; padding-bottom: 32px; }
+  body.has-rail .topbar { padding-inline-start: 264px; }
+  body.has-rail .desktop-rail {
+    position: fixed; top: 0; bottom: 0; inset-inline-start: 0; width: 240px; z-index: 70;
+    background: var(--bg-elev); border-inline-end: 1px solid var(--border-strong);
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 18px 14px; overflow-y: auto;
+  }
+  .desktop-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  .desktop-grid-2 .card { margin-bottom: 0; }
+  .span-full { grid-column: 1 / -1; }
+}
+.rail-item {
+  width: 100%; display: flex; align-items: center; gap: 10px;
+  padding: 11px 13px; margin-bottom: 7px; border-radius: 13px;
+  background: transparent; border: 1px solid transparent;
+  color: var(--muted); font-family: 'Cairo', sans-serif; font-size: 14px; font-weight: 700;
+  cursor: pointer; text-align: start; transition: all 0.18s;
+}
+.rail-item:hover { background: var(--gold-dim); color: var(--text); }
+.rail-item.active { background: var(--gold-dim); border-color: var(--border-strong); color: var(--gold-bright); }
+
+.page-pad { padding: 14px 16px; }
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.card-title {
+  font-size: 16px; font-weight: 800; color: var(--gold-bright);
+  margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.grid-5 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 720px) {
+  .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+.kpi-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 13px; text-align: center;
+}
+.kpi-val { font-size: 20px; font-weight: 900; color: var(--gold-bright); line-height: 1.2; }
+.kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.empty-state {
+  padding: 18px 12px; text-align: center; border-radius: 14px;
+  border: 1px dashed var(--border); color: var(--muted); font-size: 13px;
+}
+
+.rev-bars { display: flex; align-items: flex-end; gap: 8px; height: 110px; padding-top: 12px; }
+.rev-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+.rev-bar { width: 100%; max-width: 34px; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, #edd090, #a87d2d); min-height: 6px; }
+.rev-lbl { font-size: 10px; color: var(--muted); }
+
+label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; font-weight: 700; }
+input, select, textarea {
+  width: 100%; padding: 11px 13px; border-radius: 12px;
+  border: 1px solid var(--border); background: rgba(255,255,255,0.04);
+  color: var(--text); font-family: 'Cairo', sans-serif; font-size: 14px; outline: none;
+}
+body.light-mode input, body.light-mode select, body.light-mode textarea { background: #f8f6f0; }
+input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+.btn {
+  width: 100%; padding: 12px 16px; border-radius: 13px; border: none;
+  font-family: 'Cairo', sans-serif; font-weight: 800; font-size: 14px; cursor: pointer;
+  background: linear-gradient(135deg, #d5ad63 0%, #b48436 100%);
+  color: #120f08; transition: transform 0.15s, opacity 0.15s;
+}
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-outline { background: transparent; color: var(--gold-bright); border: 1px solid var(--border-strong); }
+.btn-sm { width: auto; padding: 7px 12px; font-size: 12px; border-radius: 10px; }
+.btn-danger { background: rgba(224, 82, 82, 0.16); color: #ff8080; border: 1px solid rgba(224,82,82,0.45); }
+.btn-success { background: rgba(56, 184, 124, 0.18); color: #67e0a3; border: 1px solid rgba(56,184,124,0.45); }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+}
+.badge-gold { background: var(--gold-dim); color: var(--gold-bright); border: 1px solid var(--border); }
+.badge-green { background: rgba(56,184,124,0.16); color: #67e0a3; }
+.badge-red { background: rgba(224,82,82,0.16); color: #ff8080; }
+.badge-warn { background: rgba(229,169,60,0.18); color: #f6c76b; }
+
+.row-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px; border-radius: 14px;
+  background: rgba(255,255,255,0.025); border: 1px solid rgba(213,173,99,0.12);
+  margin-bottom: 8px;
+}
+body.light-mode .row-item { background: #fbf9f4; }
+.avatar {
+  width: 48px; height: 48px; border-radius: 14px; object-fit: cover;
+  border: 1.5px solid var(--gold); background: #1e1b14; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-weight: 900; color: var(--gold-bright);
+}
+.avatar-lg { width: 68px; height: 68px; border-radius: 18px; font-size: 24px; }
+.hero-card {
+  background: linear-gradient(135deg, #211b10 0%, #0d0c09 70%);
+  border: 1px solid var(--border-strong); border-radius: 20px;
+  padding: 16px; margin-bottom: 14px;
+}
+body.light-mode .hero-card { background: linear-gradient(135deg, #fff8ea 0%, #f5ebd4 100%); }
+.prog-track { width: 100%; height: 9px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 6px; }
+body.light-mode .prog-track { background: rgba(0,0,0,0.08); }
+.prog-fill { height: 100%; background: linear-gradient(90deg, #b48436, #edd090); border-radius: 999px; transition: width 0.35s; }
+.day-hdr {
+  font-size: 13px; font-weight: 900; color: var(--gold-bright);
+  padding: 6px 10px; border-inline-start: 3px solid var(--gold);
+  background: var(--gold-dim); border-radius: 8px; margin: 12px 0 8px;
+}
+
+.photo-3-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.photo-slot {
+  border: 1px dashed var(--border-strong); border-radius: 12px; overflow: hidden;
+  background: rgba(0,0,0,0.25); text-align: center; padding: 6px;
+}
+.photo-slot img { width: 100%; height: 110px; object-fit: cover; border-radius: 8px; cursor: pointer; display: block; }
+.photo-slot span { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 700; }
+
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+.tab-btn {
+  flex-shrink: 0; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+  background: transparent; color: var(--muted); font-family: 'Cairo', sans-serif;
+  font-weight: 700; font-size: 13px; cursor: pointer;
+}
+.tab-btn.active { background: var(--gold); color: #120f08; border-color: var(--gold); }
+
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+  background: rgba(12, 11, 9, 0.95); backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border);
+  display: flex; justify-content: space-around; padding: 7px 4px 10px;
+}
+body.light-mode .bottom-nav { background: rgba(255, 255, 255, 0.96); }
+.nav-item {
+  background: none; border: none; color: var(--muted); cursor: pointer;
+  font-family: 'Cairo', sans-serif; font-size: 11px; font-weight: 700;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 8px;
+}
+.nav-item.active { color: var(--gold-bright); }
+.nav-item span.ico { font-size: 19px; line-height: 1; }
+
+.drawer-backdrop {
+  position: fixed; inset: 0; z-index: 120; background: rgba(0,0,0,0.65);
+  opacity: 0; pointer-events: none; transition: opacity 0.25s;
+}
+.drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+.drawer {
+  position: fixed; top: 0; bottom: 0; left: 0; width: 295px; max-width: 85vw; z-index: 130;
+  background: var(--bg-elev); border-right: 1px solid var(--border-strong);
+  transform: translateX(-105%); transition: transform 0.28s ease;
+  display: flex; flex-direction: column; padding: 16px; overflow-y: auto;
+}
+.drawer.open { transform: translateX(0); }
+.drawer-item {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 13px; margin-bottom: 8px; border-radius: 13px;
+  background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+  color: var(--text); font-family: 'Cairo', sans-serif; font-size: 14px; font-weight: 700;
+  cursor: pointer; text-align: start;
+}
+body.light-mode .drawer-item { background: #f8f5ee; }
+.drawer-item:hover { border-color: var(--gold); }
+.drawer-section-lbl { font-size: 11px; font-weight: 800; color: var(--gold); margin: 12px 4px 6px; }
+
+.modal-bg {
+  position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,0.78);
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-bg.open { display: flex; }
+.modal-box {
+  width: 100%; max-width: 480px; max-height: 86vh; overflow-y: auto;
+  background: var(--bg-elev); border: 1px solid var(--border-strong);
+  border-radius: 20px; padding: 18px; box-shadow: var(--shadow);
+}
+#toast {
+  position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 300;
+  padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 800;
+  background: #1c1913; color: var(--gold-bright); border: 1px solid var(--gold);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5); display: none; max-width: 90vw; text-align: center;
+}
+#toast.err { background: #311212; color: #ffb3b3; border-color: var(--danger); }
+#toast.ok { background: #102a1d; color: #8ff0be; border-color: var(--success); }
+
+.chat-box { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 6px 0; }
+.msg { max-width: 82%; padding: 10px 13px; border-radius: 14px; font-size: 13px; line-height: 1.5; }
+.msg-coach { align-self: flex-start; background: var(--gold-dim); border: 1px solid var(--border-strong); }
+.msg-client { align-self: flex-end; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); }
+.msg-meta { font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+@media print {
+  .topbar, .bottom-nav, .drawer, .drawer-backdrop, .desktop-rail, .no-print { display: none !important; }
+  body.has-rail .app-shell { padding-inline-start: 0 !important; }
+  body { background: #fff !important; color: #000 !important; }
+  .card { border: 1px solid #ccc !important; box-shadow: none !important; background: #fff !important; }
+}
 </style>
 </head>
 <body>
-<div id="authView" class="wrap auth">
-  <div class="top"><div class="brand"><div class="logo">F</div><div><h1>FILTAR FITNESS</h1><small>التدريب الشخصي الاحترافي</small></div></div><span class="pill">نسخة جديدة</span></div>
-  <section class="hero"><div class="eyebrow">TRAIN SMART • LIVE STRONG</div><h2>ابدأ رحلتك<br>نحو نسخة أقوى منك</h2><p>متابعة تدريبك وقياساتك وتغذيتك في مكان واحد.</p></section>
-  <div class="card">
-    <div class="row"><h3 id="authTitle">تسجيل الدخول</h3><span class="small">FILTAR FITNESS</span></div>
-    <div id="registerFields" class="hidden">
-      <div class="field"><label>الاسم الكامل</label><input id="regName" autocomplete="name" placeholder="الاسم الكامل"></div>
-      <div class="field"><label>رقم الجوال</label><input id="regPhone" inputmode="tel" placeholder="رقم الجوال"></div>
+
+<div id="splash">
+  <img src="https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png" alt="FILTAR">
+  <h2>FILTAR FITNESS</h2>
+  <p id="lbl-splash-sub">منصة التدريب الشخصي الاحترافي</p>
+</div>
+
+<div id="toast"></div>
+
+<header class="topbar hidden" id="app-topbar">
+  <div class="brand">
+    <img src="https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png" alt="Logo">
+    <div>
+      <div class="brand-title">FILTAR FITNESS</div>
+      <div class="brand-sub" id="topbar-role-lbl">اصنع نسختك الأقوى</div>
     </div>
-    <div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
-    <div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" placeholder="••••••••"></div>
-    <button class="btn full" id="authSubmit" onclick="submitAuth()">تسجيل الدخول</button>
-    <div class="actions"><button class="btn secondary full" id="toggleAuth" onclick="toggleAuth()">إنشاء حساب متدرب جديد</button></div>
-    <p class="small" style="text-align:center;margin-top:15px">إذا كنت مدرباً استخدم حساب المدرب المعتمد.</p>
+  </div>
+  <button class="icon-btn" onclick="openDrawer()" aria-label="Menu">☰</button>
+</header>
+
+<aside class="desktop-rail hidden" id="desktop-rail">
+  <div>
+    <div style="display:flex;align-items:center;gap:10px;padding:6px 4px 16px;border-bottom:1px solid var(--border);margin-bottom:14px">
+      <img src="https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png" alt="Logo" style="width:40px;height:40px;border-radius:12px;border:1.5px solid var(--gold)">
+      <div>
+        <div style="font-weight:900;font-size:15px;color:var(--gold-bright)">FILTAR FITNESS</div>
+        <div id="rail-role-sub" style="font-size:11px;color:var(--muted)">اصنع نسختك الأقوى</div>
+      </div>
+    </div>
+    <div id="rail-links"></div>
+  </div>
+  <div style="border-top:1px solid var(--border);padding-top:12px">
+    <button class="rail-item" onclick="toggleLang()"><span id="lbl-r-lang">🌐 English / العربية</span></button>
+    <button class="rail-item" onclick="toggleTheme()"><span id="lbl-r-theme">🌓 تبديل المظهر</span></button>
+    <button class="rail-item" onclick="logoutUser()" style="color:#ff8080"><span id="lbl-r-logout">🚪 تسجيل الخروج</span></button>
+  </div>
+</aside>
+
+<div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()"></div>
+<aside class="drawer" id="left-drawer">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="avatar" id="drawer-avatar">F</div>
+      <div>
+        <div id="drawer-user-name" style="font-weight:800;font-size:15px">المستخدم</div>
+        <div id="drawer-user-role" style="font-size:11px;color:var(--gold)">FILTAR FITNESS</div>
+      </div>
+    </div>
+    <button class="icon-btn" onclick="closeDrawer()" style="width:34px;height:34px;font-size:15px">✕</button>
+  </div>
+
+  <!-- للمتدرب المشترك فقط -->
+  <div id="drawer-trainee-info-group" class="hidden">
+    <div class="drawer-section-lbl" id="lbl-sec-info">الحساب والمعلومات</div>
+    <button class="drawer-item" onclick="closeDrawer(); openPersonalInfoModal()"><span id="lbl-d-personal">👤 المعلومات الشخصية</span><span>‹</span></button>
+    <button class="drawer-item" onclick="closeDrawer(); openTermsModal()"><span id="lbl-d-terms">📜 الشروط والأحكام</span><span>‹</span></button>
+    <button class="drawer-item" onclick="closeDrawer(); openPrivacyModal()"><span id="lbl-d-privacy">🔒 سياسة الخصوصية</span><span>‹</span></button>
+    <button class="drawer-item" onclick="closeDrawer(); shareApp()"><span id="lbl-d-share">📤 مشاركة التطبيق</span><span>‹</span></button>
+  </div>
+
+  <!-- للمدرب فقط -->
+  <div id="drawer-coach-nav-group" class="hidden">
+    <div class="drawer-section-lbl" id="lbl-sec-coach-nav">التنقل السريع</div>
+    <div id="drawer-shortcuts"></div>
+  </div>
+
+  <div class="drawer-section-lbl" id="lbl-sec-pref">المظهر والدعم</div>
+  <button class="drawer-item" onclick="toggleLang()"><span id="lbl-d-lang">🌐 اللغة: العربية / English</span><span>‹</span></button>
+  <button class="drawer-item" onclick="toggleTheme()"><span id="lbl-d-theme">🌓 تبديل المظهر (داكن / فاتح)</span><span>‹</span></button>
+  <button class="drawer-item" onclick="window.open('https://wa.me/966548836046','_blank')"><span id="lbl-d-wa">💬 تواصل واتساب</span><span>‹</span></button>
+  <button class="drawer-item" onclick="logoutUser()" style="color:#ff8080;border-color:rgba(224,82,82,0.35);margin-top:8px"><span id="lbl-d-logout">🚪 تسجيل الخروج</span><span>‹</span></button>
+</aside>
+
+<main class="app-shell">
+  <section id="view-auth" class="page-pad" style="max-width:460px;margin:28px auto">
+    <div style="text-align:center;margin-bottom:22px">
+      <img src="https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png" alt="FILTAR" style="width:84px;height:84px;border-radius:22px;border:2px solid var(--gold)">
+      <h1 style="margin:10px 0 4px;color:var(--gold-bright);font-weight:900;font-size:24px">FILTAR FITNESS</h1>
+      <p id="lbl-auth-sub" style="margin:0;color:var(--muted);font-size:13px">مع الكابتن محمد عبدالقادر — طريقك لأفضل نسخة منك</p>
+    </div>
+
+    <div class="card">
+      <div class="tabs" style="justify-content:center">
+        <button class="tab-btn active" id="tab-login-btn" onclick="switchAuthTab('login')">تسجيل الدخول</button>
+        <button class="tab-btn" id="tab-reg-btn" onclick="switchAuthTab('register')">حساب متدرب جديد</button>
+      </div>
+      <div id="auth-login-box">
+        <label id="lbl-login-phone">رقم الجوال</label>
+        <input id="login-phone" type="tel" placeholder="05xxxxxxxx">
+        <label id="lbl-login-pass">كلمة المرور</label>
+        <input id="login-pass" type="password" placeholder="••••••">
+        <button class="btn" id="btn-login" style="margin-top:14px" onclick="handleLogin()">دخول</button>
+      </div>
+      <div id="auth-reg-box" class="hidden">
+        <label id="lbl-reg-name">الاسم الكامل</label>
+        <input id="reg-name" type="text" placeholder="مثال: أحمد محمد">
+        <label id="lbl-reg-phone">رقم الجوال</label>
+        <input id="reg-phone" type="tel" placeholder="05xxxxxxxx">
+        <label id="lbl-reg-pass">كلمة المرور (6 أحرف على الأقل)</label>
+        <input id="reg-pass" type="password" placeholder="••••••">
+        <button class="btn" id="btn-reg" style="margin-top:14px" onclick="handleRegister()">إنشاء الحساب وإرسال طلب الانضمام</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-pending" class="page-pad hidden" style="max-width:500px;margin:30px auto">
+    <div class="card" style="text-align:center">
+      <div style="font-size:46px">⏳</div>
+      <h2 id="lbl-pend-title" style="color:var(--gold-bright);margin:8px 0">طلبك قيد المراجعة</h2>
+      <p id="lbl-pend-desc" style="color:var(--muted);font-size:14px">شكراً لانضمامك إلى FILTAR FITNESS. سيقوم الكابتن محمد عبدالقادر بتفعيل حسابك قريباً.</p>
+      <button class="btn" id="lbl-pend-wa" style="margin-top:12px" onclick="window.open('https://wa.me/966548836046','_blank')">تواصل مع الكابتن عبر واتساب</button>
+      <button class="btn btn-outline" id="lbl-pend-ref" style="margin-top:8px" onclick="initSession()">تحديث الحالة</button>
+    </div>
+  </section>
+
+  <!-- COACH VIEWS -->
+  <section id="view-coach-home" class="page-pad hidden">
+    <div class="desktop-grid-2">
+      <div class="grid-5 span-full">
+        <div class="kpi-card"><div class="kpi-val" id="kpi-approved">0</div><div class="kpi-lbl" id="lbl-ck-app">متدربون نشطون</div></div>
+        <div class="kpi-card"><div class="kpi-val" id="kpi-pending">0</div><div class="kpi-lbl" id="lbl-ck-pend">طلبات جديدة</div></div>
+        <div class="kpi-card"><div class="kpi-val" id="kpi-subs-paid">0</div><div class="kpi-lbl" id="lbl-ck-paid">اشتراكات نشطة</div></div>
+        <div class="kpi-card"><div class="kpi-val" id="kpi-subs">0</div><div class="kpi-lbl" id="lbl-ck-subs">إجمالي الاشتراكات</div></div>
+        <div class="kpi-card"><div class="kpi-val" id="kpi-rev">0</div><div class="kpi-lbl" id="lbl-ck-rev">الإيرادات (ر.س)</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" id="lbl-c-quick">⚡ اختصارات سريعة</div>
+        <div class="grid-2">
+          <button class="btn btn-outline btn-sm" id="lbl-cq-sub" onclick="coachNav('subs')">💳 إضافة / تجديد اشتراك</button>
+          <button class="btn btn-outline btn-sm" id="lbl-cq-cal" onclick="coachNav('cal')">📅 إضافة موعد جديد</button>
+          <button class="btn btn-outline btn-sm" id="lbl-cq-alt" onclick="openCoachAlerts()">🔔 تنبيهات قرب الانتهاء</button>
+          <button class="btn btn-outline btn-sm" id="lbl-cq-ref" onclick="loadCoachDashboard()">🔄 تحديث البيانات</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" id="lbl-c-rev">📊 ملخص الإيرادات الشهرية</div>
+        <div class="rev-bars" id="coach-rev-chart"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" id="lbl-c-appts">🗓️ المواعيد القادمة والتنبيهات</div>
+        <div id="coach-home-appts"></div>
+      </div>
+
+      <div class="card" id="coach-pending-card">
+        <div class="card-title"><span id="lbl-c-pend">🆕 طلبات الانضمام الجديدة</span><span class="badge badge-gold" id="pending-count-badge">0</span></div>
+        <div id="coach-pending-list"></div>
+      </div>
+
+      <div class="card span-full">
+        <div class="card-title" id="lbl-c-clients">👥 المتدربون النشطون</div>
+        <input id="coach-search" type="text" placeholder="ابحث بالاسم أو رقم الجوال..." oninput="renderCoachClients()" style="margin-bottom:10px">
+        <div id="coach-clients-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-coach-manage" class="page-pad hidden">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar" id="cm-avatar">M</div>
+          <div>
+            <div id="cm-name" style="font-weight:900;font-size:17px;color:var(--gold-bright)">المتدرب</div>
+            <div id="cm-phone" style="font-size:12px;color:var(--muted)"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-outline btn-sm no-print" id="lbl-cm-pdf" onclick="window['print']()">📄 تصدير PDF</button>
+          <button class="btn btn-outline btn-sm no-print" id="lbl-cm-back" onclick="coachNav('home')">↩ رجوع</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs no-print">
+      <button class="tab-btn active" id="lbl-cmt-prof" onclick="switchCmTab('profile', this)">الملف و InBody</button>
+      <button class="tab-btn" id="lbl-cmt-wo" onclick="switchCmTab('workout', this)">التمارين</button>
+      <button class="tab-btn" id="lbl-cmt-nut" onclick="switchCmTab('nutrition', this)">التغذية</button>
+      <button class="tab-btn" id="lbl-cmt-prog" onclick="switchCmTab('progress', this)">القياسات والصور</button>
+      <button class="tab-btn" id="lbl-cmt-chat" onclick="switchCmTab('chat', this)">المحادثة والشهادات</button>
+    </div>
+
+    <div id="cm-tab-profile" class="card">
+      <div class="card-title">📋 البيانات الأساسية و InBody</div>
+      <div class="grid-2">
+        <div><label>الهدف</label><input id="cm-goal" type="text"></div>
+        <div><label>الطول (سم)</label><input id="cm-height" type="number"></div>
+        <div><label>الوزن الابتدائي (كجم)</label><input id="cm-start-w" type="number" step="0.1"></div>
+        <div><label>الوزن المستهدف (كجم)</label><input id="cm-target-w" type="number" step="0.1"></div>
+        <div><label>الكتلة العضلية (كجم)</label><input id="cm-muscle" type="number" step="0.1"></div>
+        <div><label>نسبة الماء (%)</label><input id="cm-water" type="number" step="0.1"></div>
+        <div><label>الدهون الحشوية</label><input id="cm-visceral" type="number" step="0.1"></div>
+        <div><label>معدل الحرق BMR</label><input id="cm-bmr" type="number"></div>
+      </div>
+      <label>ملاحظات المدرب</label>
+      <textarea id="cm-notes" rows="2"></textarea>
+      <button class="btn" style="margin-top:12px" onclick="saveCoachClientProfile()">حفظ الملف الشخصي</button>
+    </div>
+
+    <div id="cm-tab-workout" class="card hidden">
+      <div class="card-title">🏋️ إضافة تمرين</div>
+      <label>اختيار سريع من مكتبة التمارين</label>
+      <select id="cw-preset" onchange="applyWorkoutPreset()">
+        <option value="">-- اختر تمريناً جاهزاً أو اكتب يدوياً --</option>
+        <option value="صدر|بنش برس بار|4|8-10|90">صدر — بنش برس بار</option>
+        <option value="ظهر|سحب عالي أمامي|4|10-12|60">ظهر — سحب عالي أمامي</option>
+        <option value="أرجل|سكوات بار|4|8-10|120">أرجل — سكوات بار</option>
+        <option value="أكتاف|رفرفة جانبي دمبل|4|12-15|45">أكتاف — رفرفة جانبي دمبل</option>
+      </select>
+      <div class="grid-2">
+        <div><label>اليوم</label><input id="cw-day" placeholder="اليوم الأول - صدر"></div>
+        <div><label>العضلة</label><input id="cw-muscle" placeholder="صدر"></div>
+        <div><label>اسم التمرين</label><input id="cw-name" placeholder="بنش برس"></div>
+        <div><label>المجموعات</label><input id="cw-sets" type="number" value="4"></div>
+        <div><label>التكرارات</label><input id="cw-reps" value="10-12"></div>
+        <div><label>الراحة (ثانية)</label><input id="cw-rest" type="number" value="60"></div>
+      </div>
+      <label>رابط صورة أو فيديو (اختياري)</label>
+      <input id="cw-media" placeholder="https://...">
+      <label>ملاحظات</label>
+      <input id="cw-notes" placeholder="تركيز على النزول البطيء">
+      <button class="btn" style="margin-top:10px" onclick="addCoachWorkout()">إضافة التمرين</button>
+      <div id="cm-workouts-list" style="margin-top:14px"></div>
+    </div>
+
+    <div id="cm-tab-nutrition" class="card hidden">
+      <div class="card-title">🥗 إضافة وجبة غذائية</div>
+      <div class="grid-2">
+        <div><label>اسم الوجبة</label><input id="cn-meal" placeholder="فطور / غداء"></div>
+        <div><label>السعرات</label><input id="cn-cal" type="number" placeholder="500"></div>
+        <div><label>بروتين (جم)</label><input id="cn-p" type="number"></div>
+        <div><label>كارب (جم)</label><input id="cn-c" type="number"></div>
+        <div><label>دهون (جم)</label><input id="cn-f" type="number"></div>
+      </div>
+      <label>تفاصيل الوجبة</label>
+      <textarea id="cn-details" rows="2"></textarea>
+      <button class="btn" style="margin-top:10px" onclick="addCoachNutrition()">إضافة الوجبة</button>
+      <div id="cm-nutrition-list" style="margin-top:14px"></div>
+    </div>
+
+    <div id="cm-tab-progress" class="card hidden">
+      <div class="card-title">📊 القياسات وصور التقدم (3 زوايا)</div>
+      <div id="cm-measurements-list"></div>
+    </div>
+
+    <div id="cm-tab-chat" class="card hidden">
+      <div class="card-title">💬 محادثة المتدرب</div>
+      <div class="chat-box" id="cm-chat-box"></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <input id="cm-chat-input" placeholder="اكتب رسالتك للمتدرب...">
+        <button class="btn btn-sm" onclick="sendCoachMessage()">إرسال</button>
+      </div>
+      <hr style="border-color:var(--border);margin:16px 0">
+      <div class="card-title">🏆 منح شهادة / إنجاز</div>
+      <input id="ca-title" placeholder="عنوان الإنجاز">
+      <input id="ca-desc" placeholder="وصف مختصر" style="margin-top:8px">
+      <button class="btn btn-outline" style="margin-top:8px" onclick="awardAchievement()">منح الإنجاز</button>
+      <div id="cm-achievements-list" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <section id="view-coach-subs" class="page-pad hidden">
+    <div class="desktop-grid-2">
+      <div class="card">
+        <div class="card-title" id="lbl-cs-add">💳 إضافة / تجديد اشتراك</div>
+        <label>المتدرب</label>
+        <select id="cs-client"></select>
+        <div class="grid-2">
+          <div><label>اسم الباقة</label><input id="cs-plan" value="اشتراك شهري VIP"></div>
+          <div><label>المبلغ (ر.س)</label><input id="cs-amount" type="number" value="499"></div>
+          <div><label>الحالة</label><select id="cs-status"><option value="paid">مدفوع</option><option value="pending">معلق</option><option value="expired">منتهي</option></select></div>
+          <div><label>تاريخ البداية</label><input id="cs-start" type="date"></div>
+          <div><label>تاريخ الانتهاء</label><input id="cs-end" type="date"></div>
+        </div>
+        <button class="btn" style="margin-top:12px" onclick="addCoachSubscription()">حفظ الاشتراك</button>
+      </div>
+      <div class="card">
+        <div class="card-title" id="lbl-cs-hist">📑 سجل الاشتراكات</div>
+        <div id="coach-subs-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-coach-cal" class="page-pad hidden">
+    <div class="desktop-grid-2">
+      <div class="card">
+        <div class="card-title" id="lbl-cal-add">📅 إضافة موعد جديد</div>
+        <label>المتدرب</label>
+        <select id="cal-client"></select>
+        <div class="grid-2">
+          <div><label>عنوان الموعد</label><input id="cal-title" placeholder="جلسة قياس وتقييم"></div>
+          <div><label>النوع</label><select id="cal-type"><option value="workout">تدريب</option><option value="measurement">قياس</option><option value="checkin">متابعة</option></select></div>
+          <div><label>التاريخ</label><input id="cal-date" type="date"></div>
+          <div><label>الوقت</label><input id="cal-time" type="time"></div>
+        </div>
+        <button class="btn" style="margin-top:12px" onclick="addCoachAppointment()">حفظ الموعد</button>
+      </div>
+      <div class="card">
+        <div class="card-title" id="lbl-cal-hist">🗓️ المواعيد القادمة</div>
+        <div id="coach-cal-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRAINEE VIEWS -->
+  <section id="view-tr-home" class="page-pad hidden">
+    <div class="desktop-grid-2">
+      <div class="hero-card span-full">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="avatar avatar-lg" id="tr-hero-avatar">M</div>
+          <div style="flex:1">
+            <div style="font-size:12px;color:var(--gold);font-weight:800" id="lbl-tr-welcome">مرحباً بعودتك 💪</div>
+            <div id="tr-hero-name" style="font-size:20px;font-weight:900">المتدرب</div>
+            <div id="tr-hero-goal" style="font-size:12px;color:var(--muted)">الهدف: تحسين اللياقة وبناء العضل</div>
+          </div>
+          <span class="badge badge-green" id="lbl-tr-active">نشط</span>
+        </div>
+        <div class="grid-3" style="margin-top:14px">
+          <div class="kpi-card"><div class="kpi-val" id="tr-kpi-weight">--</div><div class="kpi-lbl" id="lbl-k-weight">الوزن الحالي</div></div>
+          <div class="kpi-card"><div class="kpi-val" id="tr-kpi-target">--</div><div class="kpi-lbl" id="lbl-k-target">الهدف</div></div>
+          <div class="kpi-card"><div class="kpi-val" id="tr-kpi-cal">0</div><div class="kpi-lbl" id="lbl-k-cal">سعرات اليوم</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span id="lbl-tr-sub">💳 حالة الاشتراك</span><span class="badge badge-gold" id="tr-sub-badge">--</span></div>
+        <div id="tr-sub-body" style="font-size:13px;color:var(--muted)">...</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span id="lbl-tr-today-wo">🏋️ تمرين اليوم وإنجازك</span><button class="btn btn-outline btn-sm" onclick="trNav('workouts')" id="lbl-btn-all-wo">عرض الكل</button></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)">
+          <span id="lbl-wo-rate">نسبة إتمام التمارين</span>
+          <span id="tr-wo-pct-lbl" style="color:var(--gold-bright);font-weight:800">0%</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="tr-wo-prog" style="width:0%"></div></div>
+        <div id="tr-home-wo-preview" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span id="lbl-tr-macros">🥗 ملخص التغذية والماكروز</span><button class="btn btn-outline btn-sm" onclick="trNav('nutrition')" id="lbl-btn-meals">الوجبات</button></div>
+        <div class="grid-3" style="margin-bottom:8px">
+          <div class="kpi-card"><div class="kpi-val" id="tr-sum-p" style="font-size:17px">0g</div><div class="kpi-lbl" id="lbl-m-p">بروتين</div></div>
+          <div class="kpi-card"><div class="kpi-val" id="tr-sum-c" style="font-size:17px">0g</div><div class="kpi-lbl" id="lbl-m-c">كارب</div></div>
+          <div class="kpi-card"><div class="kpi-val" id="tr-sum-f" style="font-size:17px">0g</div><div class="kpi-lbl" id="lbl-m-f">دهون</div></div>
+        </div>
+        <div id="tr-home-nut-status" style="font-size:12px;color:var(--muted)"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span id="lbl-tr-appts">📅 مواعيدك القادمة</span><button class="btn btn-outline btn-sm" onclick="trNav('chat')" id="lbl-btn-chat">المحادثة</button></div>
+        <div id="tr-home-appts"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-tr-workouts" class="page-pad hidden">
+    <div class="card">
+      <div class="card-title"><span id="lbl-wo-page">🏋️ برنامجك التدريبي</span><span class="badge badge-gold" id="tr-wo-count">0</span></div>
+      <div id="tr-workouts-list"></div>
+    </div>
+  </section>
+
+  <section id="view-tr-nutrition" class="page-pad hidden">
+    <div class="card">
+      <div class="card-title"><span id="lbl-nut-page">🥗 خطتك الغذائية اليومية</span><span class="badge badge-gold" id="tr-nut-cal-badge">0 kcal</span></div>
+      <div id="tr-nutrition-macros-bar" class="grid-3" style="margin-bottom:12px"></div>
+      <div id="tr-nutrition-list"></div>
+    </div>
+  </section>
+
+  <section id="view-tr-progress" class="page-pad hidden">
+    <div class="desktop-grid-2">
+      <div class="card span-full">
+        <div class="card-title" id="lbl-inbody-page">🧬 نتائج InBody والبيانات</div>
+        <div class="grid-4" id="tr-inbody-grid"></div>
+        <div id="tr-coach-note-box" style="margin-top:10px;font-size:13px;color:var(--muted)"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" id="lbl-wchart-page">📉 تطور الوزن</div>
+        <div class="rev-bars" id="tr-weight-chart"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" id="lbl-ba-page">🔄 مقارنة قبل وبعد</div>
+        <div id="tr-before-after"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" id="lbl-add-meas">📸 تسجيل قياس وصور تقدم (3 زوايا)</div>
+        <div class="grid-2">
+          <div><label id="lbl-tp-w">الوزن (كجم)</label><input id="tp-weight" type="number" step="0.1" placeholder="75.5"></div>
+          <div><label id="lbl-tp-f">نسبة الدهون (%)</label><input id="tp-fat" type="number" step="0.1" placeholder="18"></div>
+          <div><label id="lbl-tp-wst">محيط الخصر (سم)</label><input id="tp-waist" type="number" step="0.1" placeholder="82"></div>
+          <div><label id="lbl-tp-arm">محيط الذراع (سم)</label><input id="tp-arm" type="number" step="0.1" placeholder="36"></div>
+        </div>
+        <div class="grid-3" style="margin-top:8px">
+          <div><label id="lbl-ang-f">الأمام</label><input id="tp-file-front" type="file" accept="image/jpeg,image/png,image/webp"></div>
+          <div><label id="lbl-ang-b">الخلف</label><input id="tp-file-back" type="file" accept="image/jpeg,image/png,image/webp"></div>
+          <div><label id="lbl-ang-s">الجنب</label><input id="tp-file-side" type="file" accept="image/jpeg,image/png,image/webp"></div>
+        </div>
+        <label id="lbl-tp-n">ملاحظاتك</label>
+        <input id="tp-notes" placeholder="مثال: قياس الصباح">
+        <button class="btn" id="btn-save-meas" style="margin-top:12px" onclick="saveTraineeMeasurement()">حفظ القياس والصور</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title" id="lbl-hist-meas">📈 سجل القياسات</div>
+        <div id="tr-measurements-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-tr-chat" class="page-pad hidden">
+    <div class="desktop-grid-2">
+      <div class="card">
+        <div class="card-title"><span id="lbl-chat-page">💬 محادثة الكابتن محمد عبدالقادر</span><button class="btn btn-outline btn-sm" onclick="loadTraineeAll()">🔄</button></div>
+        <div class="chat-box" id="tr-chat-box"></div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <input id="tr-chat-input" placeholder="اكتب رسالتك للكابتن...">
+          <button class="btn btn-sm" onclick="sendTraineeMessage()" id="lbl-btn-send">إرسال</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" id="lbl-ach-page">🏆 الإنجازات والشهادات</div>
+        <div id="tr-achievements-list"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav hidden" id="nav-coach">
+  <button class="nav-item active" data-tab="home" onclick="coachNav('home')"><span class="ico">🏠</span><span id="nav-c-home">الرئيسية</span></button>
+  <button class="nav-item" data-tab="subs" onclick="coachNav('subs')"><span class="ico">💳</span><span id="nav-c-subs">الاشتراكات</span></button>
+  <button class="nav-item" data-tab="cal" onclick="coachNav('cal')"><span class="ico">📅</span><span id="nav-c-cal">التقويم</span></button>
+</nav>
+
+<nav class="bottom-nav hidden" id="nav-trainee">
+  <button class="nav-item active" data-tab="home" onclick="trNav('home')"><span class="ico">🏠</span><span id="nav-t-home">الرئيسية</span></button>
+  <button class="nav-item" data-tab="workouts" onclick="trNav('workouts')"><span class="ico">🏋️</span><span id="nav-t-wo">التمارين</span></button>
+  <button class="nav-item" data-tab="nutrition" onclick="trNav('nutrition')"><span class="ico">🥗</span><span id="nav-t-nut">التغذية</span></button>
+  <button class="nav-item" data-tab="progress" onclick="trNav('progress')"><span class="ico">📊</span><span id="nav-t-prog">التطور</span></button>
+  <button class="nav-item" data-tab="chat" onclick="trNav('chat')"><span class="ico">💬</span><span id="nav-t-chat">المحادثة</span></button>
+</nav>
+
+<div class="modal-bg" id="modal-bg" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 id="modal-title" style="margin:0;color:var(--gold-bright)"></h3>
+      <button class="icon-btn" onclick="closeModal()" style="width:32px;height:32px;font-size:14px">✕</button>
+    </div>
+    <div id="modal-body"></div>
   </div>
 </div>
-<div id="appView" class="wrap hidden">
-  <header class="top"><div class="brand"><div class="logo">F</div><div><h1>FILTAR FITNESS</h1><small id="userRole">لوحة التحكم</small></div></div><button class="btn secondary" onclick="logout()">خروج</button></header>
-  <section class="hero"><div class="eyebrow" id="welcomeEyebrow">YOUR FITNESS JOURNEY</div><h2 id="welcome">أهلاً بك</h2><p id="welcomeSub">تابع تقدمك خطوة بخطوة.</p></section>
-  <nav class="tabs" id="tabs"></nav>
-  <main id="main"></main>
-</div>
-<div id="toast" class="toast hidden"></div>
+
 <script>
-const SUPABASE_URL="https://quexjqnlylgkfysgtvoj.supabase.co";
-const SUPABASE_KEY="sb_publishable_8Sh4_DwWZaviHJ3df_be6w_oiaaHpiV";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentUser=null, profile=null, mode="login", activeTab="home", clients=[], selectedClient=null;
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function toast(msg){$("toast").textContent=msg;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),3500)}
-function toggleAuth(){mode=mode==="login"?"register":"login";$("registerFields").classList.toggle("hidden",mode!=="register");$("authTitle").textContent=mode==="login"?"تسجيل الدخول":"إنشاء حساب متدرب";$("authSubmit").textContent=mode==="login"?"تسجيل الدخول":"إنشاء الحساب";$("toggleAuth").textContent=mode==="login"?"إنشاء حساب متدرب جديد":"العودة لتسجيل الدخول"}
-async function submitAuth(){
- const email=$("email").value.trim(),password=$("password").value;
- if(!email||!password)return toast("أدخل البريد الإلكتروني وكلمة المرور");
- $("authSubmit").disabled=true;
- try{
-  if(mode==="register"){
-   const name=$("regName").value.trim(),phone=$("regPhone").value.trim();
-   if(!name||!phone)throw Error("أدخل الاسم ورقم الجوال");
-   const {data,error}=await db.auth.signUp({email,password});
-   if(error)throw error;
-   if(!data.user)throw Error("تعذر إنشاء الحساب");
-   const {error:insertError}=await db.from("clients").insert({auth_id:data.user.id,full_name:name,phone,role:"trainee",status:"pending"});
-   if(insertError)throw insertError;
-   toast("تم إنشاء الحساب. إذا طُلب تأكيد البريد فأكمل التأكيد ثم سجّل الدخول.");
-   toggleAuth();
-  }else{
-   const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error;
-   await boot();
+const sb = window["supabase"]["createClient"](SUPABASE_URL, SUPABASE_KEY);
+let currentUser = null;
+let currentClient = null;
+let coachClients = [];
+let selectedClient = null;
+let isSaving = false;
+let currentLang = localStorage.getItem("filtar_lang") || "ar";
+
+function applyLang() {
+  const en = currentLang === "en";
+  document.documentElement.lang = en ? "en" : "ar";
+  document.documentElement.dir = en ? "ltr" : "rtl";
+  if (currentClient) {
+    const isCoach = currentClient["role"] === "coach";
+    const subTxt = isCoach ? (en ? "Coach Dashboard" : "لوحة تحكم المدرب") : (en ? "Build Your Strongest Self" : "اصنع نسختك الأقوى");
+    document.getElementById("topbar-role-lbl").textContent = subTxt;
+    document.getElementById("rail-role-sub").textContent = subTxt;
+  } else {
+    document.getElementById("topbar-role-lbl").textContent = en ? "Build Your Strongest Self" : "اصنع نسختك الأقوى";
   }
- }catch(e){toast(e.message||"حدث خطأ أثناء العملية")}finally{$("authSubmit").disabled=false}
+  const pairs = [
+    ["lbl-splash-sub", en ? "Professional Personal Training" : "منصة التدريب الشخصي الاحترافي"],
+    ["lbl-auth-sub", en ? "With Coach Mohammed Abdelqader — Your Path to Your Best Self" : "مع الكابتن محمد عبدالقادر — طريقك لأفضل نسخة منك"],
+    ["tab-login-btn", en ? "Login" : "تسجيل الدخول"],
+    ["tab-reg-btn", en ? "New Trainee" : "حساب متدرب جديد"],
+    ["lbl-login-phone", en ? "Phone Number" : "رقم الجوال"],
+    ["lbl-login-pass", en ? "Password" : "كلمة المرور"],
+    ["btn-login", en ? "Sign In" : "دخول"],
+    ["lbl-reg-name", en ? "Full Name" : "الاسم الكامل"],
+    ["lbl-reg-phone", en ? "Phone Number" : "رقم الجوال"],
+    ["lbl-reg-pass", en ? "Password (min 6 chars)" : "كلمة المرور (6 أحرف على الأقل)"],
+    ["btn-reg", en ? "Create Account & Join" : "إنشاء الحساب وإرسال طلب الانضمام"],
+    ["lbl-pend-title", en ? "Application Under Review" : "طلبك قيد المراجعة"],
+    ["lbl-pend-desc", en ? "Thanks for joining FILTAR FITNESS. Coach Mohammed will activate your account soon." : "شكراً لانضمامك إلى FILTAR FITNESS. سيقوم الكابتن محمد عبدالقادر بتفعيل حسابك قريباً."],
+    ["lbl-pend-wa", en ? "Contact Coach on WhatsApp" : "تواصل مع الكابتن عبر واتساب"],
+    ["lbl-pend-ref", en ? "Refresh Status" : "تحديث الحالة"],
+    ["lbl-sec-info", en ? "Account & Info" : "الحساب والمعلومات"],
+    ["lbl-d-personal", en ? "👤 Personal Info" : "👤 المعلومات الشخصية"],
+    ["lbl-d-terms", en ? "📜 Terms & Conditions" : "📜 الشروط والأحكام"],
+    ["lbl-d-privacy", en ? "🔒 Privacy Policy" : "🔒 سياسة الخصوصية"],
+    ["lbl-d-share", en ? "📤 Share App" : "📤 مشاركة التطبيق"],
+    ["lbl-sec-coach-nav", en ? "Quick Navigation" : "التنقل السريع"],
+    ["lbl-sec-pref", en ? "Appearance & Support" : "المظهر والدعم"],
+    ["lbl-d-lang", en ? "🌐 Language: English / العربية" : "🌐 اللغة: العربية / English"],
+    ["lbl-d-theme", en ? "🌓 Toggle Theme (Dark / Light)" : "🌓 تبديل المظهر (داكن / فاتح)"],
+    ["lbl-d-wa", en ? "💬 WhatsApp Coach" : "💬 تواصل واتساب"],
+    ["lbl-d-logout", en ? "🚪 Logout" : "🚪 تسجيل الخروج"],
+    ["lbl-r-lang", en ? "🌐 العربية / English" : "🌐 English / العربية"],
+    ["lbl-r-theme", en ? "🌓 Toggle Theme" : "🌓 تبديل المظهر"],
+    ["lbl-r-logout", en ? "🚪 Logout" : "🚪 تسجيل الخروج"],
+    ["lbl-ck-app", en ? "Active Trainees" : "متدربون نشطون"],
+    ["lbl-ck-pend", en ? "New Requests" : "طلبات جديدة"],
+    ["lbl-ck-paid", en ? "Active Subs" : "اشتراكات نشطة"],
+    ["lbl-ck-subs", en ? "Total Subs" : "إجمالي الاشتراكات"],
+    ["lbl-ck-rev", en ? "Revenue (SAR)" : "الإيرادات (ر.س)"],
+    ["lbl-c-quick", en ? "⚡ Quick Actions" : "⚡ اختصارات سريعة"],
+    ["lbl-cq-sub", en ? "💳 Add / Renew Sub" : "💳 إضافة / تجديد اشتراك"],
+    ["lbl-cq-cal", en ? "📅 Add Appointment" : "📅 إضافة موعد جديد"],
+    ["lbl-cq-alt", en ? "🔔 Expiry Alerts" : "🔔 تنبيهات قرب الانتهاء"],
+    ["lbl-cq-ref", en ? "🔄 Refresh Data" : "🔄 تحديث البيانات"],
+    ["lbl-c-rev", en ? "📊 Monthly Revenue" : "📊 ملخص الإيرادات الشهرية"],
+    ["lbl-c-appts", en ? "🗓️ Upcoming Appointments" : "🗓️ المواعيد القادمة والتنبيهات"],
+    ["lbl-c-pend", en ? "🆕 New Join Requests" : "🆕 طلبات الانضمام الجديدة"],
+    ["lbl-c-clients", en ? "👥 Active Trainees" : "👥 المتدربون النشطون"],
+    ["lbl-cm-pdf", en ? "📄 Export PDF" : "📄 تصدير PDF"],
+    ["lbl-cm-back", en ? "↩ Back" : "↩ رجوع"],
+    ["lbl-cmt-prof", en ? "Profile & InBody" : "الملف و InBody"],
+    ["lbl-cmt-wo", en ? "Workouts" : "التمارين"],
+    ["lbl-cmt-nut", en ? "Nutrition" : "التغذية"],
+    ["lbl-cmt-prog", en ? "Progress & Photos" : "القياسات والصور"],
+    ["lbl-cmt-chat", en ? "Chat & Certificates" : "المحادثة والشهادات"],
+    ["lbl-cs-add", en ? "💳 Add / Renew Subscription" : "💳 إضافة / تجديد اشتراك"],
+    ["lbl-cs-hist", en ? "📑 Subscriptions History" : "📑 سجل الاشتراكات"],
+    ["lbl-cal-add", en ? "📅 Add New Appointment" : "📅 إضافة موعد جديد"],
+    ["lbl-cal-hist", en ? "🗓️ Upcoming Appointments" : "🗓️ المواعيد القادمة"],
+    ["nav-c-home", en ? "Home" : "الرئيسية"],
+    ["nav-c-subs", en ? "Subs" : "الاشتراكات"],
+    ["nav-c-cal", en ? "Calendar" : "التقويم"],
+    ["lbl-tr-welcome", en ? "Welcome Back 💪" : "مرحباً بعودتك 💪"],
+    ["lbl-tr-active", en ? "Active" : "نشط"],
+    ["lbl-k-weight", en ? "Weight (kg)" : "الوزن الحالي"],
+    ["lbl-k-target", en ? "Target (kg)" : "الهدف"],
+    ["lbl-k-cal", en ? "Today kcal" : "سعرات اليوم"],
+    ["lbl-tr-sub", en ? "💳 Subscription" : "💳 حالة الاشتراك"],
+    ["lbl-tr-today-wo", en ? "🏋️ Today's Workout" : "🏋️ تمرين اليوم وإنجازك"],
+    ["lbl-btn-all-wo", en ? "View All" : "عرض الكل"],
+    ["lbl-wo-rate", en ? "Completion Rate" : "نسبة إتمام التمارين"],
+    ["lbl-tr-macros", en ? "🥗 Nutrition & Macros" : "🥗 ملخص التغذية والماكروز"],
+    ["lbl-btn-meals", en ? "Meals" : "الوجبات"],
+    ["lbl-m-p", en ? "Protein" : "بروتين"],
+    ["lbl-m-c", en ? "Carbs" : "كارب"],
+    ["lbl-m-f", en ? "Fats" : "دهون"],
+    ["lbl-tr-appts", en ? "📅 Upcoming Appointments" : "📅 مواعيدك القادمة"],
+    ["lbl-btn-chat", en ? "Chat" : "المحادثة"],
+    ["lbl-wo-page", en ? "🏋️ Your Workout Plan" : "🏋️ برنامجك التدريبي"],
+    ["lbl-nut-page", en ? "🥗 Daily Nutrition Plan" : "🥗 خطتك الغذائية اليومية"],
+    ["lbl-inbody-page", en ? "🧬 InBody & Profile" : "🧬 نتائج InBody والبيانات"],
+    ["lbl-wchart-page", en ? "📉 Weight Progress" : "📉 تطور الوزن"],
+    ["lbl-ba-page", en ? "🔄 Before & After" : "🔄 مقارنة قبل وبعد"],
+    ["lbl-add-meas", en ? "📸 Log Measurement & Photos" : "📸 تسجيل قياس وصور تقدم (3 زوايا)"],
+    ["lbl-tp-w", en ? "Weight (kg)" : "الوزن (كجم)"],
+    ["lbl-tp-f", en ? "Body Fat (%)" : "نسبة الدهون (%)"],
+    ["lbl-tp-wst", en ? "Waist (cm)" : "محيط الخصر (سم)"],
+    ["lbl-tp-arm", en ? "Arm (cm)" : "محيط الذراع (سم)"],
+    ["lbl-ang-f", en ? "Front" : "الأمام"],
+    ["lbl-ang-b", en ? "Back" : "الخلف"],
+    ["lbl-ang-s", en ? "Side" : "الجنب"],
+    ["lbl-tp-n", en ? "Notes" : "ملاحظاتك"],
+    ["btn-save-meas", en ? "Save Measurement & Photos" : "حفظ القياس والصور"],
+    ["lbl-hist-meas", en ? "📈 Measurement History" : "📈 سجل القياسات"],
+    ["lbl-chat-page", en ? "💬 Chat with Coach Mohammed" : "💬 محادثة الكابتن محمد عبدالقادر"],
+    ["lbl-btn-send", en ? "Send" : "إرسال"],
+    ["lbl-ach-page", en ? "🏆 Achievements" : "🏆 الإنجازات والشهادات"],
+    ["nav-t-home", en ? "Home" : "الرئيسية"],
+    ["nav-t-wo", en ? "Workouts" : "التمارين"],
+    ["nav-t-nut", en ? "Nutrition" : "التغذية"],
+    ["nav-t-prog", en ? "Progress" : "التطور"],
+    ["nav-t-chat", en ? "Chat" : "المحادثة"]
+  ];
+  for (const p of pairs) {
+    const el = document.getElementById(p[0]);
+    if (el) el.textContent = p[1];
+  }
+  const sInp = document.getElementById("coach-search");
+  if (sInp) sInp.placeholder = en ? "Search by name or phone..." : "ابحث بالاسم أو رقم الجوال...";
+  const cInp = document.getElementById("tr-chat-input");
+  if (cInp) cInp.placeholder = en ? "Write a message to Coach..." : "اكتب رسالتك للكابتن...";
 }
-async function boot(){
- const {data:{user}}=await db.auth.getUser();if(!user)return;
- currentUser=user;
- const {data,error}=await db.from("clients").select("*").eq("auth_id",user.id).maybeSingle();
- if(error)throw error;
- profile=data;
- if(!profile){toast("حسابك مسجل لكن لا يوجد ملف مستخدم مرتبط به. تواصل مع المدرب.");await db.auth.signOut();return}
- $("authView").classList.add("hidden");$("appView").classList.remove("hidden");
- const coach=profile.role==="coach"||profile.role==="admin";
- $("userRole").textContent=coach?"المدرب":"المتدرب";
- $("welcome").textContent="مرحباً، "+(profile.full_name||"بك");
- $("welcomeSub").textContent=coach?"إدارة المتدربين والبرامج ومتابعة النتائج.":"هنا تتابع خطتك وقياساتك وإنجازك.";
- activeTab="home";renderTabs();await render();
+function toggleLang() {
+  currentLang = currentLang === "ar" ? "en" : "ar";
+  localStorage.setItem("filtar_lang", currentLang);
+  applyLang();
+  if (currentClient) {
+    syncRail(currentClient["role"] === "coach" ? "coach" : "trainee");
+    if (currentClient["role"] !== "coach" && currentClient["status"] === "approved") loadTraineeAll();
+  }
 }
-async function logout(){await db.auth.signOut();location.reload()}
-function renderTabs(){
- const coach=profile?.role==="coach"||profile?.role==="admin";
- const items=coach?[["home","الرئيسية"],["clients","المتدربون"],["add","إضافة برنامج"],["account","حسابي"]]:[["home","الرئيسية"],["workouts","التمارين"],["nutrition","التغذية"],["measurements","القياسات"],["account","حسابي"]];
- $("tabs").innerHTML=items.map(([id,label])=>`<button class="tab ${activeTab===id?"active":""}" onclick="go('${id}')">${label}</button>`).join("");
+
+function syncRail(roleMode, activeTab) {
+  const rail = document.getElementById("desktop-rail");
+  const links = document.getElementById("rail-links");
+  if (!roleMode) {
+    document.body.classList.remove("has-rail");
+    rail.classList.add("hidden");
+    return;
+  }
+  const en = currentLang === "en";
+  document.body.classList.add("has-rail");
+  rail.classList.remove("hidden");
+  if (roleMode === "coach") {
+    links.innerHTML =
+      '<button class="rail-item" data-tab="home" onclick="coachNav(\'home\')">🏠 ' + (en ? "Dashboard" : "الرئيسية") + '</button>' +
+      '<button class="rail-item" data-tab="subs" onclick="coachNav(\'subs\')">💳 ' + (en ? "Subscriptions" : "الاشتراكات") + '</button>' +
+      '<button class="rail-item" data-tab="cal" onclick="coachNav(\'cal\')">📅 ' + (en ? "Calendar" : "التقويم") + '</button>';
+  } else {
+    links.innerHTML =
+      '<button class="rail-item" data-tab="home" onclick="trNav(\'home\')">🏠 ' + (en ? "Home" : "الرئيسية") + '</button>' +
+      '<button class="rail-item" data-tab="workouts" onclick="trNav(\'workouts\')">🏋️ ' + (en ? "Workouts" : "التمارين") + '</button>' +
+      '<button class="rail-item" data-tab="nutrition" onclick="trNav(\'nutrition\')">🥗 ' + (en ? "Nutrition" : "التغذية") + '</button>' +
+      '<button class="rail-item" data-tab="progress" onclick="trNav(\'progress\')">📊 ' + (en ? "Progress" : "التطور") + '</button>' +
+      '<button class="rail-item" data-tab="chat" onclick="trNav(\'chat\')">💬 ' + (en ? "Chat" : "المحادثة") + '</button>';
+  }
+  if (activeTab) {
+    for (const b of links.querySelectorAll(".rail-item")) b.classList.toggle("active", b.getAttribute("data-tab") === activeTab);
+  }
 }
-async function go(id){activeTab=id;renderTabs();await render()}
-async function render(){
- const coach=profile.role==="coach"||profile.role==="admin";
- if(coach){if(activeTab==="home")return coachHome();if(activeTab==="clients")return coachClients();if(activeTab==="add")return coachAdd();return accountView()}
- if(activeTab==="home")return traineeHome();if(activeTab==="workouts")return traineeWorkouts();if(activeTab==="nutrition")return traineeNutrition();if(activeTab==="measurements")return traineeMeasurements();return accountView();
+
+function esc(s) {
+  if (s === null || s === undefined) return "";
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
-function setMain(html){$("main").innerHTML=html}
-async function coachHome(){
- const {data:cs=[]}=await db.from("clients").select("id,full_name,status,role").in("role",["client","trainee"]).order("created_at",{ascending:false}).limit(100);
- const pending=cs.filter(x=>x.status==="pending").length;
- setMain(`<div class="grid three"><div class="card"><div class="muted">إجمالي المتدربين</div><div class="stat">${cs.length}</div></div><div class="card"><div class="muted">طلبات معلقة</div><div class="stat">${pending}</div></div><div class="card"><div class="muted">نوع الحساب</div><div class="stat" style="font-size:18px">مدرب</div></div></div><div class="card"><div class="row"><h3>آخر المتدربين</h3><button class="btn secondary" onclick="go('clients')">عرض الكل</button></div>${cs.slice(0,5).map(clientRow).join("")||'<div class="empty">لا يوجد متدربون حتى الآن</div>'}</div>`);
+function toast(msg, kind) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.className = kind === "err" ? "err" : (kind === "ok" ? "ok" : "");
+  el.style.display = "block";
+  clearTimeout(window["_tTimer"]);
+  window["_tTimer"] = setTimeout(() => { el.style.display = "none"; }, 4200);
 }
-function clientRow(c){return `<div class="item row"><div><b>${esc(c.full_name)}</b><div class="small">${esc(c.role)} · ${esc(c.status)}</div></div><button class="btn secondary" onclick="openClient('${c.id}')">فتح</button></div>`}
-async function coachClients(){
- const {data,error}=await db.from("clients").select("id,full_name,status,role,phone").in("role",["client","trainee"]).order("created_at",{ascending:false}).limit(150);
- if(error)return setMain(`<div class="card">${esc(error.message)}</div>`);
- clients=data||[];
- setMain(`<div class="card"><h3>إدارة المتدربين</h3><div class="field"><input id="clientSearch" placeholder="ابحث بالاسم أو رقم الجوال" oninput="filterClients()"></div><div id="clientList">${clients.map(clientRow).join("")||'<div class="empty">لا يوجد متدربون</div>'}</div></div>`);
+function phoneToEmail(p) { return String(p || "").replace(/\D/g, "") + "@filtar.app"; }
+function openDrawer() { document.getElementById("drawer-backdrop").classList.add("open"); document.getElementById("left-drawer").classList.add("open"); }
+function closeDrawer() { document.getElementById("drawer-backdrop").classList.remove("open"); document.getElementById("left-drawer").classList.remove("open"); }
+function toggleTheme() { document.body.classList.toggle("light-mode"); localStorage.setItem("filtar_theme", document.body.classList.contains("light-mode") ? "light" : "dark"); }
+function openModal(title, html) {
+  document.getElementById("modal-title").textContent = title;
+  document.getElementById("modal-body").innerHTML = html;
+  document.getElementById("modal-bg").classList.add("open");
 }
-function filterClients(){const q=$("clientSearch").value.toLowerCase();$("clientList").innerHTML=clients.filter(c=>(c.full_name||"").toLowerCase().includes(q)||(c.phone||"").includes(q)).map(clientRow).join("")}
-async function openClient(id){selectedClient=id;const c=clients.find(x=>x.id===id);const [{data:m=[]},{data:w=[]},{data:n=[]}]=await Promise.all([db.from("measurements").select("*").eq("client_id",id).order("recorded_at",{ascending:false}).limit(5),db.from("workout_plans").select("*").eq("client_id",id).order("created_at",{ascending:false}).limit(10),db.from("nutrition_plans").select("*").eq("client_id",id).order("created_at",{ascending:false}).limit(10)]);
- setMain(`<div class="card"><div class="row"><h3>${esc(c?.full_name||"المتدرب")}</h3><button class="btn secondary" onclick="go('clients')">رجوع</button></div><div class="muted">القياسات الأخيرة</div>${m.map(x=>`<div class="item">الوزن: ${esc(x.weight_kg??"-")} كجم · الخصر: ${esc(x.waist_cm??"-")} سم</div>`).join("")||'<p class="empty">لا توجد قياسات</p>'}</div><div class="card"><h3>التمارين</h3>${w.map(x=>`<div class="item">${esc(x.exercise_name)} — ${esc(x.sets)} × ${esc(x.reps)}</div>`).join("")||'<p class="empty">لا توجد تمارين</p>'}</div><div class="card"><h3>التغذية</h3>${n.map(x=>`<div class="item">${esc(x.meal_title)} · ${esc(x.calories)} سعرة</div>`).join("")||'<p class="empty">لا توجد وجبات</p>'}</div>`);
+function closeModal() { document.getElementById("modal-bg").classList.remove("open"); }
+
+function openPersonalInfoModal() {
+  if (!currentClient) return;
+  const en = currentLang === "en";
+  openModal(en ? "👤 Personal Info" : "👤 المعلومات الشخصية",
+    '<label>' + (en ? "Full Name" : "الاسم الكامل") + '</label><input id="pi-name" value="' + esc(currentClient["full_name"]) + '">' +
+    '<label>' + (en ? "Phone" : "رقم الجوال") + '</label><input value="' + esc(currentClient["phone"] || "") + '" disabled>' +
+    '<button class="btn" style="margin-top:12px" onclick="savePersonalInfo()">' + (en ? "Save Changes" : "حفظ التعديل") + '</button>'
+  );
 }
-async function coachAdd(){
- const {data:cs=[]}=await db.from("clients").select("id,full_name").in("role",["client","trainee"]).order("full_name");
- setMain(`<div class="card"><h3>إضافة تمرين</h3><div class="field"><label>المتدرب</label><select id="targetClient">${cs.map(c=>`<option value="${c.id}">${esc(c.full_name)}</option>`).join("")}</select></div><div class="field"><label>اسم التمرين</label><input id="exName" placeholder="مثال: ضغط صدر"></div><div class="split"><div class="field"><label>المجموعات</label><input id="exSets" type="number" min="1" value="3"></div><div class="field"><label>التكرارات</label><input id="exReps" value="12"></div></div><div class="field"><label>الوزن (اختياري)</label><input id="exWeight" placeholder="مثال: 20 كجم"></div><div class="field"><label>المجموعة العضلية</label><input id="exMuscle" placeholder="صدر"></div><div class="field"><label>ملاحظات</label><textarea id="exNotes"></textarea></div><button class="btn full" onclick="saveWorkout()">حفظ التمرين</button></div>
- <div class="card"><h3>إضافة وجبة غذائية</h3><div class="field"><label>المتدرب</label><select id="mealClient">${cs.map(c=>`<option value="${c.id}">${esc(c.full_name)}</option>`).join("")}</select></div><div class="field"><label>اسم الوجبة</label><input id="mealTitle" placeholder="وجبة الإفطار"></div><div class="split"><div class="field"><label>السعرات</label><input id="mealCal" type="number"></div><div class="field"><label>البروتين (جم)</label><input id="mealProtein" type="number"></div><div class="field"><label>الكربوهيدرات (جم)</label><input id="mealCarbs" type="number"></div><div class="field"><label>الدهون (جم)</label><input id="mealFats" type="number"></div></div><div class="field"><label>التفاصيل</label><textarea id="mealDetails"></textarea></div><button class="btn full" onclick="saveMeal()">حفظ الوجبة</button></div>`);
+async function savePersonalInfo() {
+  const n = document.getElementById("pi-name").value.trim();
+  if (!n) return toast("يرجى كتابة الاسم", "err");
+  const res = await sb.from("clients").update({ full_name: n }).eq("id", currentClient["id"]);
+  if (res["error"]) return toast("تعذر الحفظ: " + res["error"]["message"], "err");
+  currentClient["full_name"] = n;
+  document.getElementById("drawer-user-name").textContent = n;
+  if (document.getElementById("tr-hero-name")) document.getElementById("tr-hero-name").textContent = n;
+  closeModal();
+  toast("تم تحديث المعلومات الشخصية", "ok");
 }
-async function saveWorkout(){
- const id=$("targetClient").value,name=$("exName").value.trim();if(!id||!name)return toast("اختر المتدرب واكتب اسم التمرين");
- const muscle=$("exMuscle").value.trim(),note=$("exNotes").value.trim();
- const {error}=await db.from("workout_plans").insert({client_id:id,exercise_name:name,sets:Number($("exSets").value)||3,reps:$("exReps").value.trim(),weight_kg:$("exWeight").value.trim(),notes:[muscle,note].filter(Boolean).join(" | ")});
- if(error)return toast(error.message);toast("تم حفظ التمرين");
+function openTermsModal() {
+  openModal(currentLang === "en" ? "📜 Terms & Conditions" : "📜 الشروط والأحكام",
+    '<p style="font-size:13px;line-height:1.8;color:var(--muted)">1. البرامج التدريبية والغذائية مخصصة للاستخدام الشخصي للمشترك فقط.<br>2. يُنصح بمراجعة الطبيب قبل بدء أي برنامج رياضي.<br>3. الاشتراكات غير قابلة للتحويل لطرف آخر بعد التفعيل.<br>4. يلتزم المتدرب برفع قياساته الدورية لضمان أفضل متابعة.</p>'
+  );
 }
-async function saveMeal(){
- const id=$("mealClient").value,title=$("mealTitle").value.trim();if(!id||!title)return toast("اختر المتدرب واكتب اسم الوجبة");
- const num=id=>Number($(id).value)||0;
- const {error}=await db.from("nutrition_plans").insert({client_id:id,meal_title:title,calories:num("mealCal"),protein_g:num("mealProtein"),carbs_g:num("mealCarbs"),fats_g:num("mealFats"),details:$("mealDetails").value.trim()});
- if(error)return toast(error.message);toast("تم حفظ الوجبة");
+function openPrivacyModal() {
+  openModal(currentLang === "en" ? "🔒 Privacy Policy" : "🔒 سياسة الخصوصية",
+    '<p style="font-size:13px;line-height:1.8;color:var(--muted)">جميع بياناتك وقياساتك وصور التقدم محفوظة بشكل آمن ومشفر، ولا يطلع عليها سوى حسابك وحساب المدرب المسؤول فقط عبر روابط مؤمنة ومؤقتة.</p>'
+  );
 }
-async function traineeHome(){
- const id=profile.id;
- const [{data:m=[]},{data:w=[]},{data:n=[]}]=await Promise.all([db.from("measurements").select("*").eq("client_id",id).order("recorded_at",{ascending:false}).limit(1),db.from("workout_plans").select("id,is_completed").eq("client_id",id),db.from("nutrition_plans").select("id,is_completed").eq("client_id",id)]);
- setMain(`<div class="grid"><div class="card"><div class="muted">آخر وزن مسجل</div><div class="stat">${m[0]?.weight_kg??"—"} <small style="font-size:12px">كجم</small></div></div><div class="card"><div class="muted">التمارين المضافة</div><div class="stat">${w.length}</div></div><div class="card"><div class="muted">الوجبات المضافة</div><div class="stat">${n.length}</div></div><div class="card"><div class="muted">حالة الحساب</div><div style="margin-top:8px"><span class="badge ${profile.status==="pending"?"wait":""}">${esc(profile.status)}</span></div></div></div><div class="card"><h3>استمر في التقدم</h3><p class="muted">التزم بالخطة وسجّل قياساتك بانتظام لمتابعة التغيير.</p></div>`);
+async function shareApp() {
+  const url = "https://filtarboy-sudo.github.io/filtar-fitness-app/";
+  if (navigator["share"]) {
+    try { await navigator["share"]({ title: "FILTAR FITNESS", text: "تطبيق التدريب الشخصي مع الكابتن محمد عبدالقادر", url: url }); return; } catch (e) {}
+  }
+  if (navigator["clipboard"]) { await navigator["clipboard"].writeText(url); toast("تم نسخ رابط التطبيق للمشاركة", "ok"); }
 }
-async function traineeWorkouts(){
- const {data,error}=await db.from("workout_plans").select("*").eq("client_id",profile.id).order("created_at",{ascending:false});
- if(error)return setMain(`<div class="card">${esc(error.message)}</div>`);
- setMain(`<div class="card"><h3>جدول التمارين</h3>${(data||[]).map(x=>`<div class="item"><div class="row"><b>${esc(x.exercise_name)}</b><span class="badge ${x.is_completed?"":"wait"}">${x.is_completed?"مكتمل":"قيد التنفيذ"}</span></div><div class="muted">${esc(x.sets)} مجموعات × ${esc(x.reps)} تكرار · الوزن ${esc(x.weight_kg||"—")}</div>${x.notes?`<div class="small">${esc(x.notes)}</div>`:""}<div class="actions"><button class="btn secondary" onclick="toggleDone('workout_plans','${x.id}',${!x.is_completed})">${x.is_completed?"إلغاء الإنجاز":"تم الإنجاز"}</button></div></div>`).join("")||'<div class="empty">لم يضف المدرب تمارين بعد</div>'}</div>`);
+
+function switchAuthTab(mode) {
+  document.getElementById("tab-login-btn").classList.toggle("active", mode === "login");
+  document.getElementById("tab-reg-btn").classList.toggle("active", mode === "register");
+  document.getElementById("auth-login-box").classList.toggle("hidden", mode !== "login");
+  document.getElementById("auth-reg-box").classList.toggle("hidden", mode !== "register");
 }
-async function traineeNutrition(){
- const {data,error}=await db.from("nutrition_plans").select("*").eq("client_id",profile.id).order("created_at",{ascending:false});
- if(error)return setMain(`<div class="card">${esc(error.message)}</div>`);
- setMain(`<div class="card"><h3>الخطة الغذائية</h3>${(data||[]).map(x=>`<div class="item"><div class="row"><b>${esc(x.meal_title)}</b><span class="badge ${x.is_completed?"":"wait"}">${x.is_completed?"تمت":"مطلوبة"}</span></div><div class="muted">${esc(x.calories)} سعرة · بروتين ${esc(x.protein_g)} جم · كارب ${esc(x.carbs_g)} جم · دهون ${esc(x.fats_g)} جم</div><p class="small">${esc(x.details||"")}</p><button class="btn secondary" onclick="toggleDone('nutrition_plans','${x.id}',${!x.is_completed})">${x.is_completed?"إلغاء الإنجاز":"تم تناول الوجبة"}</button></div>`).join("")||'<div class="empty">لم يضف المدرب خطة غذائية بعد</div>'}</div>`);
+async function handleLogin() {
+  if (!SUPABASE_KEY || SUPABASE_KEY === "PASTE_KEY_HERE") return toast("يرجى لصق مفتاح Supabase في السطر 10", "err");
+  const phone = document.getElementById("login-phone").value.trim();
+  const pass = document.getElementById("login-pass").value;
+  if (!phone || !pass) return toast("أدخل الجوال وكلمة المرور", "err");
+  const btn = document.getElementById("btn-login");
+  btn.disabled = true;
+  const res = await sb.auth.signInWithPassword({ email: phoneToEmail(phone), password: pass });
+  btn.disabled = false;
+  if (res["error"]) return toast("خطأ الدخول: " + res["error"]["message"], "err");
+  await initSession();
 }
-async function toggleDone(table,id,value){const {error}=await db.from(table).update({is_completed:value}).eq("id",id);if(error)toast(error.message);else{toast("تم التحديث");await render()}}
-async function traineeMeasurements(){
- const {data,error}=await db.from("measurements").select("*").eq("client_id",profile.id).order("recorded_at",{ascending:false});
- if(error)return setMain(`<div class="card">${esc(error.message)}</div>`);
- setMain(`<div class="card"><h3>قياساتي</h3><div class="grid">${(data||[]).map(x=>`<div class="card"><b>${new Date(x.recorded_at).toLocaleDateString("ar-SA")}</b><div class="stat">${esc(x.weight_kg??"—")} <small>كجم</small></div><div class="muted">الخصر ${esc(x.waist_cm??"—")} سم · الصدر ${esc(x.chest_cm??"—")} سم</div>${x.photo_url?`<img class="photo" src="${esc(x.photo_url)}">`:""}</div>`).join("")||'<div class="empty">لا توجد قياسات مسجلة</div>'}</div></div>`);
+async function handleRegister() {
+  if (!SUPABASE_KEY || SUPABASE_KEY === "PASTE_KEY_HERE") return toast("يرجى لصق مفتاح Supabase في السطر 10", "err");
+  const fullName = document.getElementById("reg-name").value.trim();
+  const phone = document.getElementById("reg-phone").value.trim();
+  const pass = document.getElementById("reg-pass").value;
+  if (!fullName || !phone || pass.length < 6) return toast("أكمل البيانات (كلمة المرور 6 أحرف+)", "err");
+  const btn = document.getElementById("btn-reg");
+  btn.disabled = true;
+  const res = await sb.auth.signUp({ email: phoneToEmail(phone), password: pass, options: { data: { full_name: fullName, phone: phone } } });
+  if (res["error"]) { btn.disabled = false; return toast(res["error"]["message"], "err"); }
+  const u = res["data"]["user"];
+  if (u) {
+    await sb.from("clients").insert({ auth_id: u["id"], full_name: fullName, phone: phone, role: "client", status: "pending" });
+  }
+  btn.disabled = false;
+  toast("تم إنشاء الحساب بنجاح", "ok");
+  await initSession();
 }
-function accountView(){setMain(`<div class="card"><h3>بيانات الحساب</h3><div class="item">الاسم: <b>${esc(profile.full_name)}</b></div><div class="item">رقم الجوال: <b>${esc(profile.phone||"—")}</b></div><div class="item">البريد: <b>${esc(currentUser.email)}</b></div><div class="item">الدور: <b>${esc(profile.role)}</b></div><div class="item">الحالة: <b>${esc(profile.status)}</b></div></div>`)}
-db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"&&session&&!profile)setTimeout(()=>boot().catch(e=>toast(e.message)),0)});
-(async()=>{try{const {data:{session}}=await db.auth.getSession();if(session)await boot()}catch(e){toast(e.message)}})();
+async function logoutUser() {
+  closeDrawer();
+  await sb.auth.signOut();
+  currentUser = null; currentClient = null;
+  hideAllViews();
+  syncRail(null);
+  document.getElementById("app-topbar").classList.add("hidden");
+  document.getElementById("nav-coach").classList.add("hidden");
+  document.getElementById("nav-trainee").classList.add("hidden");
+  document.getElementById("view-auth").classList.remove("hidden");
+}
+function hideAllViews() {
+  const ids = ["view-auth","view-pending","view-coach-home","view-coach-manage","view-coach-subs","view-coach-cal","view-tr-home","view-tr-workouts","view-tr-nutrition","view-tr-progress","view-tr-chat"];
+  for (const id of ids) document.getElementById(id).classList.add("hidden");
+}
+
+async function initSession() {
+  if (!SUPABASE_KEY || SUPABASE_KEY === "PASTE_KEY_HERE") {
+    toast("تنبيه: مفتاح Supabase غير مضاف في السطر 10", "err");
+    return;
+  }
+  const sRes = await sb.auth.getSession();
+  const sess = sRes["data"] ? sRes["data"]["session"] : null;
+  if (!sess) { hideAllViews(); syncRail(null); document.getElementById("view-auth").classList.remove("hidden"); return; }
+  currentUser = sess["user"];
+
+  let cRes = await sb.from("clients").select("*").eq("auth_id", currentUser["id"]).maybeSingle();
+  if (cRes["error"]) return toast("خطأ قراءة الحساب: " + cRes["error"]["message"], "err");
+  if (!cRes["data"]) {
+    const meta = currentUser["user_metadata"] || {};
+    cRes = await sb.from("clients").insert({
+      auth_id: currentUser["id"], full_name: meta["full_name"] || "متدرب جديد",
+      phone: meta["phone"] || "", role: "client", status: "pending"
+    }).select().single();
+    if (cRes["error"]) return toast("خطأ إنشاء ملف الحساب: " + cRes["error"]["message"], "err");
+  }
+  currentClient = cRes["data"];
+  if (!currentClient) return toast("تعذر تحميل بيانات الحساب", "err");
+
+  document.getElementById("app-topbar").classList.remove("hidden");
+  document.getElementById("drawer-user-name").textContent = currentClient["full_name"] || "المستخدم";
+  document.getElementById("drawer-avatar").textContent = (currentClient["full_name"] || "F").charAt(0);
+  document.getElementById("drawer-user-role").textContent = currentClient["role"] === "coach" ? "حساب المدرب" : "حساب المتدرب";
+
+  const isApprovedTrainee = (currentClient["role"] !== "coach" && currentClient["status"] === "approved");
+  document.getElementById("drawer-trainee-info-group").classList.toggle("hidden", !isApprovedTrainee);
+  document.getElementById("drawer-coach-nav-group").classList.toggle("hidden", currentClient["role"] !== "coach");
+
+  if (currentClient["role"] === "coach") {
+    document.getElementById("nav-trainee").classList.add("hidden");
+    document.getElementById("nav-coach").classList.remove("hidden");
+    document.getElementById("drawer-shortcuts").innerHTML =
+      '<button class="drawer-item" onclick="closeDrawer();coachNav(\'home\')"><span>🏠 الرئيسية والمتدربون</span><span>‹</span></button>' +
+      '<button class="drawer-item" onclick="closeDrawer();coachNav(\'subs\')"><span>💳 الاشتراكات والإيرادات</span><span>‹</span></button>' +
+      '<button class="drawer-item" onclick="closeDrawer();coachNav(\'cal\')"><span>📅 التقويم والمواعيد</span><span>‹</span></button>';
+    syncRail("coach", "home");
+    coachNav("home");
+    loadCoachDashboard();
+  } else if (currentClient["status"] !== "approved") {
+    hideAllViews();
+    syncRail(null);
+    document.getElementById("nav-coach").classList.add("hidden");
+    document.getElementById("nav-trainee").classList.add("hidden");
+    document.getElementById("view-pending").classList.remove("hidden");
+  } else {
+    document.getElementById("nav-coach").classList.add("hidden");
+    document.getElementById("nav-trainee").classList.remove("hidden");
+    syncRail("trainee", "home");
+    trNav("home");
+    loadTraineeAll();
+  }
+  applyLang();
+}
+
+async function uploadProgressPhoto(file, clientId, angle) {
+  if (!file) return null;
+  const allowed = ["image/jpeg", "image/png", "image/webp"];
+  if (!allowed.includes(file["type"])) throw new Error("صيغة الصورة غير مدعومة (JPG/PNG/WEBP فقط)");
+  if (file["size"] > 5 * 1024 * 1024) throw new Error("حجم الصورة يتجاوز 5 ميجابايت");
+  const ext = file["name"].split(".").pop() || "jpg";
+  const path = currentUser["id"] + "/" + clientId + "_" + angle + "_" + (new Date().getTime()) + "." + ext;
+  const up = await sb.storage.from("progress-photos").upload(path, file, { upsert: false });
+  if (up["error"]) throw new Error(up["error"]["message"]);
+  return path;
+}
+async function getSignedPhotoUrl(path) {
+  if (!path) return "";
+  if (path.startsWith("http")) return path;
+  const s = await sb.storage.from("progress-photos").createSignedUrl(path, 3600);
+  return (s["data"] && s["data"]["signedUrl"]) ? s["data"]["signedUrl"] : "";
+}
+function openPhotoPreview(url, title) {
+  openModal(title || "معاينة الصورة", '<img src="' + esc(url) + '" style="width:100%;border-radius:14px">');
+}
+
+function coachNav(tab) {
+  hideAllViews();
+  const map = { home: "view-coach-home", manage: "view-coach-manage", subs: "view-coach-subs", cal: "view-coach-cal" };
+  document.getElementById(map[tab] || "view-coach-home").classList.remove("hidden");
+  for (const b of document.querySelectorAll("#nav-coach .nav-item")) b.classList.toggle("active", b.getAttribute("data-tab") === tab);
+  for (const b of document.querySelectorAll("#rail-links .rail-item")) b.classList.toggle("active", b.getAttribute("data-tab") === tab);
+  if (tab === "subs") loadCoachSubscriptions();
+  if (tab === "cal") loadCoachCalendar();
+}
+async function loadCoachDashboard() {
+  const cRes = await sb.from("clients").select("*").eq("role", "client").order("created_at", { ascending: false });
+  if (cRes["error"]) return toast(cRes["error"]["message"], "err");
+  coachClients = cRes["data"] || [];
+  const approved = coachClients.filter(x => x["status"] === "approved");
+  const pending = coachClients.filter(x => x["status"] === "pending");
+  document.getElementById("kpi-approved").textContent = approved.length;
+  document.getElementById("kpi-pending").textContent = pending.length;
+  document.getElementById("pending-count-badge").textContent = pending.length;
+
+  const sRes = await sb.from("subscriptions").select("*");
+  const subs = sRes["data"] || [];
+  const paidSubs = subs.filter(x => x["status"] === "paid");
+  let rev = 0;
+  for (const s of paidSubs) rev += Number(s["amount"] || 0);
+  document.getElementById("kpi-subs-paid").textContent = paidSubs.length;
+  document.getElementById("kpi-subs").textContent = subs.length;
+  document.getElementById("kpi-rev").textContent = rev;
+
+  const months = {};
+  for (const s of paidSubs) {
+    const m = (s["created_at"] || "").slice(0, 7) || "الحالي";
+    months[m] = (months[m] || 0) + Number(s["amount"] || 0);
+  }
+  const mKeys = Object.keys(months).slice(-6);
+  let maxVal = 1;
+  for (const k of mKeys) if (months[k] > maxVal) maxVal = months[k];
+  let chartHtml = "";
+  for (const k of mKeys) {
+    const h = Math.max(10, Math.round((months[k] / maxVal) * 85));
+    chartHtml += '<div class="rev-col"><div style="font-size:10px;color:var(--gold-bright)">' + months[k] + '</div><div class="rev-bar" style="height:' + h + 'px"></div><div class="rev-lbl">' + esc(k) + '</div></div>';
+  }
+  document.getElementById("coach-rev-chart").innerHTML = chartHtml || '<div class="empty-state">لا توجد بيانات إيرادات بعد</div>';
+
+  const apRes = await sb.from("appointments").select("*").order("appt_date", { ascending: true }).limit(4);
+  let apHtml = "";
+  for (const a of (apRes["data"] || [])) {
+    const cl = coachClients.find(x => x["id"] === a["client_id"]);
+    apHtml += '<div class="row-item"><div><strong>' + esc(a["title"]) + ' — ' + esc(cl ? cl["full_name"] : "") + '</strong><div style="font-size:12px;color:var(--muted)">' + esc(a["appt_date"]) + ' ' + esc(a["appt_time"] || "") + '</div></div><span class="badge badge-gold">' + esc(a["appt_type"]) + '</span></div>';
+  }
+  document.getElementById("coach-home-appts").innerHTML = apHtml || '<div class="empty-state">لا توجد مواعيد قادمة</div>';
+
+  let pHtml = "";
+  for (const c of pending) {
+    pHtml += '<div class="row-item"><div><strong>' + esc(c["full_name"]) + '</strong><div style="font-size:12px;color:var(--muted)">' + esc(c["phone"]) + '</div></div>' +
+      '<div style="display:flex;gap:6px"><button class="btn btn-success btn-sm" onclick="approveClient(\'' + c["id"] + '\')">قبول</button>' +
+      '<button class="btn btn-danger btn-sm" onclick="rejectClient(\'' + c["id"] + '\')">رفض</button></div></div>';
+  }
+  document.getElementById("coach-pending-list").innerHTML = pHtml || '<div class="empty-state">لا توجد طلبات جديدة</div>';
+  renderCoachClients();
+}
+function renderCoachClients() {
+  const q = (document.getElementById("coach-search").value || "").trim().toLowerCase();
+  const approved = coachClients.filter(x => x["status"] === "approved" && ((x["full_name"] || "").toLowerCase().includes(q) || (x["phone"] || "").includes(q)));
+  let html = "";
+  for (const c of approved) {
+    html += '<div class="row-item"><div style="display:flex;align-items:center;gap:10px"><div class="avatar">' + esc((c["full_name"] || "M").charAt(0)) + '</div>' +
+      '<div><strong>' + esc(c["full_name"]) + '</strong><div style="font-size:12px;color:var(--muted)">' + esc(c["phone"]) + '</div></div></div>' +
+      '<button class="btn btn-outline btn-sm" onclick="openCoachClient(\'' + c["id"] + '\')">إدارة</button></div>';
+  }
+  document.getElementById("coach-clients-list").innerHTML = html || '<div class="empty-state">لا يوجد متدربون</div>';
+}
+async function approveClient(id) {
+  const res = await sb.from("clients").update({ status: "approved" }).eq("id", id);
+  if (res["error"]) return toast(res["error"]["message"], "err");
+  toast("تم تفعيل المتدرب", "ok"); loadCoachDashboard();
+}
+async function rejectClient(id) {
+  const res = await sb.from("clients").update({ status: "rejected" }).eq("id", id);
+  if (res["error"]) return toast(res["error"]["message"], "err");
+  toast("تم رفض الطلب", "ok"); loadCoachDashboard();
+}
+async function openCoachClient(id) {
+  selectedClient = coachClients.find(x => x["id"] === id);
+  if (!selectedClient) return;
+  document.getElementById("cm-name").textContent = selectedClient["full_name"];
+  document.getElementById("cm-phone").textContent = selectedClient["phone"] || "";
+  document.getElementById("cm-avatar").textContent = (selectedClient["full_name"] || "M").charAt(0);
+  coachNav("manage");
+  await loadCoachClientDetails();
+}
+function switchCmTab(tab, btn) {
+  for (const t of ["profile","workout","nutrition","progress","chat"]) document.getElementById("cm-tab-" + t).classList.add("hidden");
+  document.getElementById("cm-tab-" + tab).classList.remove("hidden");
+  for (const b of btn.parentElement.querySelectorAll(".tab-btn")) b.classList.remove("active");
+  btn.classList.add("active");
+}
+function applyWorkoutPreset() {
+  const v = document.getElementById("cw-preset").value;
+  if (!v) return;
+  const parts = v.split("|");
+  document.getElementById("cw-muscle").value = parts[0] || "";
+  document.getElementById("cw-name").value = parts[1] || "";
+  document.getElementById("cw-sets").value = parts[2] || "4";
+  document.getElementById("cw-reps").value = parts[3] || "10-12";
+  document.getElementById("cw-rest").value = parts[4] || "60";
+}
+async function loadCoachClientDetails() {
+  const cid = selectedClient["id"];
+  const pRes = await sb.from("client_profiles").select("*").eq("client_id", cid).maybeSingle();
+  const p = pRes["data"] || {};
+  document.getElementById("cm-goal").value = p["goal"] || "";
+  document.getElementById("cm-height").value = p["height_cm"] || "";
+  document.getElementById("cm-start-w").value = p["start_weight_kg"] || "";
+  document.getElementById("cm-target-w").value = p["target_weight_kg"] || "";
+  document.getElementById("cm-muscle").value = p["muscle_mass_kg"] || "";
+  document.getElementById("cm-water").value = p["water_pct"] || "";
+  document.getElementById("cm-visceral").value = p["visceral_fat"] || "";
+  document.getElementById("cm-bmr").value = p["bmr_kcal"] || "";
+  document.getElementById("cm-notes").value = p["notes"] || "";
+
+  const wRes = await sb.from("workout_plans").select("*").eq("client_id", cid).order("created_at", { ascending: false });
+  let wHtml = "";
+  for (const w of (wRes["data"] || [])) {
+    wHtml += '<div class="row-item"><div><strong>' + esc(w["exercise_name"]) + '</strong> <span class="badge ' + (w["is_completed"] ? "badge-green" : "badge-gold") + '">' + (w["is_completed"] ? "مكتمل" : "قيد التنفيذ") + '</span>' +
+      '<div style="font-size:12px;color:var(--muted)">' + esc(w["day_name"]) + ' | ' + esc(w["sets"]) + '×' + esc(w["reps"]) + ' | راحة ' + esc(w["rest_sec"] || 60) + 'ث</div></div>' +
+      '<button class="btn btn-danger btn-sm" onclick="delCoachItem(\'workout_plans\',\'' + w["id"] + '\')">حذف</button></div>';
+  }
+  document.getElementById("cm-workouts-list").innerHTML = wHtml || '<div class="empty-state">لا توجد تمارين</div>';
+
+  const nRes = await sb.from("nutrition_plans").select("*").eq("client_id", cid).order("created_at", { ascending: false });
+  let nHtml = "";
+  for (const n of (nRes["data"] || [])) {
+    nHtml += '<div class="row-item"><div><strong>' + esc(n["meal_name"]) + '</strong> <span class="badge ' + (n["is_completed"] ? "badge-green" : "badge-gold") + '">' + (n["is_completed"] ? "ملتزم" : "بانتظار") + '</span>' +
+      '<div style="font-size:12px;color:var(--muted)">' + esc(n["calories"]) + ' kcal | P:' + esc(n["protein_g"]) + 'g C:' + esc(n["carbs_g"]) + 'g F:' + esc(n["fats_g"]) + 'g</div></div>' +
+      '<button class="btn btn-danger btn-sm" onclick="delCoachItem(\'nutrition_plans\',\'' + n["id"] + '\')">حذف</button></div>';
+  }
+  document.getElementById("cm-nutrition-list").innerHTML = nHtml || '<div class="empty-state">لا توجد وجبات</div>';
+
+  const mRes = await sb.from("measurements").select("*").eq("client_id", cid).order("measured_at", { ascending: false });
+  let mHtml = "";
+  for (const m of (mRes["data"] || [])) {
+    const fUrl = await getSignedPhotoUrl(m["photo_url"]);
+    const bUrl = await getSignedPhotoUrl(m["photo_back_url"]);
+    const sUrl = await getSignedPhotoUrl(m["photo_side_url"]);
+    mHtml += '<div class="card" style="padding:12px;margin-bottom:10px">' +
+      '<div style="display:flex;justify-content:space-between"><strong>' + esc(m["weight_kg"]) + ' kg | دهون ' + esc(m["body_fat_pct"] || "--") + '% | خصر ' + esc(m["waist_cm"] || "--") + 'cm</strong><span style="font-size:11px;color:var(--muted)">' + esc(m["measured_at"]) + '</span></div>' +
+      '<div class="photo-3-grid">' +
+      '<div class="photo-slot">' + (fUrl ? '<img src="' + esc(fUrl) + '" onclick="openPhotoPreview(\'' + esc(fUrl) + '\',\'الأمام\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">لا توجد</div>') + '<span>الأمام</span></div>' +
+      '<div class="photo-slot">' + (bUrl ? '<img src="' + esc(bUrl) + '" onclick="openPhotoPreview(\'' + esc(bUrl) + '\',\'الخلف\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">لا توجد</div>') + '<span>الخلف</span></div>' +
+      '<div class="photo-slot">' + (sUrl ? '<img src="' + esc(sUrl) + '" onclick="openPhotoPreview(\'' + esc(sUrl) + '\',\'الجنب\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">لا توجد</div>') + '<span>الجنب</span></div>' +
+      '</div></div>';
+  }
+  document.getElementById("cm-measurements-list").innerHTML = mHtml || '<div class="empty-state">لا توجد قياسات</div>';
+
+  const msgRes = await sb.from("messages").select("*").eq("client_id", cid).order("created_at", { ascending: true });
+  renderChatBox("cm-chat-box", msgRes["data"] || []);
+
+  const aRes = await sb.from("achievements").select("*").eq("client_id", cid).order("created_at", { ascending: false });
+  let aHtml = "";
+  for (const a of (aRes["data"] || [])) {
+    aHtml += '<div class="row-item"><div><strong>🏆 ' + esc(a["title"]) + '</strong><div style="font-size:12px;color:var(--muted)">' + esc(a["description"]) + '</div></div></div>';
+  }
+  document.getElementById("cm-achievements-list").innerHTML = aHtml;
+}
+async function saveCoachClientProfile() {
+  const payload = {
+    client_id: selectedClient["id"],
+    goal: document.getElementById("cm-goal").value.trim(),
+    height_cm: Number(document.getElementById("cm-height").value) || null,
+    start_weight_kg: Number(document.getElementById("cm-start-w").value) || null,
+    target_weight_kg: Number(document.getElementById("cm-target-w").value) || null,
+    muscle_mass_kg: Number(document.getElementById("cm-muscle").value) || null,
+    water_pct: Number(document.getElementById("cm-water").value) || null,
+    visceral_fat: Number(document.getElementById("cm-visceral").value) || null,
+    bmr_kcal: Number(document.getElementById("cm-bmr").value) || null,
+    notes: document.getElementById("cm-notes").value.trim()
+  };
+  const res = await sb.from("client_profiles").upsert(payload, { onConflict: "client_id" });
+  if (res["error"]) return toast(res["error"]["message"], "err");
+  toast("تم حفظ الملف الشخصي بنجاح", "ok");
+}
+async function addCoachWorkout() {
+  const payload = {
+    client_id: selectedClient["id"],
+    day_name: document.getElementById("cw-day").value.trim() || "اليوم الأول",
+    muscle_group: document.getElementById("cw-muscle").value.trim(),
+    exercise_name: document.getElementById("cw-name").value.trim(),
+    sets: Number(document.getElementById("cw-sets").value) || 3,
+    reps: document.getElementById("cw-reps").value.trim() || "12",
+    rest_sec: Number(document.getElementById("cw-rest").value) || 60,
+    media_url: document.getElementById("cw-media").value.trim(),
+    notes: document.getElementById("cw-notes").value.trim()
+  };
+  if (!payload["exercise_name"]) return toast("اكتب اسم التمرين", "err");
+  const res = await sb.from("workout_plans").insert(payload);
+  if (res["error"]) return toast(res["error"]["message"], "err");
+  toast("تمت إضافة التمرين", "ok"); loadCoachClientDetails();
+}
+async function addCoachNutrition() {
+  const payload = {
+    client_id: selectedClient["id"],
+    meal_name: document.getElementById("cn-meal").value.trim(),
+    calories: Number(document.getElementById("cn-cal").value) || 0,
+    protein_g: Number(document.getElementById("cn-p").value) || 0,
+    carbs_g: Number(document.getElementById("cn-c").value) || 0,
+    fats_g: Number(document.getElementById("cn-f").value) || 0,
+    details: document.getElementById("cn-details").value.trim()
+  };
+  if (!payload["meal_name"]) return toast("اكتب اسم الوجبة", "err");
+  const res = await sb.from("nutrition_plans").insert(payload);
+  if (res["error"]) return toast(res["error"]["message"], "err");
+  toast("تمت إضافة الوجبة", "ok"); loadCoachClientDetails();
+}
+async function delCoachItem(tbl, id) {
+  const res = await sb.from(tbl).delete().eq("id", id);
+  if (res["error"]) return toast(res["error"]["message"], "err");
+  toast("تم الحذف", "ok"); loadCoachClientDetails();
+}
+async function sendCoachMessage() {
+  const inp = document.getElementById("cm-chat-input");
+  const body = inp.value.trim();
+  if (!body) return;
+  const res = await sb.from("messages").insert({ client_id: selectedClient["id"], sender_role: "coach", body: body });
+  if (res["error"]) return toast(res["error"]["message"], "err");
+  inp.value = ""; loadCoachClientDetails();
+}
+async function awardAchievement() {
+  const title = document.getElementById("ca-title").value.trim();
+  const desc = document.getElementById("ca-desc").value.trim();
+  if (!title) return toast("اكتب عنوان الإنجاز", "err");
+  const res = await sb.from("achievements").insert({ client_id: selectedClient["id"], title: title, description: desc, awarded_at: new Date().toISOString().slice(0,10) });
+  if (res["error"]) return toast(res["error"]["message"], "err");
+  toast("تم منح الشهادة", "ok"); loadCoachClientDetails();
+}
+async function loadCoachSubscriptions() {
+  let opts = "";
+  for (const c of coachClients.filter(x => x["status"] === "approved")) opts += '<option value="' + c["id"] + '">' + esc(c["full_name"]) + '</option>';
+  document.getElementById("cs-client").innerHTML = opts;
+  const res = await sb.from("subscriptions").select("*").order("created_at", { ascending: false });
+  let html = "";
+  for (const s of (res["data"] || [])) {
+    const cl = coachClients.find(x => x["id"] === s["client_id"]);
+    html += '<div class="row-item"><div><strong>' + esc(cl ? cl["full_name"] : "متدرب") + ' — ' + esc(s["plan_name"]) + '</strong>' +
+      '<div style="font-size:12px;color:var(--muted)">' + esc(s["amount"]) + ' ر.س | ينتهي: ' + esc(s["end_date"]) + '</div></div>' +
+      '<span class="badge ' + (s["status"] === "paid" ? "badge-green" : "badge-red") + '">' + esc(s["status"]) + '</span></div>';
+  }
+  document.getElementById("coach-subs-list").innerHTML = html || '<div class="empty-state">لا توجد اشتراكات</div>';
+}
+async function addCoachSubscription() {
+  const payload = {
+    client_id: document.getElementById("cs-client").value,
+    plan_name: document.getElementById("cs-plan").value.trim(),
+    amount: Number(document.getElementById("cs-amount").value) || 0,
+    status: document.getElementById("cs-status").value,
+    start_date: document.getElementById("cs-start").value || null,
+    end_date: document.getElementById("cs-end").value || null
+  };
+  const res = await sb.from("subscriptions").insert(payload);
+  if (res["error"]) return toast(res["error"]["message"], "err");
+  toast("تم حفظ الاشتراك", "ok"); loadCoachSubscriptions(); loadCoachDashboard();
+}
+async function loadCoachCalendar() {
+  let opts = "";
+  for (const c of coachClients.filter(x => x["status"] === "approved")) opts += '<option value="' + c["id"] + '">' + esc(c["full_name"]) + '</option>';
+  document.getElementById("cal-client").innerHTML = opts;
+  const res = await sb.from("appointments").select("*").order("appt_date", { ascending: true });
+  let html = "";
+  for (const a of (res["data"] || [])) {
+    const cl = coachClients.find(x => x["id"] === a["client_id"]);
+    html += '<div class="row-item"><div><strong>' + esc(a["title"]) + ' — ' + esc(cl ? cl["full_name"] : "") + '</strong>' +
+      '<div style="font-size:12px;color:var(--muted)">' + esc(a["appt_date"]) + ' | ' + esc(a["appt_time"] || "") + '</div></div>' +
+      '<span class="badge badge-gold">' + esc(a["appt_type"]) + '</span></div>';
+  }
+  document.getElementById("coach-cal-list").innerHTML = html || '<div class="empty-state">لا توجد مواعيد</div>';
+}
+async function addCoachAppointment() {
+  const payload = {
+    client_id: document.getElementById("cal-client").value,
+    title: document.getElementById("cal-title").value.trim(),
+    appt_type: document.getElementById("cal-type").value,
+    appt_date: document.getElementById("cal-date").value,
+    appt_time: document.getElementById("cal-time").value
+  };
+  if (!payload["title"] || !payload["appt_date"]) return toast("أكمل عنوان وتاريخ الموعد", "err");
+  const res = await sb.from("appointments").insert(payload);
+  if (res["error"]) return toast(res["error"]["message"], "err");
+  toast("تمت إضافة الموعد", "ok"); loadCoachCalendar();
+}
+async function openCoachAlerts() {
+  const res = await sb.from("subscriptions").select("*").order("end_date", { ascending: true });
+  const now = new Date().getTime();
+  let html = "";
+  for (const s of (res["data"] || [])) {
+    if (!s["end_date"]) continue;
+    const diffDays = Math.ceil((new Date(s["end_date"]).getTime() - now) / 86400000);
+    if (diffDays <= 7) {
+      const cl = coachClients.find(x => x["id"] === s["client_id"]);
+      html += '<div class="row-item"><div><strong>' + esc(cl ? cl["full_name"] : "متدرب") + '</strong><div style="font-size:12px;color:var(--muted)">ينتهي: ' + esc(s["end_date"]) + '</div></div>' +
+        '<span class="badge ' + (diffDays < 0 ? "badge-red" : "badge-warn") + '">' + (diffDays < 0 ? "منتهي" : "بعد " + diffDays + " أيام") + '</span></div>';
+    }
+  }
+  openModal("🔔 تنبيهات الاشتراكات", html || '<p style="color:var(--muted)">لا توجد اشتراكات قريبة الانتهاء خلال 7 أيام.</p>');
+}
+
+/* ==================== TRAINEE LOGIC ==================== */
+function trNav(tab) {
+  hideAllViews();
+  const map = { home: "view-tr-home", workouts: "view-tr-workouts", nutrition: "view-tr-nutrition", progress: "view-tr-progress", chat: "view-tr-chat" };
+  document.getElementById(map[tab] || "view-tr-home").classList.remove("hidden");
+  for (const b of document.querySelectorAll("#nav-trainee .nav-item")) b.classList.toggle("active", b.getAttribute("data-tab") === tab);
+  for (const b of document.querySelectorAll("#rail-links .rail-item")) b.classList.toggle("active", b.getAttribute("data-tab") === tab);
+}
+async function loadTraineeAll() {
+  const en = currentLang === "en";
+  const cid = currentClient["id"];
+  document.getElementById("tr-hero-name").textContent = currentClient["full_name"] || (en ? "Trainee" : "المتدرب");
+  document.getElementById("tr-hero-avatar").textContent = (currentClient["full_name"] || "M").charAt(0);
+
+  const pRes = await sb.from("client_profiles").select("*").eq("client_id", cid).maybeSingle();
+  const prof = pRes["data"] || {};
+  document.getElementById("tr-hero-goal").textContent = (en ? "Goal: " : "الهدف: ") + (prof["goal"] || (en ? "Fitness & Muscle Building" : "تحسين اللياقة البدنية"));
+  document.getElementById("tr-kpi-target").textContent = prof["target_weight_kg"] || "--";
+  document.getElementById("tr-inbody-grid").innerHTML =
+    '<div class="kpi-card"><div class="kpi-val">' + esc(prof["muscle_mass_kg"] || "--") + '</div><div class="kpi-lbl">' + (en ? "Muscle (kg)" : "الكتلة العضلية (كجم)") + '</div></div>' +
+    '<div class="kpi-card"><div class="kpi-val">' + esc(prof["water_pct"] || "--") + '%</div><div class="kpi-lbl">' + (en ? "Water %" : "نسبة الماء") + '</div></div>' +
+    '<div class="kpi-card"><div class="kpi-val">' + esc(prof["visceral_fat"] || "--") + '</div><div class="kpi-lbl">' + (en ? "Visceral Fat" : "الدهون الحشوية") + '</div></div>' +
+    '<div class="kpi-card"><div class="kpi-val">' + esc(prof["bmr_kcal"] || "--") + '</div><div class="kpi-lbl">BMR</div></div>';
+  document.getElementById("tr-coach-note-box").innerHTML = prof["notes"] ? ('<strong>' + (en ? "Coach Note:" : "ملاحظة الكابتن:") + '</strong> ' + esc(prof["notes"])) : "";
+
+  const sRes = await sb.from("subscriptions").select("*").eq("client_id", cid).order("created_at", { ascending: false }).limit(1);
+  const sub = (sRes["data"] && sRes["data"][0]) ? sRes["data"][0] : null;
+  if (sub) {
+    let daysLeftHtml = "";
+    let isExpiring = false;
+    if (sub["end_date"]) {
+      const diff = Math.ceil((new Date(sub["end_date"]).getTime() - new Date().getTime()) / 86400000);
+      isExpiring = diff <= 5;
+      daysLeftHtml = diff >= 0 ? (en ? ' (' + diff + ' days left)' : ' (متبقي ' + diff + ' يوم)') : (en ? ' (Expired)' : ' (منتهي)');
+    }
+    const badgeEl = document.getElementById("tr-sub-badge");
+    badgeEl.textContent = sub["status"] === "paid" ? (isExpiring ? (en ? "Expiring" : "قريب الانتهاء") : (en ? "Active" : "نشط ومفعل")) : (en ? "Renew" : "يرجى التجديد");
+    badgeEl.className = "badge " + (sub["status"] === "paid" ? (isExpiring ? "badge-warn" : "badge-green") : "badge-red");
+    document.getElementById("tr-sub-body").innerHTML =
+      (en ? "Plan: " : "الباقة: ") + '<strong style="color:var(--text)">' + esc(sub["plan_name"]) + '</strong> | ' + (en ? "Ends: " : "ينتهي: ") + '<strong style="color:var(--gold-bright)">' + esc(sub["end_date"] || (en ? "N/A" : "غير محدد")) + esc(daysLeftHtml) + '</strong>' +
+      (isExpiring || sub["status"] !== "paid" ? '<div style="margin-top:8px"><button class="btn btn-sm" onclick="window.open(\'https://wa.me/966548836046\',\'_blank\')">' + (en ? "Renew via WhatsApp" : "تجديد الاشتراك عبر واتساب") + '</button></div>' : '');
+  } else {
+    document.getElementById("tr-sub-badge").textContent = en ? "None" : "لا يوجد";
+    document.getElementById("tr-sub-body").textContent = en ? "Contact Coach to activate your plan." : "تواصل مع الكابتن لتفعيل باقة الاشتراك.";
+  }
+
+  const wRes = await sb.from("workout_plans").select("*").eq("client_id", cid).order("created_at", { ascending: true });
+  const wos = wRes["data"] || [];
+  const pct = wos.length ? Math.round((wos.filter(x => x["is_completed"]).length / wos.length) * 100) : 0;
+  document.getElementById("tr-wo-pct-lbl").textContent = pct + "%";
+  document.getElementById("tr-wo-prog").style.width = pct + "%";
+  document.getElementById("tr-wo-count").textContent = wos.length;
+
+  const groups = {};
+  for (const w of wos) {
+    const d = w["day_name"] || (en ? "Program" : "البرنامج");
+    if (!groups[d]) groups[d] = [];
+    groups[d].push(w);
+  }
+  let wHtml = "";
+  for (const dayKey of Object.keys(groups)) {
+    wHtml += '<div class="day-hdr">' + esc(dayKey) + '</div>';
+    for (const w of groups[dayKey]) {
+      wHtml += '<div class="row-item" style="align-items:flex-start"><div>' +
+        '<div style="font-size:11px;color:var(--gold);font-weight:800">' + esc(w["muscle_group"] || (en ? "Exercise" : "تمرين")) + '</div>' +
+        '<strong style="font-size:15px">' + esc(w["exercise_name"]) + '</strong>' +
+        '<div style="font-size:12px;color:var(--muted)">' + (en ? "Sets: " : "المجموعات: ") + esc(w["sets"]) + ' | ' + (en ? "Reps: " : "التكرارات: ") + esc(w["reps"]) + ' | ' + (en ? "Rest: " : "الراحة: ") + esc(w["rest_sec"] || 60) + (en ? "s" : " ث") + '</div>' +
+        (w["notes"] ? '<div style="font-size:11px;color:var(--muted);margin-top:3px">📝 ' + esc(w["notes"]) + '</div>' : '') +
+        (w["media_url"] ? '<div style="margin-top:6px"><a href="' + esc(w["media_url"]) + '" target="_blank" style="color:var(--gold-bright);font-size:12px">🎥 ' + (en ? "Watch Demo" : "عرض شرح التمرين") + '</a></div>' : '') +
+        '</div><button class="btn btn-sm ' + (w["is_completed"] ? "btn-success" : "btn-outline") + '" onclick="toggleTraineeWorkout(\'' + w["id"] + '\',' + (!w["is_completed"]) + ')">' + (w["is_completed"] ? (en ? "✓ Done" : "✓ مكتمل") : (en ? "Complete" : "إتمام")) + '</button></div>';
+    }
+  }
+  document.getElementById("tr-workouts-list").innerHTML = wHtml || '<div class="empty-state">' + (en ? "No workouts assigned yet." : "لم يُضف لك برنامج تدريبي بعد.") + '</div>';
+
+  let prevW = "";
+  for (const w of wos.slice(0, 3)) {
+    prevW += '<div class="row-item"><div><strong>' + esc(w["exercise_name"]) + '</strong><div style="font-size:11px;color:var(--muted)">' + esc(w["sets"]) + '×' + esc(w["reps"]) + '</div></div>' +
+      '<button class="btn btn-sm ' + (w["is_completed"] ? "btn-success" : "btn-outline") + '" onclick="toggleTraineeWorkout(\'' + w["id"] + '\',' + (!w["is_completed"]) + ')">' + (w["is_completed"] ? "✓" : (en ? "Done" : "إتمام")) + '</button></div>';
+  }
+  document.getElementById("tr-home-wo-preview").innerHTML = prevW || '<div class="empty-state">' + (en ? "No workouts right now" : "لا توجد تمارين حالياً") + '</div>';
+
+  const nRes = await sb.from("nutrition_plans").select("*").eq("client_id", cid).order("created_at", { ascending: true });
+  const nuts = nRes["data"] || [];
+  let sumCal = 0, sumP = 0, sumC = 0, sumF = 0, nutDone = 0, nHtml = "";
+  for (const n of nuts) {
+    sumCal += Number(n["calories"] || 0);
+    sumP += Number(n["protein_g"] || 0);
+    sumC += Number(n["carbs_g"] || 0);
+    sumF += Number(n["fats_g"] || 0);
+    if (n["is_completed"]) nutDone++;
+    nHtml += '<div class="row-item" style="align-items:flex-start"><div>' +
+      '<strong>' + esc(n["meal_name"]) + '</strong> <span class="badge badge-gold">' + esc(n["calories"]) + ' kcal</span>' +
+      '<div style="font-size:12px;color:var(--muted)">P:' + esc(n["protein_g"]) + 'g | C:' + esc(n["carbs_g"]) + 'g | F:' + esc(n["fats_g"]) + 'g</div>' +
+      (n["details"] ? '<div style="font-size:12px;margin-top:4px">' + esc(n["details"]) + '</div>' : '') +
+      '</div><button class="btn btn-sm ' + (n["is_completed"] ? "btn-success" : "btn-outline") + '" onclick="toggleTraineeNutrition(\'' + n["id"] + '\',' + (!n["is_completed"]) + ')">' + (n["is_completed"] ? (en ? "✓ Done" : "✓ تم") : (en ? "Log" : "التزمت")) + '</button></div>';
+  }
+  document.getElementById("tr-kpi-cal").textContent = sumCal;
+  document.getElementById("tr-nut-cal-badge").textContent = sumCal + " kcal";
+  document.getElementById("tr-sum-p").textContent = sumP + "g";
+  document.getElementById("tr-sum-c").textContent = sumC + "g";
+  document.getElementById("tr-sum-f").textContent = sumF + "g";
+  document.getElementById("tr-home-nut-status").textContent = nuts.length ? (en ? ("Completed " + nutDone + " of " + nuts.length + " meals") : ("أتممت " + nutDone + " من " + nuts.length + " وجبات اليوم")) : (en ? "No nutrition plan yet." : "لم تُضف خطة غذائية بعد.");
+  document.getElementById("tr-nutrition-macros-bar").innerHTML =
+    '<div class="kpi-card"><div class="kpi-val" style="font-size:16px">' + sumP + 'g</div><div class="kpi-lbl">' + (en ? "Protein" : "بروتين") + '</div></div>' +
+    '<div class="kpi-card"><div class="kpi-val" style="font-size:16px">' + sumC + 'g</div><div class="kpi-lbl">' + (en ? "Carbs" : "كارب") + '</div></div>' +
+    '<div class="kpi-card"><div class="kpi-val" style="font-size:16px">' + sumF + 'g</div><div class="kpi-lbl">' + (en ? "Fats" : "دهون") + '</div></div>';
+  document.getElementById("tr-nutrition-list").innerHTML = nHtml || '<div class="empty-state">' + (en ? "No meals added yet." : "لا توجد وجبات حالياً.") + '</div>';
+
+  const mRes = await sb.from("measurements").select("*").eq("client_id", cid).order("measured_at", { ascending: false });
+  const meas = mRes["data"] || [];
+  document.getElementById("tr-kpi-weight").textContent = meas[0] ? meas[0]["weight_kg"] : (prof["start_weight_kg"] || "--");
+
+  const chronMeas = meas.slice().reverse().slice(-7);
+  let maxW = 1;
+  for (const m of chronMeas) if (Number(m["weight_kg"]) > maxW) maxW = Number(m["weight_kg"]);
+  let wChartHtml = "";
+  for (const m of chronMeas) {
+    const h = Math.max(12, Math.round((Number(m["weight_kg"]) / maxW) * 85));
+    wChartHtml += '<div class="rev-col"><div style="font-size:10px;color:var(--gold-bright)">' + esc(m["weight_kg"]) + '</div><div class="rev-bar" style="height:' + h + 'px"></div><div class="rev-lbl">' + esc((m["measured_at"] || "").slice(5)) + '</div></div>';
+  }
+  document.getElementById("tr-weight-chart").innerHTML = wChartHtml || '<div class="empty-state">' + (en ? "Log measurements to view chart" : "سجّل قياساتك لعرض الرسم البياني") + '</div>';
+
+  if (meas.length >= 2) {
+    const first = meas[meas.length - 1];
+    const last = meas[0];
+    const diff = (Number(last["weight_kg"]) - Number(first["weight_kg"])).toFixed(1);
+    document.getElementById("tr-before-after").innerHTML =
+      '<div class="grid-2"><div class="kpi-card"><div class="kpi-val">' + esc(first["weight_kg"]) + ' kg</div><div class="kpi-lbl">' + (en ? "Start" : "البداية") + ' (' + esc(first["measured_at"]) + ')</div></div>' +
+      '<div class="kpi-card"><div class="kpi-val">' + esc(last["weight_kg"]) + ' kg</div><div class="kpi-lbl">' + (en ? "Latest" : "الأحدث") + ' (' + (Number(diff) > 0 ? "+" : "") + diff + ' kg)</div></div></div>';
+  } else {
+    document.getElementById("tr-before-after").innerHTML = '<div class="empty-state">' + (en ? "Log at least 2 measurements for comparison." : "سجّل قياسين على الأقل لعرض المقارنة.") + '</div>';
+  }
+
+  let mHtml = "";
+  for (const m of meas) {
+    const fUrl = await getSignedPhotoUrl(m["photo_url"]);
+    const bUrl = await getSignedPhotoUrl(m["photo_back_url"]);
+    const sUrl = await getSignedPhotoUrl(m["photo_side_url"]);
+    mHtml += '<div class="card" style="padding:12px;margin-bottom:10px">' +
+      '<div style="display:flex;justify-content:space-between"><strong>' + esc(m["weight_kg"]) + ' kg | ' + (en ? "Fat " : "دهون ") + esc(m["body_fat_pct"] || "--") + '% | ' + (en ? "Waist " : "خصر ") + esc(m["waist_cm"] || "--") + 'cm</strong><span style="font-size:11px;color:var(--muted)">' + esc(m["measured_at"]) + '</span></div>' +
+      (m["notes"] ? '<div style="font-size:11px;color:var(--muted);margin-top:4px">' + esc(m["notes"]) + '</div>' : '') +
+      '<div class="photo-3-grid">' +
+      '<div class="photo-slot">' + (fUrl ? '<img src="' + esc(fUrl) + '" onclick="openPhotoPreview(\'' + esc(fUrl) + '\',\'Front\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">--</div>') + '<span>' + (en ? "Front" : "الأمام") + '</span></div>' +
+      '<div class="photo-slot">' + (bUrl ? '<img src="' + esc(bUrl) + '" onclick="openPhotoPreview(\'' + esc(bUrl) + '\',\'Back\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">--</div>') + '<span>' + (en ? "Back" : "الخلف") + '</span></div>' +
+      '<div class="photo-slot">' + (sUrl ? '<img src="' + esc(sUrl) + '" onclick="openPhotoPreview(\'' + esc(sUrl) + '\',\'Side\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">--</div>') + '<span>' + (en ? "Side" : "الجنب") + '</span></div>' +
+      '</div></div>';
+  }
+  document.getElementById("tr-measurements-list").innerHTML = mHtml || '<div class="empty-state">' + (en ? "No measurements logged." : "لا توجد قياسات مسجلة.") + '</div>';
+
+  const apRes = await sb.from("appointments").select("*").eq("client_id", cid).order("appt_date", { ascending: true });
+  let apHtml = "";
+  for (const a of (apRes["data"] || [])) {
+    apHtml += '<div class="row-item"><div><strong>' + esc(a["title"]) + '</strong><div style="font-size:12px;color:var(--muted)">' + esc(a["appt_date"]) + ' ' + esc(a["appt_time"] || "") + '</div></div><span class="badge badge-gold">' + esc(a["appt_type"]) + '</span></div>';
+  }
+  document.getElementById("tr-home-appts").innerHTML = apHtml || '<div class="empty-state">' + (en ? "No upcoming appointments" : "لا توجد مواعيد مجدولة") + '</div>';
+
+  const msgRes = await sb.from("messages").select("*").eq("client_id", cid).order("created_at", { ascending: true });
+  renderChatBox("tr-chat-box", msgRes["data"] || []);
+
+  const aRes = await sb.from("achievements").select("*").eq("client_id", cid).order("created_at", { ascending: false });
+  let aHtml = "";
+  for (const a of (aRes["data"] || [])) {
+    aHtml += '<div class="row-item"><div><strong>🏆 ' + esc(a["title"]) + '</strong><div style="font-size:12px;color:var(--muted)">' + esc(a["description"]) + '</div></div><span class="badge badge-gold">' + esc(a["awarded_at"] || "") + '</span></div>';
+  }
+  document.getElementById("tr-achievements-list").innerHTML = aHtml || '<div class="empty-state">' + (en ? "No certificates yet — keep going!" : "لا توجد شهادات بعد — واصل التزامك!") + '</div>';
+}
+async function toggleTraineeWorkout(id, state) {
+  const res = await sb.from("workout_plans").update({ is_completed: state }).eq("id", id);
+  if (res["error"]) return toast(res["error"]["message"], "err");
+  toast(state ? "أحسنت! تم إتمام التمرين" : "تم التحديث", "ok"); loadTraineeAll();
+}
+async function toggleTraineeNutrition(id, state) {
+  const res = await sb.from("nutrition_plans").update({ is_completed: state }).eq("id", id);
+  if (res["error"]) return toast(res["error"]["message"], "err");
+  toast(state ? "ممتاز! تم تسجيل الالتزام بالوجبة" : "تم التحديث", "ok"); loadTraineeAll();
+}
+async function saveTraineeMeasurement() {
+  if (isSaving) return;
+  const w = Number(document.getElementById("tp-weight").value);
+  if (!w) return toast("أدخل الوزن الحالي", "err");
+  isSaving = true;
+  const btn = document.getElementById("btn-save-meas");
+  btn.disabled = true; btn.textContent = "جاري الرفع والحفظ...";
+  try {
+    const cid = currentClient["id"];
+    const pFront = await uploadProgressPhoto(document.getElementById("tp-file-front")["files"][0], cid, "front");
+    const pBack = await uploadProgressPhoto(document.getElementById("tp-file-back")["files"][0], cid, "back");
+    const pSide = await uploadProgressPhoto(document.getElementById("tp-file-side")["files"][0], cid, "side");
+    const res = await sb.from("measurements").insert({
+      client_id: cid, measured_at: new Date().toISOString().slice(0, 10),
+      weight_kg: w, body_fat_pct: Number(document.getElementById("tp-fat").value) || null,
+      waist_cm: Number(document.getElementById("tp-waist").value) || null,
+      arm_cm: Number(document.getElementById("tp-arm").value) || null,
+      photo_url: pFront, photo_back_url: pBack, photo_side_url: pSide,
+      notes: document.getElementById("tp-notes").value.trim()
+    });
+    if (res["error"]) throw new Error(res["error"]["message"]);
+    toast("تم حفظ القياس والصور بنجاح", "ok");
+    document.getElementById("tp-file-front").value = "";
+    document.getElementById("tp-file-back").value = "";
+    document.getElementById("tp-file-side").value = "";
+    await loadTraineeAll();
+  } catch (err) {
+    toast("فشل الحفظ: " + err["message"], "err");
+  } finally {
+    isSaving = false; btn.disabled = false; applyLang();
+  }
+}
+async function sendTraineeMessage() {
+  const inp = document.getElementById("tr-chat-input");
+  const body = inp.value.trim();
+  if (!body) return;
+  const res = await sb.from("messages").insert({ client_id: currentClient["id"], sender_role: "client", body: body });
+  if (res["error"]) return toast(res["error"]["message"], "err");
+  inp.value = ""; loadTraineeAll();
+}
+function renderChatBox(elId, msgs) {
+  const box = document.getElementById(elId);
+  const en = currentLang === "en";
+  let html = "";
+  for (const m of msgs) {
+    const isCoach = m["sender_role"] === "coach";
+    html += '<div class="msg ' + (isCoach ? "msg-coach" : "msg-client") + '"><div>' + esc(m["body"]) + '</div>' +
+      '<div class="msg-meta">' + (isCoach ? (en ? "Coach" : "الكابتن") : (en ? "Trainee" : "المتدرب")) + ' • ' + esc((m["created_at"] || "").slice(0, 16).replace("T", " ")) + '</div></div>';
+  }
+  box.innerHTML = html || '<div class="empty-state">' + (en ? "Start the conversation now" : "ابدأ المحادثة الآن") + '</div>';
+  box.scrollTop = box.scrollHeight;
+}
+
+window.addEventListener("DOMContentLoaded", async () => {
+  if (localStorage.getItem("filtar_theme") === "light") document.body.classList.add("light-mode");
+  applyLang();
+  setTimeout(() => {
+    const sp = document.getElementById("splash");
+    sp.style.opacity = "0";
+    setTimeout(() => sp.classList.add("hidden"), 350);
+  }, 650);
+  await initSession();
+});
 </script>
 </body>
 </html>
