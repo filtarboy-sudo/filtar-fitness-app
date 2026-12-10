@@ -621,17 +621,26 @@ body.light-mode .drawer-item { background: #f8f5ee; }
     </div>
 
     <div id="cm-tab-nutrition" class="card hidden">
-      <div class="card-title">🥗 إضافة وجبة غذائية</div>
+      <div class="card-title">🥗 الخطة الغذائية وتقسيم الوجبات</div>
+      <label>اختر الوجبة (أو أضف وجبة جديدة واكتب اسمها)</label>
+      <div class="muscle-chips" id="cn-meal-chips"></div>
+      <label>تصنيف الأكلات الجاهزة</label>
+      <div class="muscle-chips" id="cn-cat-chips"></div>
+      <label>اختيار سريع من مكتبة الأكلات والوجبات (يُجمع تلقائياً عند إضافة أكثر من صنف)</label>
+      <select id="cn-preset" onchange="applyNutritionPreset()"></select>
       <div class="grid-2">
-        <div><label>اسم الوجبة</label><input id="cn-meal" placeholder="فطور / غداء"></div>
-        <div><label>السعرات</label><input id="cn-cal" type="number" placeholder="500"></div>
-        <div><label>بروتين (جم)</label><input id="cn-p" type="number"></div>
-        <div><label>كارب (جم)</label><input id="cn-c" type="number"></div>
-        <div><label>دهون (جم)</label><input id="cn-f" type="number"></div>
+        <div><label>اسم الوجبة</label><input id="cn-meal" value="الوجبة 1 — فطور" placeholder="فطور / غداء / سناك"></div>
+        <div><label>السعرات (kcal)</label><input id="cn-cal" type="number" placeholder="450"></div>
+        <div><label>بروتين (جم)</label><input id="cn-p" type="number" placeholder="35"></div>
+        <div><label>كارب (جم)</label><input id="cn-c" type="number" placeholder="45"></div>
+        <div><label>دهون (جم)</label><input id="cn-f" type="number" placeholder="12"></div>
       </div>
-      <label>تفاصيل الوجبة</label>
-      <textarea id="cn-details" rows="2"></textarea>
-      <button class="btn" style="margin-top:10px" onclick="addCoachNutrition()">إضافة الوجبة</button>
+      <label>تفاصيل ومكونات الوجبة (أو اكتب يدوياً)</label>
+      <textarea id="cn-details" rows="3" placeholder="مثال: صدر دجاج مشوي 150 جم + أرز أبيض 150 جم + سلطة خضراء"></textarea>
+      <div class="grid-2" style="margin-top:10px">
+        <button class="btn" onclick="addCoachNutrition()">➕ حفظ الوجبة في الجدول</button>
+        <button class="btn btn-outline" onclick="clearNutritionFields()">🗑️ مسح الحقول</button>
+      </div>
       <div id="cm-nutrition-list" style="margin-top:14px"></div>
     </div>
 
@@ -873,6 +882,9 @@ let selectedClient = null;
 let isSaving = false;
 let currentLang = localStorage.getItem("filtar_lang") || "ar";
 let activeMuscleFilter = "الكل";
+let activeNutCat = "الكل";
+let mealSlots = ["الوجبة 1 — فطور", "الوجبة 2 — غداء", "الوجبة 3 — سناك", "الوجبة 4 — عشاء"];
+let activeMealSlot = "الوجبة 1 — فطور";
 
 const MUSCLE_GROUPS = ["الكل", "صدر", "ظهر", "أرجل", "أكتاف", "بايسبس", "ترايسبس", "بطن", "كارديو"];
 const EXERCISE_LIBRARY = [
@@ -931,6 +943,165 @@ const EXERCISE_LIBRARY = [
   "كارديو|جهاز الإيليبتيكال (20 دقيقة)|1|20د|0",
   "كارديو|صعود الدرج Stairmaster (15 دقيقة)|1|15د|0"
 ];
+
+const NUTRITION_CATS = ["الكل", "وجبات جاهزة", "بروتين", "كاربوهيدرات", "دهون صحية", "خضار وفواكه"];
+const NUTRITION_LIBRARY = [
+  "وجبات جاهزة|فطور: 3 بيضات مسلوقة + شريحتين توست بر + خيار|390|26|32|17",
+  "وجبات جاهزة|فطور: شوفان 60جم + حليب قليل الدسم 200مل + موزة|380|16|62|7",
+  "وجبات جاهزة|فطور: زبادي يوناني 170جم + 3 تمرات + 15جم لوز|280|20|28|10",
+  "وجبات جاهزة|فطور: شكشوكة 3 بيضات + رغيف بر صغير + جبن لايت|420|25|34|19",
+  "وجبات جاهزة|غداء: صدر دجاج مشوي 150جم + أرز أبيض 150جم + سلطة|460|49|44|7",
+  "وجبات جاهزة|غداء: لحم مفروم قليل الدهن 150جم + بطاطس مشوية 200جم + سلطة|470|42|38|15",
+  "وجبات جاهزة|غداء: فيليه سمك مشوي 180جم + أرز بسمتي 150جم + خضار|430|42|45|8",
+  "وجبات جاهزة|غداء: تونة بالماء 1 علبة + أرز أبيض 150جم + سلطة خضراء|350|34|43|3",
+  "وجبات جاهزة|عشاء: صدر دجاج مشوي 150جم + بطاطا حلوة 150جم + سلطة|390|46|33|6",
+  "وجبات جاهزة|عشاء: علبة تونة بالماء + رغيف بر صغير + سلطة خضراء|310|32|28|4",
+  "وجبات جاهزة|عشاء: جبن قريش 150جم + 2 بيض مسلوق + خيار وطماطم|290|30|6|14",
+  "وجبات جاهزة|سناك: سكوب واي بروتين + موزة|225|25|27|2",
+  "وجبات جاهزة|سناك: زبادي يوناني 170جم + ملعقة زبدة فول سوداني|230|21|10|11",
+  "بروتين|صدر دجاج مشوي (100 جم)|165|31|0|4",
+  "بروتين|صدر دجاج مشوي (150 جم)|248|46|0|5",
+  "بروتين|صدر دجاج مشوي (200 جم)|330|62|0|7",
+  "بروتين|أفخاذ دجاج منزوعة الجلد (150 جم)|265|36|0|12",
+  "بروتين|لحم بقري مفروم قليل الدهن (100 جم)|215|26|0|12",
+  "بروتين|لحم بقري مفروم قليل الدهن (150 جم)|322|39|0|18",
+  "بروتين|ستيك لحم مشوي (150 جم)|310|42|0|15",
+  "بروتين|سمك فيليه مشوي (150 جم)|175|34|0|3",
+  "بروتين|سمك سلمون مشوي (150 جم)|310|33|0|19",
+  "بروتين|تونة بالماء مصفاة (1 علبة ~120 جم)|140|30|0|2",
+  "بروتين|بيض مسلوق / مقلي بدون زيت (2 حبة)|155|13|1|11",
+  "بروتين|بيض مسلوق (3 حبات)|232|19|2|16",
+  "بروتين|بياض البيض (4 حبات)|68|14|1|0",
+  "بروتين|زبادي يوناني سادة (170 جم)|110|17|6|1",
+  "بروتين|جبن قريش قليل الدسم (100 جم)|98|11|3|4",
+  "بروتين|سكوب واي بروتين (30 جم)|120|24|3|2",
+  "كاربوهيدرات|أرز أبيض مطبوخ (100 جم)|130|3|28|0",
+  "كاربوهيدرات|أرز أبيض / بسمتي مطبوخ (150 جم)|195|4|42|1",
+  "كاربوهيدرات|أرز بسمتي مطبوخ (200 جم)|260|5|56|1",
+  "كاربوهيدرات|شوفان (50 جم)|190|7|34|4",
+  "كاربوهيدرات|بطاطس مسلوقة / مشوية (150 جم)|130|3|30|0",
+  "كاربوهيدرات|بطاطا حلوة مشوية (150 جم)|135|3|31|0",
+  "كاربوهيدرات|مكرونة مسلوقة (150 جم)|235|9|46|1",
+  "كاربوهيدرات|خبز توست بر (شريحتين)|150|6|28|2",
+  "كاربوهيدرات|خبز عربي بر صغير (1 رغيف)|165|6|33|1",
+  "كاربوهيدرات|عدس مطبوخ (150 جم)|175|13|30|1",
+  "كاربوهيدرات|فول مدمس (150 جم)|165|11|26|1",
+  "دهون صحية|زيت زيتون (1 ملعقة كبيرة 15مل)|120|0|0|14",
+  "دهون صحية|زبدة فول سوداني (1 ملعقة كبيرة 16جم)|95|4|3|8",
+  "دهون صحية|لوز نيء (15 جم ~12 حبة)|87|3|3|8",
+  "دهون صحية|جوز / عين جمل (15 جم)|98|2|2|10",
+  "دهون صحية|أفوكادو (نصف حبة ~75 جم)|120|2|6|11",
+  "دهون صحية|طحينة (1 ملعقة كبيرة 15جم)|90|3|3|8",
+  "خضار وفواكه|سلطة خضراء مشكلة (طبق متوسط)|45|2|8|1",
+  "خضار وفواكه|خضار سوتيه مطبوخة (150 جم)|65|3|12|1",
+  "خضار وفواكه|موز (1 حبة متوسطة)|105|1|27|0",
+  "خضار وفواكه|تفاح (1 حبة متوسطة)|95|1|25|0",
+  "خضار وفواكه|تمر (3 حبات)|65|1|17|0",
+  "خضار وفواكه|فراولة / توت (100 جم)|35|1|8|0"
+];
+
+function renderMealSlotChips() {
+  const wrap = document.getElementById("cn-meal-chips");
+  if (!wrap) return;
+  let html = "";
+  for (const s of mealSlots) {
+    html += '<button type="button" class="muscle-chip' + (activeMealSlot === s ? " active" : "") + '" onclick="selectMealSlot(\'' + esc(s) + '\')">' + esc(s) + '</button>';
+  }
+  html += '<button type="button" class="muscle-chip" onclick="addMealSlot()">➕ إضافة وجبة</button>';
+  wrap.innerHTML = html;
+}
+
+function selectMealSlot(slot) {
+  activeMealSlot = slot;
+  const inp = document.getElementById("cn-meal");
+  if (inp) inp.value = slot;
+  renderMealSlotChips();
+}
+
+function addMealSlot() {
+  const nextNum = mealSlots.length + 1;
+  const newName = "الوجبة " + nextNum + " — إضافية";
+  mealSlots.push(newName);
+  activeMealSlot = newName;
+  const inp = document.getElementById("cn-meal");
+  if (inp) {
+    inp.value = newName;
+    inp.focus();
+    inp.select();
+  }
+  renderMealSlotChips();
+}
+
+function renderNutritionCats() {
+  const wrap = document.getElementById("cn-cat-chips");
+  if (!wrap) return;
+  let html = "";
+  for (const c of NUTRITION_CATS) {
+    html += '<button type="button" class="muscle-chip' + (activeNutCat === c ? " active" : "") + '" onclick="selectNutCat(\'' + c + '\')">' + esc(c) + '</button>';
+  }
+  wrap.innerHTML = html;
+  renderNutritionOptions();
+}
+
+function selectNutCat(cat) {
+  activeNutCat = cat;
+  renderNutritionCats();
+}
+
+function renderNutritionOptions() {
+  const sel = document.getElementById("cn-preset");
+  if (!sel) return;
+  let opts = '<option value="">-- اختر صنفاً أو وجبة جاهزة أو اكتب يدوياً --</option>';
+  for (const row of NUTRITION_LIBRARY) {
+    const p = row.split("|");
+    if (activeNutCat !== "الكل" && p[0] !== activeNutCat) continue;
+    opts += '<option value="' + esc(row) + '">' + esc(p[0]) + ' — ' + esc(p[1]) + ' (' + esc(p[2]) + ' kcal)</option>';
+  }
+  sel.innerHTML = opts;
+}
+
+function applyNutritionPreset() {
+  const sel = document.getElementById("cn-preset");
+  const v = sel ? sel.value : "";
+  if (!v) return;
+  const p = v.split("|");
+  const itemText = p[1] || "";
+  const cal = Number(p[2] || 0);
+  const prot = Number(p[3] || 0);
+  const carb = Number(p[4] || 0);
+  const fat = Number(p[5] || 0);
+
+  const detEl = document.getElementById("cn-details");
+  const calEl = document.getElementById("cn-cal");
+  const pEl = document.getElementById("cn-p");
+  const cEl = document.getElementById("cn-c");
+  const fEl = document.getElementById("cn-f");
+
+  const curDet = (detEl.value || "").trim();
+  if (!curDet) {
+    detEl.value = itemText;
+    calEl.value = cal;
+    pEl.value = prot;
+    cEl.value = carb;
+    fEl.value = fat;
+  } else {
+    detEl.value = curDet + "\n+ " + itemText;
+    calEl.value = (Number(calEl.value) || 0) + cal;
+    pEl.value = (Number(pEl.value) || 0) + prot;
+    cEl.value = (Number(cEl.value) || 0) + carb;
+    fEl.value = (Number(fEl.value) || 0) + fat;
+  }
+  sel.value = "";
+}
+
+function clearNutritionFields() {
+  document.getElementById("cn-preset").value = "";
+  document.getElementById("cn-cal").value = "";
+  document.getElementById("cn-p").value = "";
+  document.getElementById("cn-c").value = "";
+  document.getElementById("cn-f").value = "";
+  document.getElementById("cn-details").value = "";
+}
 
 function renderMuscleChips() {
   const wrap = document.getElementById("cw-muscle-chips");
@@ -1573,6 +1744,8 @@ async function openCoachClient(id) {
   document.getElementById("cm-phone").textContent = selectedClient["phone"] || "";
   document.getElementById("cm-avatar").textContent = (selectedClient["full_name"] || "M").charAt(0);
   renderMuscleChips();
+  renderMealSlotChips();
+  renderNutritionCats();
   coachNav("manage");
   await loadCoachClientDetails();
 }
@@ -1648,14 +1821,38 @@ async function loadCoachClientDetails() {
   }
   document.getElementById("cm-workouts-list").innerHTML = wHtml || '<div class="empty-state">لا توجد تمارين مضافة</div>';
 
-  const nRes = await sb.from("nutrition_plans").select("*").eq("client_id", cid).order("created_at", { ascending: false });
+  const nRes = await sb.from("nutrition_plans").select("*").eq("client_id", cid).order("created_at", { ascending: true });
+  const nuts = nRes["data"] || [];
+  let sumCal = 0, sumP = 0, sumC = 0, sumF = 0;
   let nHtml = "";
-  for (const n of (nRes["data"] || [])) {
-    nHtml += '<div class="row-item"><div><strong>' + esc(n["meal_name"]) + '</strong> <span class="badge ' + (n["is_completed"] ? "badge-green" : "badge-gold") + '">' + (n["is_completed"] ? "ملتزم" : "بانتظار") + '</span>' +
-      '<div style="font-size:12px;color:var(--muted)">' + esc(n["calories"]) + ' kcal | P:' + esc(n["protein_g"]) + 'g C:' + esc(n["carbs_g"]) + 'g F:' + esc(n["fats_g"]) + 'g</div></div>' +
-      '<button class="btn btn-danger btn-sm" onclick="delCoachItem(\'nutrition_plans\',\'' + n["id"] + '\')">حذف</button></div>';
+  for (const n of nuts) {
+    sumCal += Number(n["calories"] || 0);
+    sumP += Number(n["protein_g"] || 0);
+    sumC += Number(n["carbs_g"] || 0);
+    sumF += Number(n["fats_g"] || 0);
+    nHtml += '<div class="week-day-card">' +
+      '<div class="week-day-title"><span>🍽️ ' + esc(n["meal_name"]) + '</span>' +
+      '<div style="display:flex;align-items:center;gap:6px">' +
+      '<span class="badge badge-gold">' + esc(n["calories"]) + ' kcal</span>' +
+      '<span class="badge ' + (n["is_completed"] ? "badge-green" : "badge-warn") + '">' + (n["is_completed"] ? "ملتزم" : "بانتظار") + '</span>' +
+      '<button class="btn btn-danger btn-sm" onclick="delCoachItem(\'nutrition_plans\',\'' + n["id"] + '\')">حذف</button>' +
+      '</div></div>' +
+      '<div class="wo-specs">' +
+      '<span class="wo-chip">بروتين: ' + esc(n["protein_g"]) + ' جم</span>' +
+      '<span class="wo-chip">كارب: ' + esc(n["carbs_g"]) + ' جم</span>' +
+      '<span class="wo-chip">دهون: ' + esc(n["fats_g"]) + ' جم</span>' +
+      '</div>' +
+      (n["details"] ? '<div style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.7">' + esc(n["details"]).replace(/\n/g, "<br>") + '</div>' : '') +
+      '</div>';
   }
-  document.getElementById("cm-nutrition-list").innerHTML = nHtml || '<div class="empty-state">لا توجد وجبات</div>';
+  const nSummary = nuts.length
+    ? '<div class="grid-4" style="margin-bottom:12px">' +
+      '<div class="kpi-card"><div class="kpi-val">' + sumCal + '</div><div class="kpi-lbl">إجمالي السعرات</div></div>' +
+      '<div class="kpi-card"><div class="kpi-val">' + sumP + 'g</div><div class="kpi-lbl">بروتين</div></div>' +
+      '<div class="kpi-card"><div class="kpi-val">' + sumC + 'g</div><div class="kpi-lbl">كارب</div></div>' +
+      '<div class="kpi-card"><div class="kpi-val">' + sumF + 'g</div><div class="kpi-lbl">دهون</div></div></div>'
+    : '';
+  document.getElementById("cm-nutrition-list").innerHTML = nSummary + (nHtml || '<div class="empty-state">لا توجد وجبات مضافة</div>');
 
   const mRes = await sb.from("measurements").select("*").eq("client_id", cid).order("measured_at", { ascending: false });
   let mHtml = "";
@@ -1754,7 +1951,8 @@ async function addCoachNutrition() {
   if (!payload["meal_name"]) return toast("اكتب اسم الوجبة", "err");
   const res = await sb.from("nutrition_plans").insert(payload);
   if (res["error"]) return toast(res["error"]["message"], "err");
-  toast("تمت إضافة الوجبة", "ok"); loadCoachClientDetails();
+  clearNutritionFields();
+  toast("تمت إضافة الوجبة بنجاح", "ok"); loadCoachClientDetails();
 }
 async function delCoachItem(tbl, id) {
   const res = await sb.from(tbl).delete().eq("id", id);
@@ -1958,11 +2156,19 @@ async function loadTraineeAll() {
     sumC += Number(n["carbs_g"] || 0);
     sumF += Number(n["fats_g"] || 0);
     if (n["is_completed"]) nutDone++;
-    nHtml += '<div class="row-item" style="align-items:flex-start"><div>' +
-      '<strong>' + esc(n["meal_name"]) + '</strong> <span class="badge badge-gold">' + esc(n["calories"]) + ' kcal</span>' +
-      '<div style="font-size:12px;color:var(--muted)">P:' + esc(n["protein_g"]) + 'g | C:' + esc(n["carbs_g"]) + 'g | F:' + esc(n["fats_g"]) + 'g</div>' +
-      (n["details"] ? '<div style="font-size:12px;margin-top:4px">' + esc(n["details"]) + '</div>' : '') +
-      '</div><button class="btn btn-sm ' + (n["is_completed"] ? "btn-success" : "btn-outline") + '" onclick="toggleTraineeNutrition(\'' + n["id"] + '\',' + (!n["is_completed"]) + ')">' + (n["is_completed"] ? (en ? "✓ Done" : "✓ تم") : (en ? "Log" : "التزمت")) + '</button></div>';
+    nHtml += '<div class="week-day-card">' +
+      '<div class="week-day-title"><span>🍽️ ' + esc(n["meal_name"]) + '</span>' +
+      '<div style="display:flex;align-items:center;gap:6px">' +
+      '<span class="badge badge-gold">' + esc(n["calories"]) + ' kcal</span>' +
+      '<button class="btn btn-sm ' + (n["is_completed"] ? "btn-success" : "btn-outline") + '" onclick="toggleTraineeNutrition(\'' + n["id"] + '\',' + (!n["is_completed"]) + ')">' + (n["is_completed"] ? (en ? "✓ Done" : "✓ تم") : (en ? "Log" : "التزمت")) + '</button>' +
+      '</div></div>' +
+      '<div class="wo-specs">' +
+      '<span class="wo-chip">' + (en ? "Protein: " : "بروتين: ") + esc(n["protein_g"]) + 'g</span>' +
+      '<span class="wo-chip">' + (en ? "Carbs: " : "كارب: ") + esc(n["carbs_g"]) + 'g</span>' +
+      '<span class="wo-chip">' + (en ? "Fats: " : "دهون: ") + esc(n["fats_g"]) + 'g</span>' +
+      '</div>' +
+      (n["details"] ? '<div style="font-size:13px;color:var(--text);margin-top:8px;line-height:1.75">' + esc(n["details"]).replace(/\n/g, "<br>") + '</div>' : '') +
+      '</div>';
   }
   document.getElementById("tr-kpi-cal").textContent = sumCal;
   document.getElementById("tr-nut-cal-badge").textContent = sumCal + " kcal";
@@ -2103,6 +2309,8 @@ window.addEventListener("DOMContentLoaded", async () => {
     navigator["serviceWorker"].register("./sw.js").catch(() => {});
   }
   renderMuscleChips();
+  renderMealSlotChips();
+  renderNutritionCats();
   applyLang();
   setTimeout(() => {
     const sp = document.getElementById("splash");
