@@ -98,6 +98,7 @@ body.light .topbar { background: rgba(245,242,235,0.92); }
   width: 100%; padding: 11px 16px; border-radius: 12px; border: none;
   font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: transform 0.15s;
 }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
 .btn:active { transform: scale(0.98); }
 .btn-gold { background: linear-gradient(135deg, var(--gold), var(--gold2)); color: #070706; }
 .btn-soft { background: var(--gold-soft); color: var(--gold); border: 1px solid var(--border); }
@@ -214,7 +215,7 @@ body.light .bottom-nav { background: rgba(255,255,255,0.96); }
 .toast {
   position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 200;
   padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.4); transition: opacity 0.25s;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.4); transition: opacity 0.25s; max-width: 90%; text-align: center;
 }
 .toast-ok { background: #14532d; color: #bbf7d0; border: 1px solid #4ade80; }
 .toast-err { background: #7f1d1d; color: #fecaca; border: 1px solid #f87171; }
@@ -334,7 +335,7 @@ body.light .bottom-nav { background: rgba(255,255,255,0.96); }
       <span data-t="logout">تسجيل الخروج</span>
     </button>
   </div>
-  <input type="file" id="avatar-file-input" accept="image/*" class="hidden" onchange="uploadAvatarFile(event)">
+  <input type="file" id="avatar-file-input" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="uploadAvatarFile(event)">
 </aside>
 
 <main class="container">
@@ -421,7 +422,7 @@ body.light .bottom-nav { background: rgba(255,255,255,0.96); }
     </div>
   </section>
 
-  <!-- COACH MANAGE (360° TRAINEE PROFILE) -->
+  <!-- COACH MANAGE -->
   <section id="view-coach-manage" class="hidden">
     <div class="card">
       <div class="card-title">
@@ -452,7 +453,6 @@ body.light .bottom-nav { background: rgba(255,255,255,0.96); }
         <button class="subtab" onclick="setManageSub('chat', this)" data-t="tabChat">المراسلة والشهادات</button>
       </div>
 
-      <!-- SUB 1: PROFILE & INBODY -->
       <div id="msub-profile">
         <div class="card">
           <div class="card-title"><span data-t="profileNotes">البيانات الأساسية والملاحظات</span></div>
@@ -479,7 +479,6 @@ body.light .bottom-nav { background: rgba(255,255,255,0.96); }
         </div>
       </div>
 
-      <!-- SUB 2: WORKOUTS -->
       <div id="msub-workouts" class="hidden">
         <div class="card">
           <div class="card-title"><span data-t="addWorkout">إضافة تمرين</span></div>
@@ -507,15 +506,14 @@ body.light .bottom-nav { background: rgba(255,255,255,0.96); }
             <input class="field" id="wk-weight" type="number" placeholder="الوزن كجم">
             <input class="field" id="wk-rest" type="number" placeholder="الراحة (ثانية)">
           </div>
-          <input class="field" id="wk-file" type="file" accept="image/*">
+          <input class="field" id="wk-file" type="file" accept="image/jpeg,image/png,image/webp">
           <input class="field" id="wk-media" type="text" placeholder="رابط صورة/فيديو تعليمي">
           <input class="field" id="wk-notes" type="text" placeholder="ملاحظة التمرين">
-          <button class="btn btn-gold" onclick="addWorkout()" data-t="add">إضافة</button>
+          <button class="btn btn-gold" id="btn-add-wk" onclick="addWorkout()" data-t="add">إضافة</button>
           <div id="coach-wk-list" style="margin-top:12px;"></div>
         </div>
       </div>
 
-      <!-- SUB 3: NUTRITION -->
       <div id="msub-nutrition" class="hidden">
         <div class="card">
           <div class="card-title"><span data-t="addMeal">إضافة وجبة تغذية</span></div>
@@ -534,7 +532,6 @@ body.light .bottom-nav { background: rgba(255,255,255,0.96); }
         </div>
       </div>
 
-      <!-- SUB 4: PROGRESS & BEFORE/AFTER -->
       <div id="msub-progress" class="hidden">
         <div class="card">
           <div class="card-title"><span data-t="weightChart">رسم تطور الوزن</span></div>
@@ -550,7 +547,6 @@ body.light .bottom-nav { background: rgba(255,255,255,0.96); }
         </div>
       </div>
 
-      <!-- SUB 5: CHAT & CERTIFICATES -->
       <div id="msub-chat" class="hidden">
         <div class="card">
           <div class="card-title"><span data-t="messaging">المراسلة المباشرة</span></div>
@@ -645,12 +641,12 @@ body.light .bottom-nav { background: rgba(255,255,255,0.96); }
         <input class="field" id="ms-fat" type="number" step="0.1" placeholder="الدهون %">
       </div>
       <label class="field-label" data-t="frontPhoto">صورة من الأمام</label>
-      <input class="field" id="ms-photo-front" type="file" accept="image/*">
+      <input class="field" id="ms-photo-front" type="file" accept="image/jpeg,image/png,image/webp">
       <label class="field-label" data-t="backPhoto">صورة من الخلف</label>
-      <input class="field" id="ms-photo-back" type="file" accept="image/*">
+      <input class="field" id="ms-photo-back" type="file" accept="image/jpeg,image/png,image/webp">
       <label class="field-label" data-t="sidePhoto">صورة من الجنب</label>
-      <input class="field" id="ms-photo-side" type="file" accept="image/*">
-      <button class="btn btn-gold" onclick="addMeasurement()" data-t="save">حفظ</button>
+      <input class="field" id="ms-photo-side" type="file" accept="image/jpeg,image/png,image/webp">
+      <button class="btn btn-gold" id="btn-save-ms" onclick="addMeasurement()" data-t="save">حفظ</button>
     </div>
     <div class="card">
       <div class="card-title"><span data-t="weightChart">تطور الوزن</span></div>
@@ -697,7 +693,7 @@ body.light .bottom-nav { background: rgba(255,255,255,0.96); }
     </div>
   </section>
 
-  <!-- CALENDAR & APPOINTMENTS (SHARED) -->
+  <!-- CALENDAR -->
   <section id="view-calendar" class="hidden">
     <div class="card">
       <div class="card-title">
@@ -831,7 +827,7 @@ function showMsg(txt, isErr) {
   box.textContent = txt;
   box.className = "toast " + (isErr ? "toast-err" : "toast-ok");
   box.classList.remove("hidden");
-  setTimeout(() => box.classList.add("hidden"), 3500);
+  setTimeout(() => box.classList.add("hidden"), 4000);
 }
 
 function hideAllViews() {
@@ -857,24 +853,79 @@ function switchAuthMode(mode) {
 
 function phoneToEmail(p) { return (p || "").replace(/\D/g, "") + "@filtar.app"; }
 
+/* Image Validation & Safe Upload */
+function validateImageFile(f) {
+  if (!f) return { ok: false, error: "لم يتم اختيار ملف" };
+  const allowed = ["image/jpeg", "image/png", "image/webp"];
+  const ftype = (f["type"] || "").toLowerCase();
+  const fname = (f["name"] || "").toLowerCase();
+  let ext = "jpg";
+  if (ftype === "image/png" || fname.slice(-4) === ".png") ext = "png";
+  else if (ftype === "image/webp" || fname.slice(-5) === ".webp") ext = "webp";
+  else if (ftype === "image/jpeg" || fname.slice(-4) === ".jpg" || fname.slice(-5) === ".jpeg") ext = "jpg";
+  else if (allowed.indexOf(ftype) === -1) return { ok: false, error: "صيغة الصورة غير مدعومة (المسموح: JPG, PNG, WEBP)" };
+
+  const maxBytes = 5 * 1024 * 1024;
+  if (f["size"] > maxBytes) return { ok: false, error: "حجم الصورة كبير جداً (الحد الأقصى 5 ميجابايت)" };
+  return { ok: true, ext: ext, contentType: ftype || ("image/" + ext) };
+}
+
+async function uploadImageSafe(bucket, pathPrefix, file) {
+  const v = validateImageFile(file);
+  if (!v["ok"]) return { ok: false, error: v["error"] };
+  const path = pathPrefix + new Date().getTime() + "." + v["ext"];
+  try {
+    const up = await sb["storage"]["from"](bucket)["upload"](path, file, { contentType: v["contentType"], upsert: true });
+    if (up["error"]) return { ok: false, error: up["error"]["message"] || "فشل رفع الصورة" };
+    return { ok: true, path: path };
+  } catch (err) {
+    return { ok: false, error: "خطأ اتصال أثناء رفع الصورة" };
+  }
+}
+
+/* Auth & Join Requests */
 async function submitAuth() {
-  const phone = document.getElementById("auth-phone").value.trim();
+  const btn = document.getElementById("auth-submit-btn");
+  const rawPhone = document.getElementById("auth-phone").value.trim();
+  const digits = rawPhone.replace(/\D/g, "");
   const pass = document.getElementById("auth-pass").value.trim();
   const name = document.getElementById("auth-name").value.trim();
-  if (!phone || pass.length < 6) return showMsg("أدخل رقم الجوال وكلمة مرور 6 أحرف+", true);
-  const email = phoneToEmail(phone);
-  if (authMode === "register") {
-    if (!name) return showMsg("أدخل الاسم الكامل", true);
-    const res = await sb["auth"]["signUp"]({ email, password: pass });
-    if (res["error"]) return showMsg(res["error"]["message"], true);
-    const u = res["data"]["user"];
-    if (u) await sb["from"]("clients")["insert"]({ auth_id: u["id"], full_name: name, phone: phone.replace(/\D/g,""), role: "trainee", status: "pending" });
-    showMsg("تم إنشاء الحساب بنجاح");
-  } else {
-    const res = await sb["auth"]["signInWithPassword"]({ email, password: pass });
-    if (res["error"]) return showMsg(res["error"]["message"], true);
+  if (digits.length < 9 || pass.length < 6) return showMsg("أدخل رقم جوال صحيح وكلمة مرور 6 أحرف+", true);
+
+  btn.disabled = true;
+  btn.textContent = "جاري التنفيذ...";
+  try {
+    const email = phoneToEmail(digits);
+    if (authMode === "register") {
+      if (!name) { return showMsg("أدخل الاسم الكامل", true); }
+      const res = await sb["auth"]["signUp"]({
+        email: email,
+        password: pass,
+        options: { data: { full_name: name, phone: digits } }
+      });
+      if (res["error"]) return showMsg("تعذر إنشاء الحساب: " + res["error"]["message"], true);
+      const u = res["data"] ? res["data"]["user"] : null;
+      if (!u) return showMsg("تعذر التحقق من بيانات المستخدم بعد التسجيل", true);
+
+      const exRes = await sb["from"]("clients")["select"]("id")["eq"]("auth_id", u["id"])["maybeSingle"]();
+      if (!exRes["data"]) {
+        const insRes = await sb["from"]("clients")["insert"]({
+          auth_id: u["id"], full_name: name, phone: digits, role: "trainee", status: "pending"
+        });
+        if (insRes["error"]) return showMsg("تم إنشاء الحساب لكن فشل إرسال طلب الانضمام: " + insRes["error"]["message"], true);
+      }
+      showMsg("تم إرسال طلب الانضمام للمدرب بنجاح");
+    } else {
+      const res = await sb["auth"]["signInWithPassword"]({ email: email, password: pass });
+      if (res["error"]) return showMsg("فشل الدخول: تأكد من رقم الجوال وكلمة المرور", true);
+    }
+    await initSession();
+  } catch (err) {
+    showMsg("حدث خطأ في الاتصال بالخادم", true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = authMode === "register" ? t("register") : t("login");
   }
-  await initSession();
 }
 
 async function logoutUser() {
@@ -885,50 +936,63 @@ async function logoutUser() {
 }
 
 async function initSession() {
-  const res = await sb["auth"]["getSession"]();
-  const sess = res["data"]["session"];
-  if (!sess) {
-    hideAllViews();
-    document.getElementById("view-auth").classList.remove("hidden");
-    document.getElementById("bottom-nav").classList.add("hidden");
-    document.getElementById("drawer-logout").classList.add("hidden");
-    document.getElementById("btn-change-avatar").classList.add("hidden");
-    document.getElementById("drawer-name").textContent = "FILTAR FITNESS";
-    document.getElementById("drawer-role").textContent = "Guest";
-    document.getElementById("drawer-avatar").src = LOGO_URL;
-    return;
-  }
-  currentUser = sess["user"];
-  const cRes = await sb["from"]("clients")["select"]("*")["eq"]("auth_id", currentUser["id"])["maybeSingle"]();
-  currentClient = cRes["data"];
-  document.getElementById("drawer-logout").classList.remove("hidden");
-  document.getElementById("btn-change-avatar").classList.remove("hidden");
+  try {
+    const res = await sb["auth"]["getSession"]();
+    const sess = res["data"] ? res["data"]["session"] : null;
+    if (!sess) {
+      hideAllViews();
+      document.getElementById("view-auth").classList.remove("hidden");
+      document.getElementById("bottom-nav").classList.add("hidden");
+      document.getElementById("drawer-logout").classList.add("hidden");
+      document.getElementById("btn-change-avatar").classList.add("hidden");
+      document.getElementById("drawer-name").textContent = "FILTAR FITNESS";
+      document.getElementById("drawer-role").textContent = "Guest";
+      document.getElementById("drawer-avatar").src = LOGO_URL;
+      return;
+    }
+    currentUser = sess["user"];
+    let cRes = await sb["from"]("clients")["select"]("*")["eq"]("auth_id", currentUser["id"])["maybeSingle"]();
+    if (!cRes["data"] && !cRes["error"]) {
+      const meta = currentUser["user_metadata"] || {};
+      const fallbackPhone = (meta["phone"] || (currentUser["email"] || "").split("@")[0] || "").replace(/\D/g, "");
+      const fallbackName = meta["full_name"] || ("متدرب " + fallbackPhone);
+      const healRes = await sb["from"]("clients")["insert"]({
+        auth_id: currentUser["id"], full_name: fallbackName, phone: fallbackPhone, role: "trainee", status: "pending"
+      })["select"]("*")["maybeSingle"]();
+      if (!healRes["error"]) cRes = healRes;
+    }
+    currentClient = cRes["data"];
+    document.getElementById("drawer-logout").classList.remove("hidden");
+    document.getElementById("btn-change-avatar").classList.remove("hidden");
 
-  if (!currentClient || currentClient["status"] !== "approved") {
-    hideAllViews();
-    document.getElementById("view-pending").classList.remove("hidden");
-    document.getElementById("bottom-nav").classList.add("hidden");
-    document.getElementById("drawer-name").textContent = currentClient ? currentClient["full_name"] : "...";
-    document.getElementById("drawer-role").textContent = t("pendingTitle");
-    document.getElementById("drawer-avatar").src = (currentClient && currentClient["avatar_url"]) ? currentClient["avatar_url"] : LOGO_URL;
-    return;
-  }
+    if (!currentClient || currentClient["status"] !== "approved") {
+      hideAllViews();
+      document.getElementById("view-pending").classList.remove("hidden");
+      document.getElementById("bottom-nav").classList.add("hidden");
+      document.getElementById("drawer-name").textContent = currentClient ? currentClient["full_name"] : "...";
+      document.getElementById("drawer-role").textContent = t("pendingTitle");
+      document.getElementById("drawer-avatar").src = (currentClient && currentClient["avatar_url"]) ? currentClient["avatar_url"] : LOGO_URL;
+      return;
+    }
 
-  const av = currentClient["avatar_url"] || LOGO_URL;
-  document.getElementById("drawer-name").textContent = currentClient["full_name"];
-  document.getElementById("drawer-role").textContent = currentClient["role"] === "coach" ? t("coachBadge") : "نشط";
-  document.getElementById("drawer-avatar").src = av;
-  document.getElementById("bottom-nav").classList.remove("hidden");
-  renderShortcutsAndNav();
+    const av = currentClient["avatar_url"] || LOGO_URL;
+    document.getElementById("drawer-name").textContent = currentClient["full_name"];
+    document.getElementById("drawer-role").textContent = currentClient["role"] === "coach" ? t("coachBadge") : "نشط";
+    document.getElementById("drawer-avatar").src = av;
+    document.getElementById("bottom-nav").classList.remove("hidden");
+    renderShortcutsAndNav();
 
-  if (currentClient["role"] === "coach") {
-    document.getElementById("coach-name").textContent = currentClient["full_name"];
-    document.getElementById("coach-avatar").src = av;
-    await setCoachTab("home");
-  } else {
-    document.getElementById("tr-name").textContent = currentClient["full_name"];
-    document.getElementById("tr-avatar").src = av;
-    await setTraineeTab("home");
+    if (currentClient["role"] === "coach") {
+      document.getElementById("coach-name").textContent = currentClient["full_name"];
+      document.getElementById("coach-avatar").src = av;
+      await setCoachTab("home");
+    } else {
+      document.getElementById("tr-name").textContent = currentClient["full_name"];
+      document.getElementById("tr-avatar").src = av;
+      await setTraineeTab("home");
+    }
+  } catch (err) {
+    showMsg("تعذر تحميل الجلسة، تحقق من الإنترنت", true);
   }
 }
 
@@ -975,6 +1039,7 @@ function renderShortcutsAndNav() {
 }
 
 async function setCoachTab(tab) {
+  if (!currentClient || currentClient["role"] !== "coach") return;
   hideAllViews();
   const btns = document.querySelectorAll(".nav-item");
   for (const b of btns) b.classList.remove("active");
@@ -1050,7 +1115,6 @@ async function loadCoachDashboard() {
   document.getElementById("coach-trainee-select").innerHTML = selHtml || `<option value="">--</option>`;
   filterCoachTrainees();
 
-  // Revenue Chart
   const revKeys = Object.keys(revBuckets).slice(-6);
   let maxR = 1;
   for (const k of revKeys) if (revBuckets[k] > maxR) maxR = revBuckets[k];
@@ -1061,7 +1125,6 @@ async function loadCoachDashboard() {
   }
   document.getElementById("coach-rev-chart").innerHTML = chHtml || `<p style="color:var(--muted);font-size:12px;">لا توجد إيرادات مسجلة بعد</p>`;
 
-  // Alerts & Appointments
   let alHtml = "";
   if (pendCount > 0) alHtml += `<div class="item-box"><span>يوجد <strong>${pendCount}</strong> طلب انضمام بانتظار الموافقة</span><span class="badge badge-wait">جديد</span></div>`;
   if (pendSubCount > 0) alHtml += `<div class="item-box"><span>يوجد <strong>${pendSubCount}</strong> دفعة اشتراك بانتظار المراجعة</span><span class="badge badge-wait">معلق</span></div>`;
@@ -1094,7 +1157,8 @@ function filterCoachTrainees() {
 }
 
 async function updateClientStatus(cid, st) {
-  await sb["from"]("clients")["update"]({ status: st })["eq"]("id", cid);
+  const res = await sb["from"]("clients")["update"]({ status: st })["eq"]("id", cid);
+  if (res["error"]) return showMsg("تعذر تحديث الحالة: " + res["error"]["message"], true);
   showMsg("تم تحديث الحالة");
   await loadCoachDashboard();
 }
@@ -1118,7 +1182,7 @@ function presetSvg(code) {
 function renderMediaThumb(url) {
   if (!url) return presetSvg("arms");
   if (url.indexOf("preset:") === 0) return presetSvg(url);
-  if (url.indexOf("http") === 0) return `<img src="${url}" alt="ex">`;
+  if (url.indexOf("http") === 0) return `<img src="${url}" alt="ex" onerror="this.style.display='none'">`;
   return presetSvg("arms");
 }
 
@@ -1133,13 +1197,17 @@ function applyWorkoutPreset() {
 async function getProgressImgUrl(path) {
   if (!path) return "";
   if (path.indexOf("http") === 0) return path;
-  const sRes = await sb["storage"]["from"]("progress-photos")["createSignedUrl"](path, 3600);
-  if (sRes["error"] || !sRes["data"]) return "";
-  return sRes["data"]["signedUrl"] || "";
+  try {
+    const sRes = await sb["storage"]["from"]("progress-photos")["createSignedUrl"](path, 3600);
+    if (sRes["error"] || !sRes["data"]) return "";
+    return sRes["data"]["signedUrl"] || "";
+  } catch (err) {
+    return "";
+  }
 }
 
 function buildPhotoSlot(label, url) {
-  if (url) return `<div class="ms-slot"><span class="ms-slot-label">${label}</span><a href="${url}" target="_blank" class="ms-slot-box"><img src="${url}" alt="${label}"></a></div>`;
+  if (url) return `<div class="ms-slot"><span class="ms-slot-label">${label}</span><a href="${url}" target="_blank" class="ms-slot-box"><img src="${url}" alt="${label}" onerror="this.parentElement.textContent='تعذر تحميل الصورة'"></a></div>`;
   return `<div class="ms-slot"><span class="ms-slot-label">${label}</span><div class="ms-slot-box">${t("noPhoto")}</div></div>`;
 }
 
@@ -1271,7 +1339,7 @@ async function loadSelectedTraineeData() {
 
 async function saveClientProfile() {
   const cid = document.getElementById("coach-trainee-select").value;
-  await sb["from"]("client_profiles")["upsert"]({
+  const res = await sb["from"]("client_profiles")["upsert"]({
     client_id: cid,
     age: parseInt(document.getElementById("cp-age").value) || null,
     height_cm: parseFloat(document.getElementById("cp-height").value) || null,
@@ -1284,55 +1352,75 @@ async function saveClientProfile() {
     bmr_kcal: parseInt(document.getElementById("cp-bmr").value) || null,
     notes: document.getElementById("cp-notes").value
   });
+  if (res["error"]) return showMsg("فشل حفظ الملف: " + res["error"]["message"], true);
   showMsg("تم حفظ الملف و InBody");
 }
 
 async function addWorkout() {
+  const btn = document.getElementById("btn-add-wk");
   const cid = document.getElementById("coach-trainee-select").value;
-  let media = document.getElementById("wk-media").value.trim();
-  const fileEl = document.getElementById("wk-file");
-  if (fileEl.files && fileEl.files[0]) {
-    const path = cid + "/" + new Date().getTime() + ".jpg";
-    const up = await sb["storage"]["from"]("exercise-media")["upload"](path, fileEl.files[0], { upsert: true });
-    if (!up["error"]) {
-      const pub = sb["storage"]["from"]("exercise-media")["getPublicUrl"](path);
+  const exName = document.getElementById("wk-name").value.trim();
+  if (!cid || !exName) return showMsg("أدخل اسم التمرين", true);
+
+  btn.disabled = true; btn.textContent = "جاري الحفظ...";
+  try {
+    let media = document.getElementById("wk-media").value.trim();
+    const fileEl = document.getElementById("wk-file");
+    if (fileEl.files && fileEl.files[0]) {
+      const up = await uploadImageSafe("exercise-media", cid + "/", fileEl.files[0]);
+      if (!up["ok"]) return showMsg(up["error"], true);
+      const pub = sb["storage"]["from"]("exercise-media")["getPublicUrl"](up["path"]);
       media = pub["data"]["publicUrl"];
     }
+    const res = await sb["from"]("workout_plans")["insert"]({
+      client_id: cid,
+      day_name: document.getElementById("wk-day").value.trim() || "Day 1",
+      exercise_name: exName,
+      sets: parseInt(document.getElementById("wk-sets").value) || 3,
+      reps: document.getElementById("wk-reps").value.trim() || "12",
+      weight_kg: parseFloat(document.getElementById("wk-weight").value) || 0,
+      rest_sec: parseInt(document.getElementById("wk-rest").value) || 60,
+      media_url: media,
+      notes: document.getElementById("wk-notes").value.trim()
+    });
+    if (res["error"]) return showMsg("فشل حفظ التمرين: " + res["error"]["message"], true);
+    fileEl.value = "";
+    showMsg("تمت إضافة التمرين");
+    await loadSelectedTraineeData();
+  } finally {
+    btn.disabled = false; btn.textContent = t("add");
   }
-  await sb["from"]("workout_plans")["insert"]({
-    client_id: cid,
-    day_name: document.getElementById("wk-day").value.trim() || "Day 1",
-    exercise_name: document.getElementById("wk-name").value.trim(),
-    sets: parseInt(document.getElementById("wk-sets").value) || 3,
-    reps: document.getElementById("wk-reps").value.trim() || "12",
-    weight_kg: parseFloat(document.getElementById("wk-weight").value) || 0,
-    rest_sec: parseInt(document.getElementById("wk-rest").value) || 60,
-    media_url: media,
-    notes: document.getElementById("wk-notes").value.trim()
-  });
-  fileEl.value = "";
-  showMsg("تمت إضافة التمرين");
+}
+
+async function deleteWorkout(wid) {
+  const res = await sb["from"]("workout_plans")["delete"]()["eq"]("id", wid);
+  if (res["error"]) return showMsg("فشل الحذف: " + res["error"]["message"], true);
   await loadSelectedTraineeData();
 }
 
-async function deleteWorkout(wid) { await sb["from"]("workout_plans")["delete"]()["eq"]("id", wid); await loadSelectedTraineeData(); }
-
 async function addMeal() {
   const cid = document.getElementById("coach-trainee-select").value;
-  await sb["from"]("nutrition_plans")["insert"]({
+  const title = document.getElementById("nt-title").value.trim();
+  if (!cid || !title) return showMsg("أدخل اسم الوجبة", true);
+  const res = await sb["from"]("nutrition_plans")["insert"]({
     client_id: cid,
-    meal_title: document.getElementById("nt-title").value.trim(),
+    meal_title: title,
     calories: parseInt(document.getElementById("nt-cal").value) || 0,
     protein_g: parseInt(document.getElementById("nt-pro").value) || 0,
     carbs_g: parseInt(document.getElementById("nt-carb").value) || 0,
     fats_g: parseInt(document.getElementById("nt-fat").value) || 0,
     details: document.getElementById("nt-details").value.trim()
   });
+  if (res["error"]) return showMsg("فشل إضافة الوجبة: " + res["error"]["message"], true);
   showMsg("تمت إضافة الوجبة");
   await loadSelectedTraineeData();
 }
 
-async function deleteMeal(nid) { await sb["from"]("nutrition_plans")["delete"]()["eq"]("id", nid); await loadSelectedTraineeData(); }
+async function deleteMeal(nid) {
+  const res = await sb["from"]("nutrition_plans")["delete"]()["eq"]("id", nid);
+  if (res["error"]) return showMsg("فشل الحذف: " + res["error"]["message"], true);
+  await loadSelectedTraineeData();
+}
 
 async function loadCoachSubs() {
   const res = await sb["from"]("subscriptions")["select"]("*, clients(full_name, phone)")["order"]("created_at", { ascending: false });
@@ -1352,7 +1440,8 @@ async function loadCoachSubs() {
 }
 
 async function approveSub(sid) {
-  await sb["from"]("subscriptions")["update"]({ payment_status: "paid" })["eq"]("id", sid);
+  const res = await sb["from"]("subscriptions")["update"]({ payment_status: "paid" })["eq"]("id", sid);
+  if (res["error"]) return showMsg("فشل اعتماد الدفعة: " + res["error"]["message"], true);
   showMsg("تم اعتماد الدفعة");
   await loadCoachSubs();
 }
@@ -1433,28 +1522,42 @@ async function toggleMealDone(nid, val) {
 
 async function uploadProgressPhoto(inputId, tag) {
   const fEl = document.getElementById(inputId);
-  if (!fEl || !fEl.files || !fEl.files[0]) return null;
-  const path = currentUser["id"] + "/" + tag + "_" + new Date().getTime() + ".jpg";
-  const up = await sb["storage"]["from"]("progress-photos")["upload"](path, fEl.files[0]);
-  fEl.value = "";
-  if (up["error"]) return null;
-  return path;
+  if (!fEl || !fEl.files || !fEl.files[0]) return { ok: true, path: null };
+  return await uploadImageSafe("progress-photos", currentUser["id"] + "/" + tag + "_", fEl.files[0]);
 }
 
 async function addMeasurement() {
-  const cid = currentClient["id"];
-  const frontPath = await uploadProgressPhoto("ms-photo-front", "front");
-  const backPath = await uploadProgressPhoto("ms-photo-back", "back");
-  const sidePath = await uploadProgressPhoto("ms-photo-side", "side");
-  await sb["from"]("measurements")["insert"]({
-    client_id: cid,
-    weight_kg: parseFloat(document.getElementById("ms-wt").value) || null,
-    waist_cm: parseFloat(document.getElementById("ms-waist").value) || null,
-    body_fat_pct: parseFloat(document.getElementById("ms-fat").value) || null,
-    photo_url: frontPath, photo_back_url: backPath, photo_side_url: sidePath
-  });
-  showMsg("تم حفظ القياس والصور");
-  await loadTraineeMeasurements();
+  const btn = document.getElementById("btn-save-ms");
+  const wt = parseFloat(document.getElementById("ms-wt").value) || null;
+  const waist = parseFloat(document.getElementById("ms-waist").value) || null;
+  const fat = parseFloat(document.getElementById("ms-fat").value) || null;
+  const hasFiles = (document.getElementById("ms-photo-front").files[0] || document.getElementById("ms-photo-back").files[0] || document.getElementById("ms-photo-side").files[0]);
+  if (!wt && !waist && !fat && !hasFiles) return showMsg("أدخل قياساً أو اختر صورة واحدة على الأقل", true);
+
+  btn.disabled = true; btn.textContent = "جاري الرفع والحفظ...";
+  try {
+    const fRes = await uploadProgressPhoto("ms-photo-front", "front");
+    if (!fRes["ok"]) return showMsg("صورة الأمام: " + fRes["error"], true);
+    const bRes = await uploadProgressPhoto("ms-photo-back", "back");
+    if (!bRes["ok"]) return showMsg("صورة الخلف: " + bRes["error"], true);
+    const sRes = await uploadProgressPhoto("ms-photo-side", "side");
+    if (!sRes["ok"]) return showMsg("صورة الجنب: " + sRes["error"], true);
+
+    const insRes = await sb["from"]("measurements")["insert"]({
+      client_id: currentClient["id"],
+      weight_kg: wt, waist_cm: waist, body_fat_pct: fat,
+      photo_url: fRes["path"], photo_back_url: bRes["path"], photo_side_url: sRes["path"]
+    });
+    if (insRes["error"]) return showMsg("فشل حفظ القياس: " + insRes["error"]["message"], true);
+
+    document.getElementById("ms-photo-front").value = "";
+    document.getElementById("ms-photo-back").value = "";
+    document.getElementById("ms-photo-side").value = "";
+    showMsg("تم حفظ القياس والصور بنجاح");
+    await loadTraineeMeasurements();
+  } finally {
+    btn.disabled = false; btn.textContent = t("save");
+  }
 }
 
 async function loadTraineeMeasurements() {
@@ -1482,7 +1585,8 @@ async function sendChatMessage(role) {
   const inp = document.getElementById(role === "coach" ? "coach-chat-input" : "tr-chat-input");
   const txt = inp.value.trim();
   if (!txt || !cid) return;
-  await sb["from"]("messages")["insert"]({ client_id: cid, sender_role: role, body: txt });
+  const res = await sb["from"]("messages")["insert"]({ client_id: cid, sender_role: role, body: txt });
+  if (res["error"]) return showMsg("فشل إرسال الرسالة: " + res["error"]["message"], true);
   inp.value = "";
   await loadChatMessages(cid, role === "coach" ? "coach-chat-box" : "tr-chat-box");
 }
@@ -1492,7 +1596,8 @@ async function awardCertificate() {
   const title = document.getElementById("ach-title").value.trim();
   const desc = document.getElementById("ach-desc").value.trim();
   if (!cid || !title) return showMsg("أدخل عنوان الشهادة", true);
-  await sb["from"]("achievements")["insert"]({ client_id: cid, title: title, description: desc });
+  const res = await sb["from"]("achievements")["insert"]({ client_id: cid, title: title, description: desc });
+  if (res["error"]) return showMsg("فشل منح الشهادة: " + res["error"]["message"], true);
   document.getElementById("ach-title").value = ""; document.getElementById("ach-desc").value = "";
   showMsg("تم منح الشهادة");
   await loadCertificates(cid, "coach-ach-list");
@@ -1537,7 +1642,7 @@ async function exportTraineePdf() {
 }
 
 async function submitSubscription() {
-  await sb["from"]("subscriptions")["insert"]({
+  const res = await sb["from"]("subscriptions")["insert"]({
     client_id: currentClient["id"],
     plan_name: document.getElementById("sub-plan").value,
     amount_sar: parseFloat(document.getElementById("sub-amount").value) || 0,
@@ -1545,6 +1650,7 @@ async function submitSubscription() {
     receipt_note: document.getElementById("sub-note").value.trim(),
     payment_status: "pending"
   });
+  if (res["error"]) return showMsg("فشل إرسال الطلب: " + res["error"]["message"], true);
   showMsg("تم إرسال الطلب للمدرب");
   await loadTraineeSubs();
 }
@@ -1561,18 +1667,24 @@ async function loadTraineeSubs() {
 function triggerAvatarUpload() { document.getElementById("avatar-file-input").click(); }
 
 async function uploadAvatarFile(e) {
-  if (!e.target.files || !e.target.files[0] || !currentUser) return;
-  const path = currentUser["id"] + "/avatar_" + new Date().getTime() + ".jpg";
-  const up = await sb["storage"]["from"]("avatars")["upload"](path, e.target.files[0], { upsert: true });
-  if (up["error"]) return showMsg(up["error"]["message"], true);
-  const pub = sb["storage"]["from"]("avatars")["getPublicUrl"](path);
-  const url = pub["data"]["publicUrl"];
-  await sb["rpc"]("update_my_avatar", { new_url: url });
-  currentClient["avatar_url"] = url;
-  document.getElementById("drawer-avatar").src = url;
-  if (document.getElementById("coach-avatar")) document.getElementById("coach-avatar").src = url;
-  if (document.getElementById("tr-avatar")) document.getElementById("tr-avatar").src = url;
-  showMsg("تم تحديث الصورة الشخصية");
+  const f = (e["target"]["files"] && e["target"]["files"][0]) ? e["target"]["files"][0] : null;
+  if (!f || !currentUser) return;
+  showMsg("جاري رفع الصورة الشخصية...");
+  try {
+    const up = await uploadImageSafe("avatars", currentUser["id"] + "/avatar_", f);
+    if (!up["ok"]) return showMsg(up["error"], true);
+    const pub = sb["storage"]["from"]("avatars")["getPublicUrl"](up["path"]);
+    const url = pub["data"]["publicUrl"];
+    const rpcRes = await sb["rpc"]("update_my_avatar", { new_url: url });
+    if (rpcRes["error"]) return showMsg("فشل تحديث رابط الصورة: " + rpcRes["error"]["message"], true);
+    currentClient["avatar_url"] = url;
+    document.getElementById("drawer-avatar").src = url;
+    if (document.getElementById("coach-avatar")) document.getElementById("coach-avatar").src = url;
+    if (document.getElementById("tr-avatar")) document.getElementById("tr-avatar").src = url;
+    showMsg("تم تحديث الصورة الشخصية بنجاح");
+  } finally {
+    e["target"]["value"] = "";
+  }
 }
 
 async function loadCalendarData() {
@@ -1603,7 +1715,8 @@ async function addAppointment() {
   const dt = document.getElementById("appt-date").value;
   const tm = document.getElementById("appt-time").value;
   if (!cid || !title || !dt) return showMsg("أكمل بيانات الموعد", true);
-  await sb["from"]("appointments")["insert"]({ client_id: cid, title: title, appt_date: dt, appt_time: tm });
+  const res = await sb["from"]("appointments")["insert"]({ client_id: cid, title: title, appt_date: dt, appt_time: tm });
+  if (res["error"]) return showMsg("فشل إضافة الموعد: " + res["error"]["message"], true);
   document.getElementById("appt-title").value = "";
   showMsg("تمت إضافة الموعد");
   await loadCalendarData();
