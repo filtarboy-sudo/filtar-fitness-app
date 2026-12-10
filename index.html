@@ -729,7 +729,7 @@ async function handleRegister() {
   if (res["error"]) { btn.disabled = false; return toast(res["error"]["message"], "err"); }
   const u = res["data"]["user"];
   if (u) {
-    await sb.from("clients").upsert({ id: u["id"], full_name: fullName, phone: phone, role: "client", status: "pending" }, { onConflict: "id" });
+    await sb.from("clients").insert({ auth_id: u["id"], full_name: fullName, phone: phone, role: "client", status: "pending" });
   }
   btn.disabled = false;
   toast("تم إنشاء الحساب بنجاح", "ok");
@@ -760,16 +760,16 @@ async function initSession() {
   if (!sess) { hideAllViews(); document.getElementById("view-auth").classList.remove("hidden"); return; }
   currentUser = sess["user"];
 
-  let cRes = await sb.from("clients").select("*").eq("id", currentUser["id"]).maybeSingle();
+  let cRes = await sb.from("clients").select("*").eq("auth_id", currentUser["id"]).maybeSingle();
   if (cRes["error"]) {
     return toast("خطأ قراءة الحساب: " + cRes["error"]["message"], "err");
   }
   if (!cRes["data"]) {
     const meta = currentUser["user_metadata"] || {};
-    cRes = await sb.from("clients").upsert({
-      id: currentUser["id"], full_name: meta["full_name"] || "متدرب جديد",
+    cRes = await sb.from("clients").insert({
+      auth_id: currentUser["id"], full_name: meta["full_name"] || "متدرب جديد",
       phone: meta["phone"] || "", role: "client", status: "pending"
-    }, { onConflict: "id" }).select().single();
+    }).select().single();
     if (cRes["error"]) return toast("خطأ إنشاء ملف الحساب: " + cRes["error"]["message"], "err");
   }
   currentClient = cRes["data"];
