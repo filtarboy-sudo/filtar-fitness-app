@@ -270,7 +270,7 @@ body.light-mode .drawer-item { background: #f8f5ee; }
     <img src="https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png" alt="Logo">
     <div>
       <div class="brand-title">FILTAR FITNESS</div>
-      <div class="brand-sub" id="topbar-role-lbl">التدريب الشخصي الاحترافي</div>
+      <div class="brand-sub" id="topbar-role-lbl">اصنع نسختك الأقوى</div>
     </div>
   </div>
   <button class="icon-btn" onclick="openDrawer()" aria-label="Menu">☰</button>
@@ -697,6 +697,14 @@ function applyLang() {
   const en = currentLang === "en";
   document.documentElement.lang = en ? "en" : "ar";
   document.documentElement.dir = en ? "ltr" : "rtl";
+  if (currentClient) {
+    const isCoach = currentClient["role"] === "coach";
+    document.getElementById("topbar-role-lbl").textContent = isCoach
+      ? (en ? "Coach Dashboard" : "لوحة تحكم المدرب")
+      : (en ? "Build Your Strongest Self" : "اصنع نسختك الأقوى");
+  } else {
+    document.getElementById("topbar-role-lbl").textContent = en ? "Build Your Strongest Self" : "اصنع نسختك الأقوى";
+  }
   const pairs = [
     ["lbl-sec-info", en ? "Account & Info" : "الحساب والمعلومات"],
     ["lbl-d-personal", en ? "👤 Personal Info" : "👤 المعلومات الشخصية"],
@@ -911,7 +919,7 @@ async function initSession() {
     document.getElementById("nav-trainee").classList.add("hidden");
     document.getElementById("view-pending").classList.remove("hidden");
   } else {
-    document.getElementById("topbar-role-lbl").textContent = currentLang === "en" ? "Trainee Portal" : "واجهة المتدرب";
+    document.getElementById("topbar-role-lbl").textContent = currentLang === "en" ? "Build Your Strongest Self" : "اصنع نسختك الأقوى";
     document.getElementById("nav-coach").classList.add("hidden");
     document.getElementById("nav-trainee").classList.remove("hidden");
     trNav("home");
