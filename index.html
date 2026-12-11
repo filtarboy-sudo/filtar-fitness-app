@@ -1790,34 +1790,48 @@ async function initSession() {
   applyLang();
 }
 
-function convertImageToJpeg(file) {
+function drawSourceToJpegBlob(srcObj, w, h) {
+  return new Promise((resolve) => {
+    try {
+      const maxDim = 1400;
+      let nw = w || 1000;
+      let nh = h || 1000;
+      if (nw > maxDim || nh > maxDim) {
+        if (nw >= nh) { nh = Math.round((nh * maxDim) / nw); nw = maxDim; }
+        else { nw = Math.round((nw * maxDim) / nh); nh = maxDim; }
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = nw;
+      canvas.height = nh;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(srcObj, 0, 0, nw, nh);
+      canvas.toBlob((blob) => {
+        if (blob) resolve({ blob: blob, ext: "jpg", mime: "image/jpeg" });
+        else resolve(null);
+      }, "image/jpeg", 0.85);
+    } catch (e) {
+      resolve(null);
+    }
+  });
+}
+
+async function convertImageToJpeg(file) {
+  if (typeof createImageBitmap === "function") {
+    try {
+      const bmp = await createImageBitmap(file);
+      const res = await drawSourceToJpegBlob(bmp, bmp["width"], bmp["height"]);
+      if (bmp["close"]) bmp["close"]();
+      if (res) return res;
+    } catch (e) {}
+  }
   return new Promise((resolve) => {
     try {
       const objUrl = URL.createObjectURL(file);
       const img = new Image();
-      img.onload = () => {
-        try {
-          const maxDim = 1400;
-          let w = img["naturalWidth"] || img["width"] || 1000;
-          let h = img["naturalHeight"] || img["height"] || 1000;
-          if (w > maxDim || h > maxDim) {
-            if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-            else { w = Math.round((w * maxDim) / h); h = maxDim; }
-          }
-          const canvas = document.createElement("canvas");
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, w, h);
-          canvas.toBlob((blob) => {
-            URL.revokeObjectURL(objUrl);
-            if (blob) resolve({ blob: blob, ext: "jpg", mime: "image/jpeg" });
-            else resolve(null);
-          }, "image/jpeg", 0.85);
-        } catch (e) {
-          URL.revokeObjectURL(objUrl);
-          resolve(null);
-        }
+      img.onload = async () => {
+        const res = await drawSourceToJpegBlob(img, img["naturalWidth"] || img["width"], img["naturalHeight"] || img["height"]);
+        URL.revokeObjectURL(objUrl);
+        resolve(res);
       };
       img.onerror = () => { URL.revokeObjectURL(objUrl); resolve(null); };
       img.src = objUrl;
@@ -1860,23 +1874,42 @@ async function getSignedPhotoUrl(path) {
   return "";
 }
 
+function showPhotoFallbackBox(imgEl, msg) {
+  imgEl.style.display = "none";
+  const fb = document.createElement("div");
+  fb.style.cssText = "height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;padding:6px;line-height:1.4";
+  fb.textContent = msg;
+  imgEl.parentElement.insertBefore(fb, imgEl);
+}
+
 async function retryPhotoLoad(imgEl, rawPath) {
-  if (!imgEl || !rawPath || imgEl.getAttribute("data-retried") === "1") return;
-  imgEl.setAttribute("data-retried", "1");
+  if (!imgEl || !rawPath) return;
+  const step = imgEl.getAttribute("data-retry-step") || "";
+  if (step === "1") {
+    const errInfo = imgEl.getAttribute("data-err") || "صيغة الصورة غير مدعومة في المتصفح";
+    showPhotoFallbackBox(imgEl, errInfo);
+    return;
+  }
+  imgEl.setAttribute("data-retry-step", "1");
   try {
     if (!rawPath.startsWith("http")) {
       const d = await sb.storage.from("progress-photos").download(rawPath);
+      if (d["error"]) {
+        showPhotoFallbackBox(imgEl, "خطأ: " + d["error"]["message"]);
+        return;
+      }
       if (d["data"]) {
+        const bType = d["data"]["type"] || "غير معروف";
+        imgEl.setAttribute("data-err", "تعذر عرض الصورة (" + bType + ")");
         imgEl.src = URL.createObjectURL(d["data"]);
         return;
       }
     }
-  } catch (e) {}
-  imgEl.style.display = "none";
-  const fb = document.createElement("div");
-  fb.style.cssText = "height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;padding:6px";
-  fb.textContent = "تعذر عرض الصورة";
-  imgEl.parentElement.insertBefore(fb, imgEl);
+  } catch (e) {
+    showPhotoFallbackBox(imgEl, "خطأ تحميل: " + (e["message"] || ""));
+    return;
+  }
+  showPhotoFallbackBox(imgEl, "تعذر عرض الصورة");
 }
 
 function openPhotoPreview(url, title) {
