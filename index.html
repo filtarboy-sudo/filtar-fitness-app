@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>const SUPABASE_URL = "https://quexjqnlylgkfysgtvoj.supabase.co"; const SUPABASE_KEY = "sb_publishable_8Sh4_DwWZaviHJ3df_be6w_oiaaHpiV";</script>
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#060605">
 <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png">
@@ -1798,7 +1799,7 @@ function drawSourceToJpegBlob(srcObj, w, h) {
       let nh = h || 1000;
       if (nw > maxDim || nh > maxDim) {
         if (nw >= nh) { nh = Math.round((nh * maxDim) / nw); nw = maxDim; }
-        else { nw = Math.round((nw * maxDim) / nh); nh = maxDim; }
+        else { nw = Math.round((nw * maxDim) / h); nh = maxDim; }
       }
       const canvas = document.createElement("canvas");
       canvas.width = nw;
@@ -1849,10 +1850,19 @@ async function uploadProgressPhoto(file, clientId, angle) {
   if (ftype && !ftype.startsWith("image/") && !isImgExt) throw new Error("يرجى اختيار ملف صورة صالح");
   if (file["size"] > 15 * 1024 * 1024) throw new Error("حجم الصورة يتجاوز 15 ميجابايت");
 
-  let uploadBody = file;
-  let ext = fname.includes(".") ? fname.split(".").pop() : "jpg";
-  let mime = ftype || "image/jpeg";
-  const converted = await convertImageToJpeg(file);
+  let srcBlob = file;
+  const isHeic = ftype.includes("heic") || ftype.includes("heif") || /\.(heic|heif)$/.test(fname);
+  if (isHeic && typeof window["heic2any"] === "function") {
+    try {
+      const conv = await window["heic2any"]({ blob: file, toType: "image/jpeg", quality: 0.85 });
+      srcBlob = Array.isArray(conv) ? conv[0] : conv;
+    } catch (e) {}
+  }
+
+  let uploadBody = srcBlob;
+  let ext = isHeic ? "jpg" : (fname.includes(".") ? fname.split(".").pop() : "jpg");
+  let mime = isHeic ? "image/jpeg" : (ftype || "image/jpeg");
+  const converted = await convertImageToJpeg(srcBlob);
   if (converted) {
     uploadBody = converted["blob"];
     ext = converted["ext"];
@@ -1899,9 +1909,15 @@ async function retryPhotoLoad(imgEl, rawPath) {
         return;
       }
       if (d["data"]) {
-        const bType = d["data"]["type"] || "غير معروف";
-        imgEl.setAttribute("data-err", "تعذر عرض الصورة (" + bType + ")");
-        imgEl.src = URL.createObjectURL(d["data"]);
+        let blob = d["data"];
+        const bType = String(blob["type"] || "").toLowerCase();
+        const isHeic = bType.includes("heic") || bType.includes("heif") || /\.(heic|heif)$/i.test(rawPath);
+        if (isHeic && typeof window["heic2any"] === "function") {
+          const conv = await window["heic2any"]({ blob: blob, toType: "image/jpeg", quality: 0.85 });
+          blob = Array.isArray(conv) ? conv[0] : conv;
+        }
+        imgEl.setAttribute("data-err", "تعذر عرض الصورة (" + (blob["type"] || bType || "غير معروف") + ")");
+        imgEl.src = URL.createObjectURL(blob);
         return;
       }
     }
