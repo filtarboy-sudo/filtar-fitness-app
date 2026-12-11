@@ -301,6 +301,14 @@ body.light-mode .muscle-chip { background: #f8f5ee; }
 }
 .photo-slot img { width: 100%; height: 110px; object-fit: cover; border-radius: 8px; cursor: pointer; display: block; }
 .photo-slot span { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 700; }
+.photo-actions { display: flex; gap: 4px; justify-content: center; margin-top: 6px; }
+.photo-act-btn {
+  flex: 1; padding: 4px 6px; border-radius: 8px; font-size: 11px; font-weight: 700;
+  font-family: 'Cairo', sans-serif; cursor: pointer; border: 1px solid var(--border);
+  background: rgba(255,255,255,0.05); color: var(--text);
+}
+body.light-mode .photo-act-btn { background: #f3efe4; }
+.photo-act-btn.del { color: #ff8080; border-color: rgba(224,82,82,0.4); background: rgba(224,82,82,0.12); }
 
 .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
 .tab-btn {
@@ -385,6 +393,7 @@ body.light-mode .drawer-item { background: #f8f5ee; }
 <body>
 
 <div id="app-watermark" class="hidden"></div>
+<input type="file" id="hidden-replace-photo" accept="image/*" class="hidden" onchange="handleReplacePhotoSelected()">
 
 <div id="splash">
   <img src="https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png" alt="FILTAR">
@@ -909,6 +918,7 @@ let currentClient = null;
 let coachClients = [];
 let selectedClient = null;
 let isSaving = false;
+let replaceTarget = null;
 let currentLang = localStorage.getItem("filtar_lang") || "ar";
 let activeMuscleFilter = "الكل";
 let activeNutCat = "الكل";
@@ -1799,7 +1809,7 @@ function drawSourceToJpegBlob(srcObj, w, h) {
       let nh = h || 1000;
       if (nw > maxDim || nh > maxDim) {
         if (nw >= nh) { nh = Math.round((nh * maxDim) / nw); nw = maxDim; }
-        else { nw = Math.round((nw * maxDim) / h); nh = maxDim; }
+        else { nw = Math.round((nw * maxDim) / nh); nh = maxDim; }
       }
       const canvas = document.createElement("canvas");
       canvas.width = nw;
@@ -1872,6 +1882,58 @@ async function uploadProgressPhoto(file, clientId, angle) {
   const up = await sb.storage.from("progress-photos").upload(path, uploadBody, { upsert: false, contentType: mime });
   if (up["error"]) throw new Error(up["error"]["message"]);
   return path;
+}
+
+function triggerReplacePhoto(measId, colName, oldPath) {
+  replaceTarget = { measId: measId, colName: colName, oldPath: oldPath || "" };
+  const inp = document.getElementById("hidden-replace-photo");
+  inp.value = "";
+  inp.click();
+}
+
+async function handleReplacePhotoSelected() {
+  const inp = document.getElementById("hidden-replace-photo");
+  const file = inp["files"] ? inp["files"][0] : null;
+  if (!file || !replaceTarget) return;
+  const t = replaceTarget;
+  replaceTarget = null;
+  const angle = t["colName"] === "photo_back_url" ? "back" : (t["colName"] === "photo_side_url" ? "side" : "front");
+  toast(currentLang === "en" ? "Uploading photo..." : "جاري رفع الصورة الجديدة...", "ok");
+  try {
+    const newPath = await uploadProgressPhoto(file, currentClient["id"], angle);
+    const upd = {};
+    upd[t["colName"]] = newPath;
+    const res = await sb.from("measurements").update(upd).eq("id", t["measId"]).select();
+    if (res["error"]) throw new Error(res["error"]["message"]);
+    if (!res["data"] || !res["data"].length) throw new Error("تعذر التحديث: نفّذ أمر صلاحيات SQL أولاً");
+    if (t["oldPath"] && !t["oldPath"].startsWith("http")) {
+      await sb.storage.from("progress-photos").remove([t["oldPath"]]);
+    }
+    toast(currentLang === "en" ? "Photo updated" : "تم تحديث الصورة بنجاح", "ok");
+    await loadTraineeAll();
+  } catch (err) {
+    toast("فشل الاستبدال: " + err["message"], "err");
+  }
+}
+
+async function deleteMeasurementPhoto(measId, colName, oldPath, isCoachView) {
+  const ok = confirm(currentLang === "en" ? "Delete this photo?" : "هل تريد حذف هذه الصورة؟");
+  if (!ok) return;
+  try {
+    const upd = {};
+    upd[colName] = null;
+    const res = await sb.from("measurements").update(upd).eq("id", measId).select();
+    if (res["error"]) throw new Error(res["error"]["message"]);
+    if (!res["data"] || !res["data"].length) throw new Error("تعذر الحذف: نفّذ أمر صلاحيات SQL أولاً");
+    if (oldPath && !oldPath.startsWith("http")) {
+      await sb.storage.from("progress-photos").remove([oldPath]);
+    }
+    toast(currentLang === "en" ? "Photo deleted" : "تم حذف الصورة", "ok");
+    if (isCoachView) await loadCoachClientDetails();
+    else await loadTraineeAll();
+  } catch (err) {
+    toast("فشل الحذف: " + err["message"], "err");
+  }
 }
 
 async function getSignedPhotoUrl(path) {
@@ -2162,12 +2224,19 @@ async function loadCoachClientDetails() {
     const fUrl = await getSignedPhotoUrl(m["photo_url"]);
     const bUrl = await getSignedPhotoUrl(m["photo_back_url"]);
     const sUrl = await getSignedPhotoUrl(m["photo_side_url"]);
+    const renderCoachSlot = (url, rawPath, colName, label) => {
+      return '<div class="photo-slot">' +
+        (url ? '<img src="' + esc(url) + '" onerror="retryPhotoLoad(this,\'' + esc(rawPath) + '\')" onclick="openPhotoPreview(this.src,\'' + esc(label) + '\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">لا توجد</div>') +
+        '<span>' + esc(label) + '</span>' +
+        (rawPath ? '<div class="photo-actions"><button type="button" class="photo-act-btn del" onclick="deleteMeasurementPhoto(\'' + esc(m["id"]) + '\',\'' + colName + '\',\'' + esc(rawPath) + '\',true)">🗑️ حذف</button></div>' : '') +
+        '</div>';
+    };
     mHtml += '<div class="card" style="padding:12px;margin-bottom:10px">' +
       '<div style="display:flex;justify-content:space-between"><strong>' + esc(m["weight_kg"]) + ' kg | دهون ' + esc(m["body_fat_pct"] || "--") + '% | خصر ' + esc(m["waist_cm"] || "--") + 'cm</strong><span style="font-size:11px;color:var(--muted)">' + esc(m["measured_at"]) + '</span></div>' +
       '<div class="photo-3-grid">' +
-      '<div class="photo-slot">' + (fUrl ? '<img src="' + esc(fUrl) + '" onerror="retryPhotoLoad(this,\'' + esc(m["photo_url"]) + '\')" onclick="openPhotoPreview(this.src,\'الأمام\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">لا توجد</div>') + '<span>الأمام</span></div>' +
-      '<div class="photo-slot">' + (bUrl ? '<img src="' + esc(bUrl) + '" onerror="retryPhotoLoad(this,\'' + esc(m["photo_back_url"]) + '\')" onclick="openPhotoPreview(this.src,\'الخلف\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">لا توجد</div>') + '<span>الخلف</span></div>' +
-      '<div class="photo-slot">' + (sUrl ? '<img src="' + esc(sUrl) + '" onerror="retryPhotoLoad(this,\'' + esc(m["photo_side_url"]) + '\')" onclick="openPhotoPreview(this.src,\'الجنب\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">لا توجد</div>') + '<span>الجنب</span></div>' +
+      renderCoachSlot(fUrl, m["photo_url"], "photo_url", "الأمام") +
+      renderCoachSlot(bUrl, m["photo_back_url"], "photo_back_url", "الخلف") +
+      renderCoachSlot(sUrl, m["photo_side_url"], "photo_side_url", "الجنب") +
       '</div></div>';
   }
   document.getElementById("cm-measurements-list").innerHTML = mHtml || '<div class="empty-state">لا توجد قياسات</div>';
@@ -2620,13 +2689,24 @@ async function loadTraineeAll() {
     const fUrl = await getSignedPhotoUrl(m["photo_url"]);
     const bUrl = await getSignedPhotoUrl(m["photo_back_url"]);
     const sUrl = await getSignedPhotoUrl(m["photo_side_url"]);
+    const renderTrSlot = (url, rawPath, colName, label) => {
+      const acts = rawPath
+        ? '<button type="button" class="photo-act-btn" onclick="triggerReplacePhoto(\'' + esc(m["id"]) + '\',\'' + colName + '\',\'' + esc(rawPath) + '\')">🔄 ' + (en ? "Replace" : "استبدال") + '</button>' +
+          '<button type="button" class="photo-act-btn del" onclick="deleteMeasurementPhoto(\'' + esc(m["id"]) + '\',\'' + colName + '\',\'' + esc(rawPath) + '\',false)">🗑️ ' + (en ? "Del" : "حذف") + '</button>'
+        : '<button type="button" class="photo-act-btn" onclick="triggerReplacePhoto(\'' + esc(m["id"]) + '\',\'' + colName + '\',\'\')">➕ ' + (en ? "Add" : "إضافة") + '</button>';
+      return '<div class="photo-slot">' +
+        (url ? '<img src="' + esc(url) + '" onerror="retryPhotoLoad(this,\'' + esc(rawPath) + '\')" onclick="openPhotoPreview(this.src,\'' + esc(label) + '\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">--</div>') +
+        '<span>' + esc(label) + '</span>' +
+        '<div class="photo-actions">' + acts + '</div>' +
+        '</div>';
+    };
     mHtml += '<div class="card" style="padding:12px;margin-bottom:10px">' +
       '<div style="display:flex;justify-content:space-between"><strong>' + esc(m["weight_kg"]) + ' kg | ' + (en ? "Fat " : "دهون ") + esc(m["body_fat_pct"] || "--") + '% | ' + (en ? "Waist " : "خصر ") + esc(m["waist_cm"] || "--") + 'cm</strong><span style="font-size:11px;color:var(--muted)">' + esc(m["measured_at"]) + '</span></div>' +
       (m["notes"] ? '<div style="font-size:11px;color:var(--muted);margin-top:4px">' + esc(m["notes"]) + '</div>' : '') +
       '<div class="photo-3-grid">' +
-      '<div class="photo-slot">' + (fUrl ? '<img src="' + esc(fUrl) + '" onerror="retryPhotoLoad(this,\'' + esc(m["photo_url"]) + '\')" onclick="openPhotoPreview(this.src,\'Front\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">--</div>') + '<span>' + (en ? "Front" : "الأمام") + '</span></div>' +
-      '<div class="photo-slot">' + (bUrl ? '<img src="' + esc(bUrl) + '" onerror="retryPhotoLoad(this,\'' + esc(m["photo_back_url"]) + '\')" onclick="openPhotoPreview(this.src,\'Back\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">--</div>') + '<span>' + (en ? "Back" : "الخلف") + '</span></div>' +
-      '<div class="photo-slot">' + (sUrl ? '<img src="' + esc(sUrl) + '" onerror="retryPhotoLoad(this,\'' + esc(m["photo_side_url"]) + '\')" onclick="openPhotoPreview(this.src,\'Side\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">--</div>') + '<span>' + (en ? "Side" : "الجنب") + '</span></div>' +
+      renderTrSlot(fUrl, m["photo_url"], "photo_url", en ? "Front" : "الأمام") +
+      renderTrSlot(bUrl, m["photo_back_url"], "photo_back_url", en ? "Back" : "الخلف") +
+      renderTrSlot(sUrl, m["photo_side_url"], "photo_side_url", en ? "Side" : "الجنب") +
       '</div></div>';
   }
   document.getElementById("tr-measurements-list").innerHTML = mHtml || '<div class="empty-state">' + (en ? "No measurements logged." : "لا توجد قياسات مسجلة.") + '</div>';
