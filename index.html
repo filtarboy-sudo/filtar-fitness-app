@@ -223,6 +223,10 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); }
   margin-bottom: 8px;
 }
 body.light-mode .row-item { background: #fbf9f4; }
+.item-completed {
+  background: rgba(56, 184, 124, 0.13) !important;
+  border-color: rgba(56, 184, 124, 0.55) !important;
+}
 .avatar {
   width: 48px; height: 48px; border-radius: 14px; object-fit: cover;
   border: 1.5px solid var(--gold); background: #1e1b14; flex-shrink: 0;
@@ -411,7 +415,7 @@ body.light-mode .drawer-item { background: #f8f5ee; }
     <div id="rail-links"></div>
   </div>
   <div style="border-top:1px solid var(--border);padding-top:12px">
-    <button class="rail-item" onclick="toggleLang()"><span id="lbl-r-lang">🌐 English / العربية</span></button>
+    <button class="rail-item" id="rail-lang-btn" onclick="toggleLang()"><span id="lbl-r-lang">🌐 English / العربية</span></button>
     <button class="rail-item" onclick="toggleTheme()"><span id="lbl-r-theme">🌓 تبديل المظهر</span></button>
     <button class="rail-item" onclick="logoutUser()" style="color:#ff8080"><span id="lbl-r-logout">🚪 تسجيل الخروج</span></button>
   </div>
@@ -446,9 +450,9 @@ body.light-mode .drawer-item { background: #f8f5ee; }
   </div>
 
   <div class="drawer-section-lbl" id="lbl-sec-pref">المظهر والدعم</div>
-  <button class="drawer-item" onclick="toggleLang()"><span id="lbl-d-lang">🌐 اللغة: العربية / English</span><span>‹</span></button>
+  <button class="drawer-item" id="drawer-lang-btn" onclick="toggleLang()"><span id="lbl-d-lang">🌐 اللغة: العربية / English</span><span>‹</span></button>
   <button class="drawer-item" onclick="toggleTheme()"><span id="lbl-d-theme">🌓 تبديل المظهر (داكن / فاتح)</span><span>‹</span></button>
-  <button class="drawer-item" onclick="window['open']('https://wa.me/966548836046','_blank')"><span id="lbl-d-wa">💬 تواصل واتساب</span><span>‹</span></button>
+  <button class="drawer-item" id="drawer-wa-btn" onclick="window['open']('https://wa.me/966548836046','_blank')"><span id="lbl-d-wa">💬 تواصل واتساب</span><span>‹</span></button>
   <button class="drawer-item" onclick="logoutUser()" style="color:#ff8080;border-color:rgba(224,82,82,0.35);margin-top:8px"><span id="lbl-d-logout">🚪 تسجيل الخروج</span><span>‹</span></button>
 </aside>
 
@@ -563,6 +567,7 @@ body.light-mode .drawer-item { background: #f8f5ee; }
       <button class="tab-btn active" id="lbl-cmt-prof" onclick="switchCmTab('profile', this)">الملف و InBody</button>
       <button class="tab-btn" id="lbl-cmt-wo" onclick="switchCmTab('workout', this)">التمارين</button>
       <button class="tab-btn" id="lbl-cmt-nut" onclick="switchCmTab('nutrition', this)">التغذية</button>
+      <button class="tab-btn" id="lbl-cmt-supps" onclick="switchCmTab('supps', this)">المكملات والفيتامينات</button>
       <button class="tab-btn" id="lbl-cmt-prog" onclick="switchCmTab('progress', this)">القياسات والصور</button>
       <button class="tab-btn" id="lbl-cmt-chat" onclick="switchCmTab('chat', this)">المحادثة والشهادات</button>
     </div>
@@ -642,6 +647,24 @@ body.light-mode .drawer-item { background: #f8f5ee; }
         <button class="btn btn-outline" onclick="clearNutritionFields()">🗑️ مسح الحقول</button>
       </div>
       <div id="cm-nutrition-list" style="margin-top:14px"></div>
+    </div>
+
+    <div id="cm-tab-supps" class="card hidden">
+      <div class="card-title">💊 الفيتامينات والمكملات الغذائية</div>
+      <label>التصنيف (بروتينات / فيتامينات / حوارق / مدرات سوائل)</label>
+      <div class="muscle-chips" id="csup-cat-chips"></div>
+      <label>اختر من المكتبة الجاهزة (أو اكتب يدوياً)</label>
+      <select id="csup-preset" onchange="applySuppPreset()"></select>
+      <label>الوقت المناسب</label>
+      <div class="muscle-chips" id="csup-time-chips"></div>
+      <div class="grid-2">
+        <div><label>اسم المكمل / الفيتامين</label><input id="csup-name" placeholder="مثال: واي بروتين أيزوليت"></div>
+        <div><label>وقت الاستخدام</label><input id="csup-time" value="بعد الوجبة الأولى" placeholder="بعد التمرين / قبل النوم"></div>
+      </div>
+      <label>الجرعة والملاحظات</label>
+      <input id="csup-notes" placeholder="مثال: سكوب واحد مع 250مل ماء بعد التمرين">
+      <button class="btn" style="margin-top:10px" onclick="addCoachSupp()">➕ إضافة المكمل / الفيتامين</button>
+      <div id="cm-supps-list" style="margin-top:14px"></div>
     </div>
 
     <div id="cm-tab-progress" class="card hidden">
@@ -775,7 +798,7 @@ body.light-mode .drawer-item { background: #f8f5ee; }
 
   <section id="view-tr-workouts" class="page-pad hidden">
     <div class="card">
-      <div class="card-title"><span id="lbl-wo-page">🏋️ جدولك التدريبي الأسبوعي</span><span class="badge badge-gold" id="tr-wo-count">0</span></div>
+      <div class="card-title"><span id="lbl-wo-page">🏋️ تمرينك الحالي</span><span class="badge badge-gold" id="tr-wo-count">0</span></div>
       <div id="tr-workouts-list"></div>
     </div>
   </section>
@@ -785,6 +808,10 @@ body.light-mode .drawer-item { background: #f8f5ee; }
       <div class="card-title"><span id="lbl-nut-page">🥗 خطتك الغذائية اليومية</span><span class="badge badge-gold" id="tr-nut-cal-badge">0 kcal</span></div>
       <div id="tr-nutrition-macros-bar" class="grid-3" style="margin-bottom:12px"></div>
       <div id="tr-nutrition-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span id="lbl-supps-page">💊 الفيتامينات والمكملات اليومية</span><span class="badge badge-gold" id="tr-supps-count">0</span></div>
+      <div id="tr-supps-list"></div>
     </div>
   </section>
 
@@ -815,9 +842,9 @@ body.light-mode .drawer-item { background: #f8f5ee; }
           <div><label id="lbl-tp-arm">محيط الذراع (سم)</label><input id="tp-arm" type="number" step="0.1" placeholder="36"></div>
         </div>
         <div class="grid-3" style="margin-top:8px">
-          <div><label id="lbl-ang-f">الأمام</label><input id="tp-file-front" type="file" accept="image/jpeg,image/png,image/webp"></div>
-          <div><label id="lbl-ang-b">الخلف</label><input id="tp-file-back" type="file" accept="image/jpeg,image/png,image/webp"></div>
-          <div><label id="lbl-ang-s">الجنب</label><input id="tp-file-side" type="file" accept="image/jpeg,image/png,image/webp"></div>
+          <div><label id="lbl-ang-f">الأمام</label><input id="tp-file-front" type="file" accept="image/*"></div>
+          <div><label id="lbl-ang-b">الخلف</label><input id="tp-file-back" type="file" accept="image/*"></div>
+          <div><label id="lbl-ang-s">الجنب</label><input id="tp-file-side" type="file" accept="image/*"></div>
         </div>
         <label id="lbl-tp-n">ملاحظاتك</label>
         <input id="tp-notes" placeholder="مثال: قياس الصباح">
@@ -885,6 +912,8 @@ let activeMuscleFilter = "الكل";
 let activeNutCat = "الكل";
 let mealSlots = ["الوجبة 1 — فطور", "الوجبة 2 — غداء", "الوجبة 3 — سناك", "الوجبة 4 — عشاء"];
 let activeMealSlot = "الوجبة 1 — فطور";
+let activeSuppCat = "الكل";
+let activeSuppTime = "بعد الوجبة الأولى";
 
 const MUSCLE_GROUPS = ["الكل", "صدر", "ظهر", "أرجل", "أكتاف", "بايسبس", "ترايسبس", "بطن", "كارديو"];
 const EXERCISE_LIBRARY = [
@@ -999,6 +1028,124 @@ const NUTRITION_LIBRARY = [
   "خضار وفواكه|تمر (3 حبات)|65|1|17|0",
   "خضار وفواكه|فراولة / توت (100 جم)|35|1|8|0"
 ];
+
+const SUPP_CATS = ["الكل", "بروتين", "فيتامينات ومعادن", "حوارق دهون", "مدرات بول وسوائل", "طاقة واستشفاء"];
+const SUPP_TIMINGS = ["بعد الوجبة الأولى", "بعد الوجبة الرئيسية", "قبل التمرين بـ 30 دقيقة", "أثناء التمرين", "بعد التمرين مباشرة", "قبل النوم"];
+const SUPP_LIBRARY = [
+  "بروتين|واي بروتين أيزوليت (Whey Isolate — تنشيف)|بعد التمرين مباشرة|سكوب واحد مع 250مل ماء (صافي بدون كارب/دهون)",
+  "بروتين|واي بروتين هيدروليزد (Hydrolyzed Whey — تنشيف سريع)|بعد التمرين مباشرة|سكوب واحد مع ماء بعد التمرين مباشرة لأسرع امتصاص",
+  "بروتين|واي بروتين كونسنتريت (Whey Concentrate — متوازن)|بعد التمرين مباشرة|سكوب واحد مع ماء أو حليب أو الشوفان",
+  "بروتين|كازين بروتين (Micellar Casein — امتصاص بطيء)|قبل النوم|سكوب واحد قبل النوم بـ 30 دقيقة لإمداد العضلات بالبروتين طوال الليل",
+  "بروتين|ماس جينر (Mass Gainer — تضخيم عالي السعرات)|بعد التمرين مباشرة|حصة مع ماء أو حليب لزيادة السعرات والوزن",
+  "بروتين|كلين ماس جينر (Clean / Lean Gainer — تضخيم نظيف)|بعد الوجبة الرئيسية|حصة بين الوجبات أو بعد التمرين بكارب معقد وسعرات متوازنة",
+  "بروتين|بيف بروتين أيزوليت (Beef Protein — خالي من اللاكتوز)|بعد التمرين مباشرة|سكوب واحد مع ماء (مناسب لحساسية الحليب)",
+  "بروتين|بروتين بياض البيض (Egg White Protein — تنشيف)|بعد الوجبة الأولى|سكوب واحد بين الوجبات أو بعد التمرين",
+  "بروتين|بروتين نباتي (Plant / Pea Protein)|بعد التمرين مباشرة|سكوب واحد مع ماء",
+  "فيتامينات ومعادن|ملتي فيتامين رياضي (Multivitamin)|بعد الوجبة الأولى|حبة واحدة بعد الفطور لدعم الطاقة والمناعة",
+  "فيتامينات ومعادن|فيتامين د3 + ك2 (Vitamin D3 + K2)|بعد الوجبة الأولى|حبة مع وجبة تحتوي على دهون صحية",
+  "فيتامينات ومعادن|فيتامين سي (Vitamin C)|بعد الوجبة الأولى|قرص واحد لدعم المناعة والاستشفاء",
+  "فيتامينات ومعادن|فيتامينات ب المركبة (Vitamin B-Complex)|بعد الوجبة الأولى|حبة بعد الفطور لدعم النشاط والأعصاب",
+  "فيتامينات ومعادن|أوميغا 3 (Omega-3 EPA/DHA)|بعد الوجبة الرئيسية|كبسولتان بعد الغداء لصحة القلب والمفاصل",
+  "فيتامينات ومعادن|فيتامين هـ (Vitamin E)|بعد الوجبة الرئيسية|كبسولة بعد الوجبة (مضاد أكسدة)",
+  "فيتامينات ومعادن|فيتامين أ (Vitamin A)|بعد الوجبة الرئيسية|حبة بعد الوجبة لدعم المناعة والنظر",
+  "فيتامينات ومعادن|زنك (Zinc)|بعد الوجبة الرئيسية|حبة بعد الوجبة لدعم الهرمونات والمناعة",
+  "فيتامينات ومعادن|مغنيسيوم جلايسينات / سترات (Magnesium)|قبل النوم|حبة قبل النوم لتهدئة الأعصاب ومنع الشد العضلي",
+  "فيتامينات ومعادن|ZMA (زنك + مغنيسيوم + B6)|قبل النوم|قبل النوم بـ 30–60 دقيقة للنوم العميق والاستشفاء",
+  "فيتامينات ومعادن|كالسيوم (Calcium)|بعد الوجبة الرئيسية|حبة لدعم العظام (بعيداً عن الحديد والزنك)",
+  "فيتامينات ومعادن|بوتاسيوم (Potassium)|بعد الوجبة الرئيسية|لتوازن السوائل ومنع الشد العضلي",
+  "فيتامينات ومعادن|حديد (Iron)|بعد الوجبة الرئيسية|بعيداً عن القهوة والشاي والكالسيوم (يفضل مع فيتامين C)",
+  "فيتامينات ومعادن|مساعد الإنزيم CoQ10|بعد الوجبة الأولى|كبسولة بعد الفطور لدعم طاقة القلب والأداء",
+  "فيتامينات ومعادن|كولاجين + فيتامين سي (Collagen)|قبل النوم|سكوب أو كبسول لدعم المفاصل والأوتار والأربطة",
+  "فيتامينات ومعادن|جلوكوزامين + كوندرويتين + MSM (للمفاصل)|بعد الوجبة الرئيسية|حبة بعد الغداء لحماية المفاصل والغضاريف",
+  "حوارق دهون|إل-كارنيتين (L-Carnitine)|قبل التمرين بـ 30 دقيقة|حصة قبل التمرين أو الكارديو بـ 30 دقيقة",
+  "حوارق دهون|حارق دهون حراري (Thermogenic Fat Burner)|بعد الوجبة الأولى|كبسولة صباحاً أو قبل التمرين (تجنبه قبل النوم)",
+  "حوارق دهون|CLA (حمض اللينوليك المترافق)|بعد الوجبة الرئيسية|كبسولة مع الوجبات الرئيسية لدعم حرق الدهون",
+  "حوارق دهون|مستخلص الشاي الأخضر (Green Tea Extract)|قبل التمرين بـ 30 دقيقة|كبسولة لرفع معدل الأيض والأكسدة",
+  "حوارق دهون|كافيين (Caffeine)|قبل التمرين بـ 30 دقيقة|قبل التمرين للتركيز والطاقة (تجنبه قبل النوم بـ 6 ساعات)",
+  "حوارق دهون|يوهيمبين (Yohimbine — كارديو صباحي)|قبل التمرين بـ 30 دقيقة|قبل الكارديو الصباحي على معدة فارغة",
+  "مدرات بول وسوائل|تركيبة سحب السوائل (Water Out / Herbal Diuretic)|بعد الوجبة الأولى|كبسولتان صباحاً مع شرب 3-4 لتر ماء يومياً",
+  "مدرات بول وسوائل|مستخلص جذور الهندباء (Dandelion Root)|بعد الوجبة الأولى|كبسولة لطرد السوائل المحتبسة تحت الجلد بشكل طبيعي",
+  "مدرات بول وسوائل|شاي البقدونس / الكركديه / الشاي الأخضر|بعد الوجبة الرئيسية|كوب دافئ أو بارد للمساعدة في إدرار السوائل طبيعياً",
+  "مدرات بول وسوائل|مركب توازن السوائل (Potassium + B6 + Electrolytes)|بعد الوجبة الرئيسية|لمعادلة الصوديوم وتقليل احتباس الماء",
+  "طاقة واستشفاء|كرياتين مونوهيدرات (Creatine Monohydrate)|بعد التمرين مباشرة|5 جم يومياً مع ماء أو بروتين لزيادة القوة والحجم العضلي",
+  "طاقة واستشفاء|بري وورك أوت (Pre-Workout)|قبل التمرين بـ 30 دقيقة|سكوب مع ماء بارد قبل التمرين بـ 20-30 دقيقة",
+  "طاقة واستشفاء|سيترولين ماليت / أرجنين (L-Citrulline)|قبل التمرين بـ 30 دقيقة|لضخ الدم والأوعية الدموية (Pump)",
+  "طاقة واستشفاء|بيتا ألانين (Beta-Alanine)|قبل التمرين بـ 30 دقيقة|لرفع التحمل العضلي وتقليل الإجهاد",
+  "طاقة واستشفاء|أحماض أمينية BCAA / EAA|أثناء التمرين|سكوب مع ماء أثناء التمرين لتقليل الهدم العضلي",
+  "طاقة واستشفاء|إلكترولايت / أملاح معدنية (Electrolytes)|أثناء التمرين|لتعويض الأملاح والمعادن المفقودة بالتعرق",
+  "طاقة واستشفاء|إل-جلوتامين (L-Glutamine)|بعد التمرين مباشرة|5 جم بعد التمرين أو قبل النوم للاستشفاء وصحة الأمعاء",
+  "طاقة واستشفاء|أشواغاندا (Ashwagandha)|قبل النوم|كبسولة مساءً لتقليل التوتر والكورتيزول وتحسين النوم"
+];
+
+function renderSuppCats() {
+  const wrap = document.getElementById("csup-cat-chips");
+  if (!wrap) return;
+  let html = "";
+  for (const c of SUPP_CATS) {
+    html += '<button type="button" class="muscle-chip' + (activeSuppCat === c ? " active" : "") + '" onclick="selectSuppCat(\'' + c + '\')">' + esc(c) + '</button>';
+  }
+  wrap.innerHTML = html;
+  renderSuppOptions();
+}
+
+function selectSuppCat(cat) {
+  activeSuppCat = cat;
+  renderSuppCats();
+}
+
+function renderSuppOptions() {
+  const sel = document.getElementById("csup-preset");
+  if (!sel) return;
+  let opts = '<option value="">-- اختر مكملاً أو فيتاميناً أو اكتب يدوياً --</option>';
+  for (const row of SUPP_LIBRARY) {
+    const p = row.split("|");
+    if (activeSuppCat !== "الكل" && p[0] !== activeSuppCat) continue;
+    opts += '<option value="' + esc(row) + '">' + esc(p[0]) + ' — ' + esc(p[1]) + '</option>';
+  }
+  sel.innerHTML = opts;
+}
+
+function renderSuppTimingChips() {
+  const wrap = document.getElementById("csup-time-chips");
+  if (!wrap) return;
+  let html = "";
+  for (const t of SUPP_TIMINGS) {
+    html += '<button type="button" class="muscle-chip' + (activeSuppTime === t ? " active" : "") + '" onclick="selectSuppTime(\'' + t + '\')">' + esc(t) + '</button>';
+  }
+  wrap.innerHTML = html;
+}
+
+function selectSuppTime(t) {
+  activeSuppTime = t;
+  const inp = document.getElementById("csup-time");
+  if (inp) inp.value = t;
+  renderSuppTimingChips();
+}
+
+function applySuppPreset() {
+  const sel = document.getElementById("csup-preset");
+  const v = sel ? sel.value : "";
+  if (!v) return;
+  const p = v.split("|");
+  document.getElementById("csup-name").value = p[1] || "";
+  if (p[2]) {
+    activeSuppTime = p[2];
+    document.getElementById("csup-time").value = p[2];
+    renderSuppTimingChips();
+  }
+  document.getElementById("csup-notes").value = p[3] || "";
+}
+
+function isSuppItem(n) {
+  return String(n["meal_name"] || "").startsWith("[SUPP|");
+}
+
+function parseSuppItem(n) {
+  const raw = String(n["meal_name"] || "");
+  const m = raw.match(/^\[SUPP\|(.*?)\]\s*(.*)$/);
+  if (m) return { timing: (m[1] || "").trim(), name: (m[2] || "").trim() };
+  return { timing: "", name: raw };
+}
 
 function renderMealSlotChips() {
   const wrap = document.getElementById("cn-meal-chips");
@@ -1356,6 +1503,7 @@ function applyLang() {
     ["lbl-cmt-prof", en ? "Profile & InBody" : "الملف و InBody"],
     ["lbl-cmt-wo", en ? "Workouts" : "التمارين"],
     ["lbl-cmt-nut", en ? "Nutrition" : "التغذية"],
+    ["lbl-cmt-supps", en ? "Supplements" : "المكملات والفيتامينات"],
     ["lbl-cmt-prog", en ? "Progress & Photos" : "القياسات والصور"],
     ["lbl-cmt-chat", en ? "Chat & Certificates" : "المحادثة والشهادات"],
     ["lbl-cs-add", en ? "💳 Add / Renew Subscription" : "💳 إضافة / تجديد اشتراك"],
@@ -1383,8 +1531,9 @@ function applyLang() {
     ["lbl-btn-chat", en ? "Chat" : "المحادثة"],
     ["lbl-tr-pkgs", en ? "💎 Subscription Packages" : "💎 باقات الاشتراك والتجديد"],
     ["lbl-tr-offer", en ? "Up to -50% Off" : "عروض تصل إلى -50%"],
-    ["lbl-wo-page", en ? "🏋️ Weekly Workout Schedule" : "🏋️ جدولك التدريبي الأسبوعي"],
+    ["lbl-wo-page", en ? "🏋️ Current Workout" : "🏋️ تمرينك الحالي"],
     ["lbl-nut-page", en ? "🥗 Daily Nutrition Plan" : "🥗 خطتك الغذائية اليومية"],
+    ["lbl-supps-page", en ? "💊 Daily Vitamins & Supplements" : "💊 الفيتامينات والمكملات اليومية"],
     ["lbl-inbody-page", en ? "🧬 InBody & Profile" : "🧬 نتائج InBody والبيانات"],
     ["lbl-wchart-page", en ? "📉 Weight Progress" : "📉 تطور الوزن"],
     ["lbl-ba-page", en ? "🔄 Before & After" : "🔄 مقارنة قبل وبعد"],
@@ -1439,6 +1588,8 @@ function syncRail(roleMode, activeTab) {
   const en = currentLang === "en";
   document.body.classList.add("has-rail");
   rail.classList.remove("hidden");
+  const rLangBtn = document.getElementById("rail-lang-btn");
+  if (rLangBtn) rLangBtn.classList.toggle("hidden", roleMode === "coach");
   if (roleMode === "coach") {
     links.innerHTML =
       '<button class="rail-item" data-tab="home" onclick="coachNav(\'home\')">🏠 ' + (en ? "Dashboard" : "الرئيسية") + '</button>' +
@@ -1605,11 +1756,14 @@ async function initSession() {
   document.getElementById("drawer-avatar").textContent = (currentClient["full_name"] || "F").charAt(0);
   document.getElementById("drawer-user-role").textContent = currentClient["role"] === "coach" ? "حساب المدرب" : "حساب المتدرب";
 
-  const isApprovedTrainee = (currentClient["role"] !== "coach" && currentClient["status"] === "approved");
+  const isCoach = currentClient["role"] === "coach";
+  const isApprovedTrainee = (!isCoach && currentClient["status"] === "approved");
   document.getElementById("drawer-trainee-info-group").classList.toggle("hidden", !isApprovedTrainee);
-  document.getElementById("drawer-coach-nav-group").classList.toggle("hidden", currentClient["role"] !== "coach");
+  document.getElementById("drawer-coach-nav-group").classList.toggle("hidden", !isCoach);
+  document.getElementById("drawer-lang-btn").classList.toggle("hidden", isCoach);
+  document.getElementById("drawer-wa-btn").classList.toggle("hidden", isCoach);
 
-  if (currentClient["role"] === "coach") {
+  if (isCoach) {
     document.getElementById("nav-trainee").classList.add("hidden");
     document.getElementById("nav-coach").classList.remove("hidden");
     document.getElementById("drawer-shortcuts").innerHTML =
@@ -1637,12 +1791,14 @@ async function initSession() {
 
 async function uploadProgressPhoto(file, clientId, angle) {
   if (!file) return null;
-  const allowed = ["image/jpeg", "image/png", "image/webp"];
-  if (!allowed.includes(file["type"])) throw new Error("صيغة الصورة غير مدعومة (JPG/PNG/WEBP فقط)");
-  if (file["size"] > 5 * 1024 * 1024) throw new Error("حجم الصورة يتجاوز 5 ميجابايت");
-  const ext = file["name"].split(".").pop() || "jpg";
+  const fname = String(file["name"] || "").toLowerCase();
+  const ftype = String(file["type"] || "").toLowerCase();
+  const isImgExt = /\.(jpg|jpeg|png|webp|heic|heif|gif|bmp|avif|dng)$/.test(fname);
+  if (ftype && !ftype.startsWith("image/") && !isImgExt) throw new Error("يرجى اختيار ملف صورة صالح");
+  if (file["size"] > 15 * 1024 * 1024) throw new Error("حجم الصورة يتجاوز 15 ميجابايت");
+  const ext = fname.includes(".") ? fname.split(".").pop() : "jpg";
   const path = currentUser["id"] + "/" + clientId + "_" + angle + "_" + (new Date().getTime()) + "." + ext;
-  const up = await sb.storage.from("progress-photos").upload(path, file, { upsert: false });
+  const up = await sb.storage.from("progress-photos").upload(path, file, { upsert: false, contentType: ftype || "image/jpeg" });
   if (up["error"]) throw new Error(up["error"]["message"]);
   return path;
 }
@@ -1746,11 +1902,13 @@ async function openCoachClient(id) {
   renderMuscleChips();
   renderMealSlotChips();
   renderNutritionCats();
+  renderSuppCats();
+  renderSuppTimingChips();
   coachNav("manage");
   await loadCoachClientDetails();
 }
 function switchCmTab(tab, btn) {
-  for (const t of ["profile","workout","nutrition","progress","chat"]) document.getElementById("cm-tab-" + t).classList.add("hidden");
+  for (const t of ["profile","workout","nutrition","supps","progress","chat"]) document.getElementById("cm-tab-" + t).classList.add("hidden");
   document.getElementById("cm-tab-" + tab).classList.remove("hidden");
   for (const b of btn.parentElement.querySelectorAll(".tab-btn")) b.classList.remove("active");
   btn.classList.add("active");
@@ -1767,6 +1925,7 @@ function applyWorkoutPreset() {
 }
 async function loadCoachClientDetails() {
   const cid = selectedClient["id"];
+  const nowMs = new Date().getTime();
   const pRes = await sb.from("client_profiles").select("*").eq("client_id", cid).maybeSingle();
   const p = pRes["data"] || {};
   document.getElementById("cm-goal").value = p["goal"] || "";
@@ -1792,9 +1951,14 @@ async function loadCoachClientDetails() {
     }
     for (const d of WEEK_DAYS) {
       const items = groups[d["ar"]] || [];
-      wHtml += '<div class="week-day-card"><div class="week-day-title"><span>📅 ' + esc(d["ar"]) + '</span><span class="badge badge-gold">' + items.length + '</span></div>';
+      const realItems = items.filter(x => !isRestItem(x));
+      const allDayDone = realItems.length > 0 && realItems.every(x => !!x["is_completed"] && (!x["completed_at"] || (nowMs - new Date(x["completed_at"]).getTime()) < 7 * 24 * 3600 * 1000));
+      wHtml += '<div class="week-day-card' + (allDayDone ? " item-completed" : "") + '"><div class="week-day-title"><span>📅 ' + esc(d["ar"]) + '</span>' +
+        '<div style="display:flex;gap:6px;align-items:center">' +
+        (allDayDone ? '<span class="badge badge-green">✓ مكتمل بالكامل</span>' : '') +
+        '<span class="badge badge-gold">' + items.length + '</span></div></div>';
       if (!items.length) {
-        wHtml += '<div style="font-size:12px;color:var(--muted)">لم يُضف تمرين بعد (سيظهر للمشترك: يوم راحة)</div>';
+        wHtml += '<div style="font-size:12px;color:var(--muted)">لم يُضف تمرين بعد</div>';
       } else {
         for (const w of items) {
           if (isRestItem(w)) {
@@ -1802,10 +1966,11 @@ async function loadCoachClientDetails() {
           } else {
             const meta = parseWorkoutMeta(w["notes"]);
             const mGroup = meta["muscle"] || w["muscle_group"] || "";
+            const isValidDone = !!w["is_completed"] && (!w["completed_at"] || (nowMs - new Date(w["completed_at"]).getTime()) < 7 * 24 * 3600 * 1000);
             wHtml += '<div class="row-item" style="align-items:flex-start"><div>' +
               '<strong>' + esc(w["exercise_name"]) + '</strong>' +
               (mGroup ? ' <span class="badge badge-gold">' + esc(mGroup) + '</span>' : '') +
-              ' <span class="badge ' + (w["is_completed"] ? "badge-green" : "badge-warn") + '">' + (w["is_completed"] ? "مكتمل" : "قيد التنفيذ") + '</span>' +
+              ' <span class="badge ' + (isValidDone ? "badge-green" : "badge-warn") + '">' + (isValidDone ? "✓ مكتمل" : "قيد التنفيذ") + '</span>' +
               '<div class="wo-specs">' +
               '<span class="wo-chip">' + esc(w["sets"]) + '×' + esc(w["reps"]) + '</span>' +
               (meta["weight"] ? '<span class="wo-chip">الوزن: ' + esc(meta["weight"]) + '</span>' : '') +
@@ -1822,7 +1987,10 @@ async function loadCoachClientDetails() {
   document.getElementById("cm-workouts-list").innerHTML = wHtml || '<div class="empty-state">لا توجد تمارين مضافة</div>';
 
   const nRes = await sb.from("nutrition_plans").select("*").eq("client_id", cid).order("created_at", { ascending: true });
-  const nuts = nRes["data"] || [];
+  const allNutRows = nRes["data"] || [];
+  const nuts = allNutRows.filter(x => !isSuppItem(x));
+  const supps = allNutRows.filter(x => isSuppItem(x));
+
   let sumCal = 0, sumP = 0, sumC = 0, sumF = 0;
   let nHtml = "";
   for (const n of nuts) {
@@ -1830,11 +1998,12 @@ async function loadCoachClientDetails() {
     sumP += Number(n["protein_g"] || 0);
     sumC += Number(n["carbs_g"] || 0);
     sumF += Number(n["fats_g"] || 0);
+    const isValidDone = !!n["is_completed"] && (!n["completed_at"] || (nowMs - new Date(n["completed_at"]).getTime()) < 24 * 3600 * 1000);
     nHtml += '<div class="week-day-card">' +
       '<div class="week-day-title"><span>🍽️ ' + esc(n["meal_name"]) + '</span>' +
       '<div style="display:flex;align-items:center;gap:6px">' +
       '<span class="badge badge-gold">' + esc(n["calories"]) + ' kcal</span>' +
-      '<span class="badge ' + (n["is_completed"] ? "badge-green" : "badge-warn") + '">' + (n["is_completed"] ? "ملتزم" : "بانتظار") + '</span>' +
+      '<span class="badge ' + (isValidDone ? "badge-green" : "badge-warn") + '">' + (isValidDone ? "✓ ملتزم" : "بانتظار") + '</span>' +
       '<button class="btn btn-danger btn-sm" onclick="delCoachItem(\'nutrition_plans\',\'' + n["id"] + '\')">حذف</button>' +
       '</div></div>' +
       '<div class="wo-specs">' +
@@ -1853,6 +2022,19 @@ async function loadCoachClientDetails() {
       '<div class="kpi-card"><div class="kpi-val">' + sumF + 'g</div><div class="kpi-lbl">دهون</div></div></div>'
     : '';
   document.getElementById("cm-nutrition-list").innerHTML = nSummary + (nHtml || '<div class="empty-state">لا توجد وجبات مضافة</div>');
+
+  let supHtml = "";
+  for (const s of supps) {
+    const parsed = parseSuppItem(s);
+    const isValidDone = !!s["is_completed"] && (!s["completed_at"] || (nowMs - new Date(s["completed_at"]).getTime()) < 24 * 3600 * 1000);
+    supHtml += '<div class="row-item" style="align-items:flex-start"><div>' +
+      (parsed["timing"] ? '<span class="badge badge-gold" style="margin-bottom:4px">⏰ ' + esc(parsed["timing"]) + '</span> ' : '') +
+      '<span class="badge ' + (isValidDone ? "badge-green" : "badge-warn") + '">' + (isValidDone ? "✓ ملتزم" : "بانتظار") + '</span>' +
+      '<div style="font-weight:800;margin-top:4px">💊 ' + esc(parsed["name"]) + '</div>' +
+      (s["details"] ? '<div style="font-size:12px;color:var(--muted);margin-top:3px">' + esc(s["details"]) + '</div>' : '') +
+      '</div><button class="btn btn-danger btn-sm" onclick="delCoachItem(\'nutrition_plans\',\'' + s["id"] + '\')">حذف</button></div>';
+  }
+  document.getElementById("cm-supps-list").innerHTML = supHtml || '<div class="empty-state">لا توجد مكملات أو فيتامينات مضافة</div>';
 
   const mRes = await sb.from("measurements").select("*").eq("client_id", cid).order("measured_at", { ascending: false });
   let mHtml = "";
@@ -1953,6 +2135,27 @@ async function addCoachNutrition() {
   if (res["error"]) return toast(res["error"]["message"], "err");
   clearNutritionFields();
   toast("تمت إضافة الوجبة بنجاح", "ok"); loadCoachClientDetails();
+}
+async function addCoachSupp() {
+  const sName = document.getElementById("csup-name").value.trim();
+  const sTime = document.getElementById("csup-time").value.trim() || "بعد الوجبة الأولى";
+  const sNotes = document.getElementById("csup-notes").value.trim();
+  if (!sName) return toast("اكتب اسم المكمل أو الفيتامين", "err");
+  const payload = {
+    client_id: selectedClient["id"],
+    meal_name: "[SUPP|" + sTime + "] " + sName,
+    calories: 0,
+    protein_g: 0,
+    carbs_g: 0,
+    fats_g: 0,
+    details: sNotes
+  };
+  const res = await sb.from("nutrition_plans").insert(payload);
+  if (res["error"]) return toast(res["error"]["message"], "err");
+  document.getElementById("csup-preset").value = "";
+  document.getElementById("csup-name").value = "";
+  document.getElementById("csup-notes").value = "";
+  toast("تمت إضافة المكمل بنجاح", "ok"); loadCoachClientDetails();
 }
 async function delCoachItem(tbl, id) {
   const res = await sb.from(tbl).delete().eq("id", id);
@@ -2056,6 +2259,7 @@ function trNav(tab) {
 async function loadTraineeAll() {
   const en = currentLang === "en";
   const cid = currentClient["id"];
+  const nowMs = new Date().getTime();
   document.getElementById("tr-hero-name").textContent = currentClient["full_name"] || (en ? "Trainee" : "المتدرب");
   document.getElementById("tr-hero-avatar").textContent = (currentClient["full_name"] || "M").charAt(0);
 
@@ -2076,7 +2280,7 @@ async function loadTraineeAll() {
     let daysLeftHtml = "";
     let isExpiring = false;
     if (sub["end_date"]) {
-      const diff = Math.ceil((new Date(sub["end_date"]).getTime() - new Date().getTime()) / 86400000);
+      const diff = Math.ceil((new Date(sub["end_date"]).getTime() - nowMs) / 86400000);
       isExpiring = diff <= 5;
       daysLeftHtml = diff >= 0 ? (en ? ' (' + diff + ' days left)' : ' (متبقي ' + diff + ' يوم)') : (en ? ' (Expired)' : ' (منتهي)');
     }
@@ -2093,13 +2297,28 @@ async function loadTraineeAll() {
 
   const wRes = await sb.from("workout_plans").select("*").eq("client_id", cid).order("created_at", { ascending: true });
   const wos = wRes["data"] || [];
+  const expiredWoIds = [];
+  for (const w of wos) {
+    if (w["is_completed"] && w["completed_at"]) {
+      if ((nowMs - new Date(w["completed_at"]).getTime()) >= 7 * 24 * 3600 * 1000) {
+        w["is_completed"] = false;
+        w["completed_at"] = null;
+        expiredWoIds.push(w["id"]);
+      }
+    }
+  }
+  if (expiredWoIds.length) {
+    sb.from("workout_plans").update({ is_completed: false, completed_at: null }).in("id", expiredWoIds);
+  }
+
   const activeWos = wos.filter(x => !isRestItem(x));
   const pct = activeWos.length ? Math.round((activeWos.filter(x => x["is_completed"]).length / activeWos.length) * 100) : 0;
   document.getElementById("tr-wo-pct-lbl").textContent = pct + "%";
   document.getElementById("tr-wo-prog").style.width = pct + "%";
-  document.getElementById("tr-wo-count").textContent = activeWos.length;
 
-  let wHtml = "";
+  let activeDayObj = null;
+  let activeDayItems = [];
+  let allWeekDone = false;
   if (wos.length) {
     const groups = {};
     for (const d of WEEK_DAYS) groups[d["ar"]] = [];
@@ -2109,58 +2328,110 @@ async function loadTraineeAll() {
       groups[dk].push(w);
     }
     for (const d of WEEK_DAYS) {
-      const dayTitle = en ? d["en"] : d["ar"];
       const items = groups[d["ar"]] || [];
       const realItems = items.filter(x => !isRestItem(x));
-      wHtml += '<div class="week-day-card"><div class="week-day-title"><span>📅 ' + esc(dayTitle) + '</span>' +
-        '<span class="badge ' + (realItems.length ? "badge-gold" : "badge-green") + '">' + (realItems.length ? (realItems.length + (en ? " exercises" : " تمارين")) : (en ? "Rest Day" : "راحة")) + '</span></div>';
-      if (!items.length || !realItems.length) {
-        wHtml += '<div class="row-item" style="justify-content:center;color:var(--muted);font-weight:700">🛌 ' + (en ? "Rest & Recovery Day" : "يوم راحة واستشفاء") + '</div>';
-      } else {
-        for (const w of realItems) {
-          const meta = parseWorkoutMeta(w["notes"]);
-          const mGroup = meta["muscle"] || w["muscle_group"] || "";
-          wHtml += '<div class="row-item" style="align-items:flex-start"><div>' +
-            (mGroup ? '<div style="font-size:11px;color:var(--gold);font-weight:800">' + esc(mGroup) + '</div>' : '') +
-            '<strong style="font-size:15px">' + esc(w["exercise_name"]) + '</strong>' +
-            '<div class="wo-specs">' +
-            '<span class="wo-chip">' + (en ? "Sets: " : "المجموعات: ") + esc(w["sets"]) + '</span>' +
-            '<span class="wo-chip">' + (en ? "Reps: " : "التكرار: ") + esc(w["reps"]) + '</span>' +
-            (meta["weight"] ? '<span class="wo-chip">' + (en ? "Weight: " : "الوزن: ") + esc(meta["weight"]) + '</span>' : '') +
-            '<span class="wo-chip">' + (en ? "Rest: " : "الراحة: ") + esc(w["rest_sec"] || 60) + (en ? "s" : " ث") + '</span>' +
-            '</div>' +
-            (meta["cleanNotes"] ? '<div style="font-size:11px;color:var(--muted);margin-top:4px">📝 ' + esc(meta["cleanNotes"]) + '</div>' : '') +
-            (w["media_url"] ? '<div style="margin-top:6px"><a href="' + esc(w["media_url"]) + '" target="_blank" style="color:var(--gold-bright);font-size:12px">🎥 ' + (en ? "Watch Demo" : "عرض شرح التمرين") + '</a></div>' : '') +
-            '</div><button class="btn btn-sm ' + (w["is_completed"] ? "btn-success" : "btn-outline") + '" onclick="toggleTraineeWorkout(\'' + w["id"] + '\',' + (!w["is_completed"]) + ')">' + (w["is_completed"] ? (en ? "✓ Done" : "✓ مكتمل") : (en ? "Complete" : "إتمام")) + '</button></div>';
+      if (!realItems.length) continue;
+      const allDone = realItems.every(x => !!x["is_completed"]);
+      if (!allDone) {
+        activeDayObj = d;
+        activeDayItems = realItems;
+        break;
+      }
+      let maxComp = 0;
+      for (const x of realItems) {
+        if (x["completed_at"]) {
+          const t = new Date(x["completed_at"]).getTime();
+          if (t > maxComp) maxComp = t;
         }
       }
-      wHtml += '</div>';
+      if (maxComp > 0 && (nowMs - maxComp) < 4 * 3600 * 1000) {
+        activeDayObj = d;
+        activeDayItems = realItems;
+        break;
+      }
     }
+    if (!activeDayObj && activeWos.length) allWeekDone = true;
+  }
+
+  document.getElementById("tr-wo-count").textContent = activeDayItems.length;
+  let wHtml = "";
+  if (activeDayObj && activeDayItems.length) {
+    const dayTitle = en ? activeDayObj["en"] : activeDayObj["ar"];
+    const dayCompleted = activeDayItems.every(x => !!x["is_completed"]);
+    wHtml += '<div class="week-day-card' + (dayCompleted ? " item-completed" : "") + '"><div class="week-day-title"><span>📅 ' + esc(dayTitle) + '</span>' +
+      '<span class="badge ' + (dayCompleted ? "badge-green" : "badge-gold") + '">' + (dayCompleted ? (en ? "✓ Day Completed" : "✓ اكتمل اليوم") : (activeDayItems.length + (en ? " exercises" : " تمارين"))) + '</span></div>';
+    for (const w of activeDayItems) {
+      const meta = parseWorkoutMeta(w["notes"]);
+      const mGroup = meta["muscle"] || w["muscle_group"] || "";
+      const done = !!w["is_completed"];
+      wHtml += '<div class="row-item' + (done ? " item-completed" : "") + '" style="align-items:flex-start"><div>' +
+        (mGroup ? '<div style="font-size:11px;color:var(--gold);font-weight:800">' + esc(mGroup) + '</div>' : '') +
+        '<strong style="font-size:15px">' + esc(w["exercise_name"]) + '</strong>' +
+        '<div class="wo-specs">' +
+        '<span class="wo-chip">' + (en ? "Sets: " : "المجموعات: ") + esc(w["sets"]) + '</span>' +
+        '<span class="wo-chip">' + (en ? "Reps: " : "التكرار: ") + esc(w["reps"]) + '</span>' +
+        (meta["weight"] ? '<span class="wo-chip">' + (en ? "Weight: " : "الوزن: ") + esc(meta["weight"]) + '</span>' : '') +
+        '<span class="wo-chip">' + (en ? "Rest: " : "الراحة: ") + esc(w["rest_sec"] || 60) + (en ? "s" : " ث") + '</span>' +
+        '</div>' +
+        (meta["cleanNotes"] ? '<div style="font-size:11px;color:var(--muted);margin-top:4px">📝 ' + esc(meta["cleanNotes"]) + '</div>' : '') +
+        (w["media_url"] ? '<div style="margin-top:6px"><a href="' + esc(w["media_url"]) + '" target="_blank" style="color:var(--gold-bright);font-size:12px">🎥 ' + (en ? "Watch Demo" : "عرض شرح التمرين") + '</a></div>' : '') +
+        '</div>' +
+        (done
+          ? '<button class="btn btn-sm btn-success" disabled style="opacity:0.95;cursor:default">' + (en ? "✓ Done" : "✓ تم") + '</button>'
+          : '<button class="btn btn-sm btn-outline" onclick="toggleTraineeWorkout(\'' + w["id"] + '\',true)">' + (en ? "Complete" : "إتمام") + '</button>') +
+        '</div>';
+    }
+    wHtml += '</div>';
+  } else if (allWeekDone) {
+    wHtml = '<div class="empty-state" style="border-color:rgba(56,184,124,0.55);color:#67e0a3">🎉 ' + (en ? "Great job! You completed all workouts for this week." : "أحسنت! أتممت جدول الأسبوع بالكامل، وسيتم تجديده تلقائياً.") + '</div>';
   }
   document.getElementById("tr-workouts-list").innerHTML = wHtml || '<div class="empty-state">' + (en ? "No workouts assigned yet." : "لم يُضف لك برنامج تدريبي بعد.") + '</div>';
 
   let prevW = "";
-  for (const w of activeWos.slice(0, 3)) {
+  for (const w of activeDayItems.slice(0, 3)) {
     const meta = parseWorkoutMeta(w["notes"]);
-    prevW += '<div class="row-item"><div><strong>' + esc(w["exercise_name"]) + '</strong><div style="font-size:11px;color:var(--muted)">' + esc(normalizeDayKey(w["day_name"])) + ' • ' + esc(w["sets"]) + '×' + esc(w["reps"]) + (meta["weight"] ? ' • ' + esc(meta["weight"]) : '') + '</div></div>' +
-      '<button class="btn btn-sm ' + (w["is_completed"] ? "btn-success" : "btn-outline") + '" onclick="toggleTraineeWorkout(\'' + w["id"] + '\',' + (!w["is_completed"]) + ')">' + (w["is_completed"] ? "✓" : (en ? "Done" : "إتمام")) + '</button></div>';
+    const done = !!w["is_completed"];
+    prevW += '<div class="row-item' + (done ? " item-completed" : "") + '"><div><strong>' + esc(w["exercise_name"]) + '</strong><div style="font-size:11px;color:var(--muted)">' + esc(normalizeDayKey(w["day_name"])) + ' • ' + esc(w["sets"]) + '×' + esc(w["reps"]) + (meta["weight"] ? ' • ' + esc(meta["weight"]) : '') + '</div></div>' +
+      (done
+        ? '<button class="btn btn-sm btn-success" disabled style="opacity:0.95;cursor:default">✓</button>'
+        : '<button class="btn btn-sm btn-outline" onclick="toggleTraineeWorkout(\'' + w["id"] + '\',true)">' + (en ? "Done" : "إتمام") + '</button>') +
+      '</div>';
   }
-  document.getElementById("tr-home-wo-preview").innerHTML = prevW || '<div class="empty-state">' + (en ? "No workouts right now" : "لا توجد تمارين حالياً") + '</div>';
+  document.getElementById("tr-home-wo-preview").innerHTML = prevW || '<div class="empty-state">' + (allWeekDone ? (en ? "Week completed!" : "أتممت تمارين الأسبوع!") : (en ? "No workouts right now" : "لا توجد تمارين حالياً")) + '</div>';
 
   const nRes = await sb.from("nutrition_plans").select("*").eq("client_id", cid).order("created_at", { ascending: true });
-  const nuts = nRes["data"] || [];
+  const allNutRows = nRes["data"] || [];
+  const expiredNutIds = [];
+  for (const n of allNutRows) {
+    if (n["is_completed"] && n["completed_at"]) {
+      if ((nowMs - new Date(n["completed_at"]).getTime()) >= 24 * 3600 * 1000) {
+        n["is_completed"] = false;
+        n["completed_at"] = null;
+        expiredNutIds.push(n["id"]);
+      }
+    }
+  }
+  if (expiredNutIds.length) {
+    sb.from("nutrition_plans").update({ is_completed: false, completed_at: null }).in("id", expiredNutIds);
+  }
+
+  const nuts = allNutRows.filter(x => !isSuppItem(x));
+  const supps = allNutRows.filter(x => isSuppItem(x));
   let sumCal = 0, sumP = 0, sumC = 0, sumF = 0, nutDone = 0, nHtml = "";
   for (const n of nuts) {
     sumCal += Number(n["calories"] || 0);
     sumP += Number(n["protein_g"] || 0);
     sumC += Number(n["carbs_g"] || 0);
     sumF += Number(n["fats_g"] || 0);
-    if (n["is_completed"]) nutDone++;
-    nHtml += '<div class="week-day-card">' +
+    const done = !!n["is_completed"];
+    if (done) nutDone++;
+    nHtml += '<div class="week-day-card' + (done ? " item-completed" : "") + '">' +
       '<div class="week-day-title"><span>🍽️ ' + esc(n["meal_name"]) + '</span>' +
       '<div style="display:flex;align-items:center;gap:6px">' +
       '<span class="badge badge-gold">' + esc(n["calories"]) + ' kcal</span>' +
-      '<button class="btn btn-sm ' + (n["is_completed"] ? "btn-success" : "btn-outline") + '" onclick="toggleTraineeNutrition(\'' + n["id"] + '\',' + (!n["is_completed"]) + ')">' + (n["is_completed"] ? (en ? "✓ Done" : "✓ تم") : (en ? "Log" : "التزمت")) + '</button>' +
+      (done
+        ? '<button class="btn btn-sm btn-success" disabled style="opacity:0.95;cursor:default">' + (en ? "✓ Done" : "✓ تم") + '</button>'
+        : '<button class="btn btn-sm btn-outline" onclick="toggleTraineeNutrition(\'' + n["id"] + '\',true)">' + (en ? "Log" : "التزمت") + '</button>') +
       '</div></div>' +
       '<div class="wo-specs">' +
       '<span class="wo-chip">' + (en ? "Protein: " : "بروتين: ") + esc(n["protein_g"]) + 'g</span>' +
@@ -2181,6 +2452,23 @@ async function loadTraineeAll() {
     '<div class="kpi-card"><div class="kpi-val" style="font-size:16px">' + sumC + 'g</div><div class="kpi-lbl">' + (en ? "Carbs" : "كارب") + '</div></div>' +
     '<div class="kpi-card"><div class="kpi-val" style="font-size:16px">' + sumF + 'g</div><div class="kpi-lbl">' + (en ? "Fats" : "دهون") + '</div></div>';
   document.getElementById("tr-nutrition-list").innerHTML = nHtml || '<div class="empty-state">' + (en ? "No meals added yet." : "لا توجد وجبات حالياً.") + '</div>';
+
+  document.getElementById("tr-supps-count").textContent = supps.length;
+  let supHtml = "";
+  for (const s of supps) {
+    const parsed = parseSuppItem(s);
+    const done = !!s["is_completed"];
+    supHtml += '<div class="row-item' + (done ? " item-completed" : "") + '" style="align-items:flex-start"><div>' +
+      (parsed["timing"] ? '<span class="badge badge-gold" style="margin-bottom:4px">⏰ ' + esc(parsed["timing"]) + '</span>' : '') +
+      '<div style="font-weight:800;margin-top:4px">💊 ' + esc(parsed["name"]) + '</div>' +
+      (s["details"] ? '<div style="font-size:12px;color:var(--muted);margin-top:3px">' + esc(s["details"]) + '</div>' : '') +
+      '</div>' +
+      (done
+        ? '<button class="btn btn-sm btn-success" disabled style="opacity:0.95;cursor:default">' + (en ? "✓ Done" : "✓ تم") + '</button>'
+        : '<button class="btn btn-sm btn-outline" onclick="toggleTraineeNutrition(\'' + s["id"] + '\',true)">' + (en ? "Log" : "التزمت") + '</button>') +
+      '</div>';
+  }
+  document.getElementById("tr-supps-list").innerHTML = supHtml || '<div class="empty-state">' + (en ? "No supplements added yet." : "لم تُضف مكملات أو فيتامينات بعد.") + '</div>';
 
   const mRes = await sb.from("measurements").select("*").eq("client_id", cid).order("measured_at", { ascending: false });
   const meas = mRes["data"] || [];
@@ -2241,14 +2529,16 @@ async function loadTraineeAll() {
   document.getElementById("tr-achievements-list").innerHTML = aHtml || '<div class="empty-state">' + (en ? "No certificates yet — keep going!" : "لا توجد شهادات بعد — واصل التزامك!") + '</div>';
 }
 async function toggleTraineeWorkout(id, state) {
-  const res = await sb.from("workout_plans").update({ is_completed: state }).eq("id", id);
+  const payload = state ? { is_completed: true, completed_at: new Date().toISOString() } : { is_completed: false, completed_at: null };
+  const res = await sb.from("workout_plans").update(payload).eq("id", id);
   if (res["error"]) return toast(res["error"]["message"], "err");
-  toast(state ? "أحسنت! تم إتمام التمرين" : "تم التحديث", "ok"); loadTraineeAll();
+  toast("أحسنت! تم إتمام التمرين", "ok"); loadTraineeAll();
 }
 async function toggleTraineeNutrition(id, state) {
-  const res = await sb.from("nutrition_plans").update({ is_completed: state }).eq("id", id);
+  const payload = state ? { is_completed: true, completed_at: new Date().toISOString() } : { is_completed: false, completed_at: null };
+  const res = await sb.from("nutrition_plans").update(payload).eq("id", id);
   if (res["error"]) return toast(res["error"]["message"], "err");
-  toast(state ? "ممتاز! تم تسجيل الالتزام بالوجبة" : "تم التحديث", "ok"); loadTraineeAll();
+  toast("ممتاز! تم تسجيل الالتزام", "ok"); loadTraineeAll();
 }
 async function saveTraineeMeasurement() {
   if (isSaving) return;
@@ -2311,6 +2601,8 @@ window.addEventListener("DOMContentLoaded", async () => {
   renderMuscleChips();
   renderMealSlotChips();
   renderNutritionCats();
+  renderSuppCats();
+  renderSuppTimingChips();
   applyLang();
   setTimeout(() => {
     const sp = document.getElementById("splash");
