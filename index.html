@@ -205,14 +205,14 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); }
 .btn-outline { background: transparent; color: var(--gold-bright); border: 1px solid var(--border-strong); }
 .btn-sm { width: auto; padding: 7px 12px; font-size: 12px; border-radius: 10px; }
 .btn-danger { background: rgba(224, 82, 82, 0.16); color: #ff8080; border: 1px solid rgba(224,82,82,0.45); }
-.btn-success { background: rgba(56, 184, 124, 0.18); color: #67e0a3; border: 1px solid rgba(56,184,124,0.45); }
+.btn-success { background: rgba(56, 184, 124, 0.24); color: #67e0a3; border: 1px solid rgba(56,184,124,0.65); }
 
 .badge {
   display: inline-flex; align-items: center; gap: 4px;
   padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
 }
 .badge-gold { background: var(--gold-dim); color: var(--gold-bright); border: 1px solid var(--border); }
-.badge-green { background: rgba(56,184,124,0.16); color: #67e0a3; }
+.badge-green { background: rgba(56,184,124,0.18); color: #67e0a3; border: 1px solid rgba(56,184,124,0.4); }
 .badge-red { background: rgba(224,82,82,0.16); color: #ff8080; }
 .badge-warn { background: rgba(229,169,60,0.18); color: #f6c76b; }
 
@@ -224,8 +224,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); }
 }
 body.light-mode .row-item { background: #fbf9f4; }
 .item-completed {
-  background: rgba(56, 184, 124, 0.13) !important;
-  border-color: rgba(56, 184, 124, 0.55) !important;
+  background: rgba(56, 184, 124, 0.16) !important;
+  border-color: rgba(56, 184, 124, 0.65) !important;
+  box-shadow: 0 0 0 1px rgba(56, 184, 124, 0.2) inset;
 }
 .avatar {
   width: 48px; height: 48px; border-radius: 14px; object-fit: cover;
@@ -1789,6 +1790,43 @@ async function initSession() {
   applyLang();
 }
 
+function convertImageToJpeg(file) {
+  return new Promise((resolve) => {
+    try {
+      const objUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const maxDim = 1400;
+          let w = img["naturalWidth"] || img["width"] || 1000;
+          let h = img["naturalHeight"] || img["height"] || 1000;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          canvas.toBlob((blob) => {
+            URL.revokeObjectURL(objUrl);
+            if (blob) resolve({ blob: blob, ext: "jpg", mime: "image/jpeg" });
+            else resolve(null);
+          }, "image/jpeg", 0.85);
+        } catch (e) {
+          URL.revokeObjectURL(objUrl);
+          resolve(null);
+        }
+      };
+      img.onerror = () => { URL.revokeObjectURL(objUrl); resolve(null); };
+      img.src = objUrl;
+    } catch (e) {
+      resolve(null);
+    }
+  });
+}
+
 async function uploadProgressPhoto(file, clientId, angle) {
   if (!file) return null;
   const fname = String(file["name"] || "").toLowerCase();
@@ -1796,18 +1834,51 @@ async function uploadProgressPhoto(file, clientId, angle) {
   const isImgExt = /\.(jpg|jpeg|png|webp|heic|heif|gif|bmp|avif|dng)$/.test(fname);
   if (ftype && !ftype.startsWith("image/") && !isImgExt) throw new Error("يرجى اختيار ملف صورة صالح");
   if (file["size"] > 15 * 1024 * 1024) throw new Error("حجم الصورة يتجاوز 15 ميجابايت");
-  const ext = fname.includes(".") ? fname.split(".").pop() : "jpg";
+
+  let uploadBody = file;
+  let ext = fname.includes(".") ? fname.split(".").pop() : "jpg";
+  let mime = ftype || "image/jpeg";
+  const converted = await convertImageToJpeg(file);
+  if (converted) {
+    uploadBody = converted["blob"];
+    ext = converted["ext"];
+    mime = converted["mime"];
+  }
   const path = currentUser["id"] + "/" + clientId + "_" + angle + "_" + (new Date().getTime()) + "." + ext;
-  const up = await sb.storage.from("progress-photos").upload(path, file, { upsert: false, contentType: ftype || "image/jpeg" });
+  const up = await sb.storage.from("progress-photos").upload(path, uploadBody, { upsert: false, contentType: mime });
   if (up["error"]) throw new Error(up["error"]["message"]);
   return path;
 }
+
 async function getSignedPhotoUrl(path) {
   if (!path) return "";
   if (path.startsWith("http")) return path;
   const s = await sb.storage.from("progress-photos").createSignedUrl(path, 3600);
-  return (s["data"] && s["data"]["signedUrl"]) ? s["data"]["signedUrl"] : "";
+  if (s["data"] && s["data"]["signedUrl"]) return s["data"]["signedUrl"];
+  const d = await sb.storage.from("progress-photos").download(path);
+  if (d["data"]) return URL.createObjectURL(d["data"]);
+  return "";
 }
+
+async function retryPhotoLoad(imgEl, rawPath) {
+  if (!imgEl || !rawPath || imgEl.getAttribute("data-retried") === "1") return;
+  imgEl.setAttribute("data-retried", "1");
+  try {
+    if (!rawPath.startsWith("http")) {
+      const d = await sb.storage.from("progress-photos").download(rawPath);
+      if (d["data"]) {
+        imgEl.src = URL.createObjectURL(d["data"]);
+        return;
+      }
+    }
+  } catch (e) {}
+  imgEl.style.display = "none";
+  const fb = document.createElement("div");
+  fb.style.cssText = "height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;padding:6px";
+  fb.textContent = "تعذر عرض الصورة";
+  imgEl.parentElement.insertBefore(fb, imgEl);
+}
+
 function openPhotoPreview(url, title) {
   openModal(title || "معاينة الصورة", '<img src="' + esc(url) + '" style="width:100%;border-radius:14px">');
 }
@@ -1967,7 +2038,7 @@ async function loadCoachClientDetails() {
             const meta = parseWorkoutMeta(w["notes"]);
             const mGroup = meta["muscle"] || w["muscle_group"] || "";
             const isValidDone = !!w["is_completed"] && (!w["completed_at"] || (nowMs - new Date(w["completed_at"]).getTime()) < 7 * 24 * 3600 * 1000);
-            wHtml += '<div class="row-item" style="align-items:flex-start"><div>' +
+            wHtml += '<div class="row-item' + (isValidDone ? " item-completed" : "") + '" style="align-items:flex-start"><div>' +
               '<strong>' + esc(w["exercise_name"]) + '</strong>' +
               (mGroup ? ' <span class="badge badge-gold">' + esc(mGroup) + '</span>' : '') +
               ' <span class="badge ' + (isValidDone ? "badge-green" : "badge-warn") + '">' + (isValidDone ? "✓ مكتمل" : "قيد التنفيذ") + '</span>' +
@@ -1999,7 +2070,7 @@ async function loadCoachClientDetails() {
     sumC += Number(n["carbs_g"] || 0);
     sumF += Number(n["fats_g"] || 0);
     const isValidDone = !!n["is_completed"] && (!n["completed_at"] || (nowMs - new Date(n["completed_at"]).getTime()) < 24 * 3600 * 1000);
-    nHtml += '<div class="week-day-card">' +
+    nHtml += '<div class="week-day-card' + (isValidDone ? " item-completed" : "") + '">' +
       '<div class="week-day-title"><span>🍽️ ' + esc(n["meal_name"]) + '</span>' +
       '<div style="display:flex;align-items:center;gap:6px">' +
       '<span class="badge badge-gold">' + esc(n["calories"]) + ' kcal</span>' +
@@ -2027,7 +2098,7 @@ async function loadCoachClientDetails() {
   for (const s of supps) {
     const parsed = parseSuppItem(s);
     const isValidDone = !!s["is_completed"] && (!s["completed_at"] || (nowMs - new Date(s["completed_at"]).getTime()) < 24 * 3600 * 1000);
-    supHtml += '<div class="row-item" style="align-items:flex-start"><div>' +
+    supHtml += '<div class="row-item' + (isValidDone ? " item-completed" : "") + '" style="align-items:flex-start"><div>' +
       (parsed["timing"] ? '<span class="badge badge-gold" style="margin-bottom:4px">⏰ ' + esc(parsed["timing"]) + '</span> ' : '') +
       '<span class="badge ' + (isValidDone ? "badge-green" : "badge-warn") + '">' + (isValidDone ? "✓ ملتزم" : "بانتظار") + '</span>' +
       '<div style="font-weight:800;margin-top:4px">💊 ' + esc(parsed["name"]) + '</div>' +
@@ -2045,9 +2116,9 @@ async function loadCoachClientDetails() {
     mHtml += '<div class="card" style="padding:12px;margin-bottom:10px">' +
       '<div style="display:flex;justify-content:space-between"><strong>' + esc(m["weight_kg"]) + ' kg | دهون ' + esc(m["body_fat_pct"] || "--") + '% | خصر ' + esc(m["waist_cm"] || "--") + 'cm</strong><span style="font-size:11px;color:var(--muted)">' + esc(m["measured_at"]) + '</span></div>' +
       '<div class="photo-3-grid">' +
-      '<div class="photo-slot">' + (fUrl ? '<img src="' + esc(fUrl) + '" onclick="openPhotoPreview(\'' + esc(fUrl) + '\',\'الأمام\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">لا توجد</div>') + '<span>الأمام</span></div>' +
-      '<div class="photo-slot">' + (bUrl ? '<img src="' + esc(bUrl) + '" onclick="openPhotoPreview(\'' + esc(bUrl) + '\',\'الخلف\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">لا توجد</div>') + '<span>الخلف</span></div>' +
-      '<div class="photo-slot">' + (sUrl ? '<img src="' + esc(sUrl) + '" onclick="openPhotoPreview(\'' + esc(sUrl) + '\',\'الجنب\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">لا توجد</div>') + '<span>الجنب</span></div>' +
+      '<div class="photo-slot">' + (fUrl ? '<img src="' + esc(fUrl) + '" onerror="retryPhotoLoad(this,\'' + esc(m["photo_url"]) + '\')" onclick="openPhotoPreview(this.src,\'الأمام\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">لا توجد</div>') + '<span>الأمام</span></div>' +
+      '<div class="photo-slot">' + (bUrl ? '<img src="' + esc(bUrl) + '" onerror="retryPhotoLoad(this,\'' + esc(m["photo_back_url"]) + '\')" onclick="openPhotoPreview(this.src,\'الخلف\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">لا توجد</div>') + '<span>الخلف</span></div>' +
+      '<div class="photo-slot">' + (sUrl ? '<img src="' + esc(sUrl) + '" onerror="retryPhotoLoad(this,\'' + esc(m["photo_side_url"]) + '\')" onclick="openPhotoPreview(this.src,\'الجنب\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">لا توجد</div>') + '<span>الجنب</span></div>' +
       '</div></div>';
   }
   document.getElementById("cm-measurements-list").innerHTML = mHtml || '<div class="empty-state">لا توجد قياسات</div>';
@@ -2504,9 +2575,9 @@ async function loadTraineeAll() {
       '<div style="display:flex;justify-content:space-between"><strong>' + esc(m["weight_kg"]) + ' kg | ' + (en ? "Fat " : "دهون ") + esc(m["body_fat_pct"] || "--") + '% | ' + (en ? "Waist " : "خصر ") + esc(m["waist_cm"] || "--") + 'cm</strong><span style="font-size:11px;color:var(--muted)">' + esc(m["measured_at"]) + '</span></div>' +
       (m["notes"] ? '<div style="font-size:11px;color:var(--muted);margin-top:4px">' + esc(m["notes"]) + '</div>' : '') +
       '<div class="photo-3-grid">' +
-      '<div class="photo-slot">' + (fUrl ? '<img src="' + esc(fUrl) + '" onclick="openPhotoPreview(\'' + esc(fUrl) + '\',\'Front\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">--</div>') + '<span>' + (en ? "Front" : "الأمام") + '</span></div>' +
-      '<div class="photo-slot">' + (bUrl ? '<img src="' + esc(bUrl) + '" onclick="openPhotoPreview(\'' + esc(bUrl) + '\',\'Back\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">--</div>') + '<span>' + (en ? "Back" : "الخلف") + '</span></div>' +
-      '<div class="photo-slot">' + (sUrl ? '<img src="' + esc(sUrl) + '" onclick="openPhotoPreview(\'' + esc(sUrl) + '\',\'Side\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">--</div>') + '<span>' + (en ? "Side" : "الجنب") + '</span></div>' +
+      '<div class="photo-slot">' + (fUrl ? '<img src="' + esc(fUrl) + '" onerror="retryPhotoLoad(this,\'' + esc(m["photo_url"]) + '\')" onclick="openPhotoPreview(this.src,\'Front\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">--</div>') + '<span>' + (en ? "Front" : "الأمام") + '</span></div>' +
+      '<div class="photo-slot">' + (bUrl ? '<img src="' + esc(bUrl) + '" onerror="retryPhotoLoad(this,\'' + esc(m["photo_back_url"]) + '\')" onclick="openPhotoPreview(this.src,\'Back\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">--</div>') + '<span>' + (en ? "Back" : "الخلف") + '</span></div>' +
+      '<div class="photo-slot">' + (sUrl ? '<img src="' + esc(sUrl) + '" onerror="retryPhotoLoad(this,\'' + esc(m["photo_side_url"]) + '\')" onclick="openPhotoPreview(this.src,\'Side\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">--</div>') + '<span>' + (en ? "Side" : "الجنب") + '</span></div>' +
       '</div></div>';
   }
   document.getElementById("tr-measurements-list").innerHTML = mHtml || '<div class="empty-state">' + (en ? "No measurements logged." : "لا توجد قياسات مسجلة.") + '</div>';
@@ -2530,14 +2601,16 @@ async function loadTraineeAll() {
 }
 async function toggleTraineeWorkout(id, state) {
   const payload = state ? { is_completed: true, completed_at: new Date().toISOString() } : { is_completed: false, completed_at: null };
-  const res = await sb.from("workout_plans").update(payload).eq("id", id);
+  const res = await sb.from("workout_plans").update(payload).eq("id", id).select();
   if (res["error"]) return toast(res["error"]["message"], "err");
+  if (!res["data"] || !res["data"].length) return toast("تعذر الحفظ: نفّذ أمر صلاحيات SQL للتحديث أولاً", "err");
   toast("أحسنت! تم إتمام التمرين", "ok"); loadTraineeAll();
 }
 async function toggleTraineeNutrition(id, state) {
   const payload = state ? { is_completed: true, completed_at: new Date().toISOString() } : { is_completed: false, completed_at: null };
-  const res = await sb.from("nutrition_plans").update(payload).eq("id", id);
+  const res = await sb.from("nutrition_plans").update(payload).eq("id", id).select();
   if (res["error"]) return toast(res["error"]["message"], "err");
+  if (!res["data"] || !res["data"].length) return toast("تعذر الحفظ: نفّذ أمر صلاحيات SQL للتحديث أولاً", "err");
   toast("ممتاز! تم تسجيل الالتزام", "ok"); loadTraineeAll();
 }
 async function saveTraineeMeasurement() {
