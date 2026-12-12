@@ -107,9 +107,9 @@ body.light-mode .topbar { background: rgba(255, 255, 255, 0.9); }
   background: var(--gold-dim); border: 1px solid var(--border);
   color: var(--gold-bright); font-size: 19px; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center;
-  transition: border-color 0.2s, transform 0.15s;
+  transition: border-color 0.2s, transform 0.15s, background 0.15s;
 }
-.icon-btn:hover { border-color: var(--gold); }
+.icon-btn:hover { border-color: var(--gold); background: rgba(213, 173, 99, 0.2); }
 
 .desktop-rail { display: none; }
 @media (min-width: 960px) {
@@ -141,7 +141,9 @@ body.light-mode .topbar { background: rgba(255, 255, 255, 0.9); }
   background: var(--card); border: 1px solid var(--border);
   border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
   box-shadow: var(--shadow);
+  transition: border-color 0.2s;
 }
+.card:hover { border-color: rgba(213, 173, 99, 0.34); }
 .card-title {
   font-size: 16px; font-weight: 800; color: var(--gold-bright);
   margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -162,8 +164,9 @@ body.light-mode .topbar { background: rgba(255, 255, 255, 0.9); }
   background: rgba(255,255,255,0.03); border: 1px solid var(--border);
   border-radius: 16px; padding: 14px;
   display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
-  text-align: start;
+  text-align: start; transition: transform 0.18s, border-color 0.18s;
 }
+.pkg-card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
 body.light-mode .pkg-card { background: #fbf9f4; }
 .pkg-card.featured { border-color: var(--gold); background: var(--gold-dim); }
 .pkg-price { font-size: 24px; font-weight: 900; color: var(--text); line-height: 1.2; }
@@ -184,7 +187,7 @@ body.light-mode .pkg-card { background: #fbf9f4; }
 
 .rev-bars { display: flex; align-items: flex-end; gap: 8px; height: 110px; padding-top: 12px; }
 .rev-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
-.rev-bar { width: 100%; max-width: 34px; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, #edd090, #a87d2d); min-height: 6px; }
+.rev-bar { width: 100%; max-width: 34px; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, #edd090, #a87d2d); min-height: 6px; transition: height 0.3s ease; }
 .rev-lbl { font-size: 10px; color: var(--muted); }
 
 label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; font-weight: 700; }
@@ -192,18 +195,21 @@ input, select, textarea {
   width: 100%; padding: 11px 13px; border-radius: 12px;
   border: 1px solid var(--border); background: rgba(255,255,255,0.04);
   color: var(--text); font-family: 'Cairo', sans-serif; font-size: 14px; outline: none;
+  transition: border-color 0.2s, background 0.2s;
 }
 body.light-mode input, body.light-mode select, body.light-mode textarea { background: #f8f6f0; }
-input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+input:focus, select:focus, textarea:focus { border-color: var(--gold); background: rgba(213, 173, 99, 0.06); }
 .btn {
   width: 100%; padding: 12px 16px; border-radius: 13px; border: none;
   font-family: 'Cairo', sans-serif; font-weight: 800; font-size: 14px; cursor: pointer;
   background: linear-gradient(135deg, #d5ad63 0%, #b48436 100%);
-  color: #120f08; transition: transform 0.15s, opacity 0.15s;
+  color: #120f08; transition: transform 0.15s, opacity 0.15s, box-shadow 0.2s;
 }
+.btn:hover { box-shadow: 0 6px 18px rgba(213, 173, 99, 0.25); }
 .btn:active { transform: scale(0.98); }
-.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
 .btn-outline { background: transparent; color: var(--gold-bright); border: 1px solid var(--border-strong); }
+.btn-outline:hover { background: var(--gold-dim); }
 .btn-sm { width: auto; padding: 7px 12px; font-size: 12px; border-radius: 10px; }
 .btn-danger { background: rgba(224, 82, 82, 0.16); color: #ff8080; border: 1px solid rgba(224,82,82,0.45); }
 .btn-success { background: rgba(56, 184, 124, 0.24); color: #67e0a3; border: 1px solid rgba(56,184,124,0.65); }
@@ -290,7 +296,9 @@ body.light-mode .wo-chip { background: #f3efe4; }
   padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
   background: rgba(255,255,255,0.03); color: var(--muted);
   font-family: 'Cairo', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer;
+  transition: all 0.15s;
 }
+.muscle-chip:hover { border-color: var(--border-strong); color: var(--text); }
 body.light-mode .muscle-chip { background: #f8f5ee; }
 .muscle-chip.active { background: var(--gold); color: #120f08; border-color: var(--gold); }
 
@@ -299,7 +307,9 @@ body.light-mode .muscle-chip { background: #f8f5ee; }
   border: 1px dashed var(--border-strong); border-radius: 12px; overflow: hidden;
   background: rgba(0,0,0,0.25); text-align: center; padding: 6px;
 }
-.photo-slot img { width: 100%; height: 110px; object-fit: cover; border-radius: 8px; cursor: pointer; display: block; }
+body.light-mode .photo-slot { background: #f5f1e6; }
+.photo-slot img { width: 100%; height: 115px; object-fit: cover; border-radius: 8px; cursor: pointer; display: block; transition: transform 0.2s; }
+.photo-slot img:hover { transform: scale(1.02); }
 .photo-slot span { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 700; }
 .photo-actions { display: flex; gap: 4px; justify-content: center; margin-top: 6px; }
 .photo-act-btn {
@@ -307,15 +317,16 @@ body.light-mode .muscle-chip { background: #f8f5ee; }
   font-family: 'Cairo', sans-serif; cursor: pointer; border: 1px solid var(--border);
   background: rgba(255,255,255,0.05); color: var(--text);
 }
-body.light-mode .photo-act-btn { background: #f3efe4; }
+body.light-mode .photo-act-btn { background: #ebe6d8; }
 .photo-act-btn.del { color: #ff8080; border-color: rgba(224,82,82,0.4); background: rgba(224,82,82,0.12); }
 
 .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
 .tab-btn {
   flex-shrink: 0; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
   background: transparent; color: var(--muted); font-family: 'Cairo', sans-serif;
-  font-weight: 700; font-size: 13px; cursor: pointer;
+  font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.15s;
 }
+.tab-btn:hover { border-color: var(--border-strong); color: var(--text); }
 .tab-btn.active { background: var(--gold); color: #120f08; border-color: var(--gold); }
 
 .bottom-nav {
@@ -350,7 +361,7 @@ body.light-mode .bottom-nav { background: rgba(255, 255, 255, 0.96); }
   padding: 12px 13px; margin-bottom: 8px; border-radius: 13px;
   background: rgba(255,255,255,0.03); border: 1px solid var(--border);
   color: var(--text); font-family: 'Cairo', sans-serif; font-size: 14px; font-weight: 700;
-  cursor: pointer; text-align: start;
+  cursor: pointer; text-align: start; transition: border-color 0.15s;
 }
 body.light-mode .drawer-item { background: #f8f5ee; }
 .drawer-item:hover { border-color: var(--gold); }
@@ -362,7 +373,7 @@ body.light-mode .drawer-item { background: #f8f5ee; }
 }
 .modal-bg.open { display: flex; }
 .modal-box {
-  width: 100%; max-width: 480px; max-height: 86vh; overflow-y: auto;
+  width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto;
   background: var(--bg-elev); border: 1px solid var(--border-strong);
   border-radius: 20px; padding: 18px; box-shadow: var(--shadow);
 }
@@ -379,6 +390,7 @@ body.light-mode .drawer-item { background: #f8f5ee; }
 .msg { max-width: 82%; padding: 10px 13px; border-radius: 14px; font-size: 13px; line-height: 1.5; }
 .msg-coach { align-self: flex-start; background: var(--gold-dim); border: 1px solid var(--border-strong); }
 .msg-client { align-self: flex-end; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); }
+body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08); }
 .msg-meta { font-size: 10px; color: var(--muted); margin-top: 4px; }
 
 @media print {
@@ -482,18 +494,18 @@ body.light-mode .drawer-item { background: #f8f5ee; }
       </div>
       <div id="auth-login-box">
         <label id="lbl-login-phone">رقم الجوال</label>
-        <input id="login-phone" type="tel" placeholder="05xxxxxxxx">
+        <input id="login-phone" type="tel" placeholder="05xxxxxxxx" autocomplete="tel">
         <label id="lbl-login-pass">كلمة المرور</label>
-        <input id="login-pass" type="password" placeholder="••••••">
+        <input id="login-pass" type="password" placeholder="••••••" autocomplete="current-password">
         <button class="btn" id="btn-login" style="margin-top:14px" onclick="handleLogin()">دخول</button>
       </div>
       <div id="auth-reg-box" class="hidden">
         <label id="lbl-reg-name">الاسم الكامل</label>
-        <input id="reg-name" type="text" placeholder="مثال: أحمد محمد">
+        <input id="reg-name" type="text" placeholder="مثال: أحمد محمد" autocomplete="name">
         <label id="lbl-reg-phone">رقم الجوال</label>
-        <input id="reg-phone" type="tel" placeholder="05xxxxxxxx">
+        <input id="reg-phone" type="tel" placeholder="05xxxxxxxx" autocomplete="tel">
         <label id="lbl-reg-pass">كلمة المرور (6 أحرف على الأقل)</label>
-        <input id="reg-pass" type="password" placeholder="••••••">
+        <input id="reg-pass" type="password" placeholder="••••••" autocomplete="new-password">
         <button class="btn" id="btn-reg" style="margin-top:14px" onclick="handleRegister()">إنشاء الحساب وإرسال طلب الانضمام</button>
       </div>
     </div>
@@ -687,7 +699,7 @@ body.light-mode .drawer-item { background: #f8f5ee; }
       <div class="card-title">💬 محادثة المتدرب</div>
       <div class="chat-box" id="cm-chat-box"></div>
       <div style="display:flex;gap:8px;margin-top:10px">
-        <input id="cm-chat-input" placeholder="اكتب رسالتك للمتدرب...">
+        <input id="cm-chat-input" placeholder="اكتب رسالتك للمتدرب..." onkeydown="if(event.key==='Enter') sendCoachMessage()">
         <button class="btn btn-sm" onclick="sendCoachMessage()">إرسال</button>
       </div>
       <hr style="border-color:var(--border);margin:16px 0">
@@ -875,7 +887,7 @@ body.light-mode .drawer-item { background: #f8f5ee; }
         <div class="card-title"><span id="lbl-chat-page">💬 محادثة الكابتن محمد عبدالقادر</span><button class="btn btn-outline btn-sm" onclick="loadTraineeAll()">🔄</button></div>
         <div class="chat-box" id="tr-chat-box"></div>
         <div style="display:flex;gap:8px;margin-top:10px">
-          <input id="tr-chat-input" placeholder="اكتب رسالتك للكابتن...">
+          <input id="tr-chat-input" placeholder="اكتب رسالتك للكابتن..." onkeydown="if(event.key==='Enter') sendTraineeMessage()">
           <button class="btn btn-sm" onclick="sendTraineeMessage()" id="lbl-btn-send">إرسال</button>
         </div>
       </div>
@@ -1579,6 +1591,7 @@ function applyLang() {
   if (cInp) cInp.placeholder = en ? "Write a message to Coach..." : "اكتب رسالتك للكابتن...";
   renderPackages();
 }
+
 function toggleLang() {
   currentLang = currentLang === "ar" ? "en" : "ar";
   localStorage.setItem("filtar_lang", currentLang);
@@ -1949,7 +1962,7 @@ async function getSignedPhotoUrl(path) {
 function showPhotoFallbackBox(imgEl, msg) {
   imgEl.style.display = "none";
   const fb = document.createElement("div");
-  fb.style.cssText = "height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;padding:6px;line-height:1.4";
+  fb.style.cssText = "height:115px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;padding:6px;line-height:1.4";
   fb.textContent = msg;
   imgEl.parentElement.insertBefore(fb, imgEl);
 }
@@ -2003,6 +2016,7 @@ function coachNav(tab) {
   if (tab === "subs") loadCoachSubscriptions();
   if (tab === "cal") loadCoachCalendar();
 }
+
 async function loadCoachDashboard() {
   const cRes = await sb.from("clients").select("*").eq("role", "client").order("created_at", { ascending: false });
   if (cRes["error"]) return toast(cRes["error"]["message"], "err");
@@ -2054,6 +2068,7 @@ async function loadCoachDashboard() {
   document.getElementById("coach-pending-list").innerHTML = pHtml || '<div class="empty-state">لا توجد طلبات جديدة</div>';
   renderCoachClients();
 }
+
 function renderCoachClients() {
   const q = (document.getElementById("coach-search").value || "").trim().toLowerCase();
   const approved = coachClients.filter(x => x["status"] === "approved" && ((x["full_name"] || "").toLowerCase().includes(q) || (x["phone"] || "").includes(q)));
@@ -2065,6 +2080,7 @@ function renderCoachClients() {
   }
   document.getElementById("coach-clients-list").innerHTML = html || '<div class="empty-state">لا يوجد متدربون</div>';
 }
+
 async function approveClient(id) {
   const res = await sb.from("clients").update({ status: "approved" }).eq("id", id);
   if (res["error"]) return toast(res["error"]["message"], "err");
@@ -2075,6 +2091,7 @@ async function rejectClient(id) {
   if (res["error"]) return toast(res["error"]["message"], "err");
   toast("تم رفض الطلب", "ok"); loadCoachDashboard();
 }
+
 async function openCoachClient(id) {
   selectedClient = coachClients.find(x => x["id"] === id);
   if (!selectedClient) return;
@@ -2089,12 +2106,14 @@ async function openCoachClient(id) {
   coachNav("manage");
   await loadCoachClientDetails();
 }
+
 function switchCmTab(tab, btn) {
   for (const t of ["profile","workout","nutrition","supps","progress","chat"]) document.getElementById("cm-tab-" + t).classList.add("hidden");
   document.getElementById("cm-tab-" + tab).classList.remove("hidden");
   for (const b of btn.parentElement.querySelectorAll(".tab-btn")) b.classList.remove("active");
   btn.classList.add("active");
 }
+
 function applyWorkoutPreset() {
   const v = document.getElementById("cw-preset").value;
   if (!v) return;
@@ -2105,6 +2124,7 @@ function applyWorkoutPreset() {
   document.getElementById("cw-reps").value = parts[3] || "10-12";
   document.getElementById("cw-rest").value = parts[4] || "60";
 }
+
 async function loadCoachClientDetails() {
   const cid = selectedClient["id"];
   const nowMs = new Date().getTime();
@@ -2226,7 +2246,7 @@ async function loadCoachClientDetails() {
     const sUrl = await getSignedPhotoUrl(m["photo_side_url"]);
     const renderCoachSlot = (url, rawPath, colName, label) => {
       return '<div class="photo-slot">' +
-        (url ? '<img src="' + esc(url) + '" onerror="retryPhotoLoad(this,\'' + esc(rawPath) + '\')" onclick="openPhotoPreview(this.src,\'' + esc(label) + '\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">لا توجد</div>') +
+        (url ? '<img src="' + esc(url) + '" onerror="retryPhotoLoad(this,\'' + esc(rawPath) + '\')" onclick="openPhotoPreview(this.src,\'' + esc(label) + '\')">' : '<div style="height:115px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">لا توجد</div>') +
         '<span>' + esc(label) + '</span>' +
         (rawPath ? '<div class="photo-actions"><button type="button" class="photo-act-btn del" onclick="deleteMeasurementPhoto(\'' + esc(m["id"]) + '\',\'' + colName + '\',\'' + esc(rawPath) + '\',true)">🗑️ حذف</button></div>' : '') +
         '</div>';
@@ -2251,6 +2271,7 @@ async function loadCoachClientDetails() {
   }
   document.getElementById("cm-achievements-list").innerHTML = aHtml;
 }
+
 async function saveCoachClientProfile() {
   const payload = {
     client_id: selectedClient["id"],
@@ -2268,6 +2289,7 @@ async function saveCoachClientProfile() {
   if (res["error"]) return toast(res["error"]["message"], "err");
   toast("تم حفظ الملف الشخصي بنجاح", "ok");
 }
+
 async function addCoachWorkout() {
   const muscleVal = document.getElementById("cw-muscle").value.trim();
   const weightVal = document.getElementById("cw-weight").value.trim();
@@ -2293,6 +2315,7 @@ async function addCoachWorkout() {
   document.getElementById("cw-notes").value = "";
   toast("تمت إضافة التمرين بنجاح", "ok"); loadCoachClientDetails();
 }
+
 async function addCoachRestDay() {
   const day = document.getElementById("cw-day").value || "الجمعة";
   const payload = {
@@ -2309,6 +2332,7 @@ async function addCoachRestDay() {
   if (res["error"]) return toast(res["error"]["message"], "err");
   toast("تم تعيين " + day + " كيوم راحة", "ok"); loadCoachClientDetails();
 }
+
 async function addCoachNutrition() {
   const payload = {
     client_id: selectedClient["id"],
@@ -2325,6 +2349,7 @@ async function addCoachNutrition() {
   clearNutritionFields();
   toast("تمت إضافة الوجبة بنجاح", "ok"); loadCoachClientDetails();
 }
+
 async function addCoachSupp() {
   const sName = document.getElementById("csup-name").value.trim();
   const sTime = document.getElementById("csup-time").value.trim() || "بعد الوجبة الأولى";
@@ -2346,11 +2371,13 @@ async function addCoachSupp() {
   document.getElementById("csup-notes").value = "";
   toast("تمت إضافة المكمل بنجاح", "ok"); loadCoachClientDetails();
 }
+
 async function delCoachItem(tbl, id) {
   const res = await sb.from(tbl).delete().eq("id", id);
   if (res["error"]) return toast(res["error"]["message"], "err");
   toast("تم الحذف", "ok"); loadCoachClientDetails();
 }
+
 async function sendCoachMessage() {
   const inp = document.getElementById("cm-chat-input");
   const body = inp.value.trim();
@@ -2359,14 +2386,18 @@ async function sendCoachMessage() {
   if (res["error"]) return toast(res["error"]["message"], "err");
   inp.value = ""; loadCoachClientDetails();
 }
+
 async function awardAchievement() {
   const title = document.getElementById("ca-title").value.trim();
   const desc = document.getElementById("ca-desc").value.trim();
   if (!title) return toast("اكتب عنوان الإنجاز", "err");
   const res = await sb.from("achievements").insert({ client_id: selectedClient["id"], title: title, description: desc, awarded_at: new Date().toISOString().slice(0,10) });
   if (res["error"]) return toast(res["error"]["message"], "err");
+  document.getElementById("ca-title").value = "";
+  document.getElementById("ca-desc").value = "";
   toast("تم منح الشهادة", "ok"); loadCoachClientDetails();
 }
+
 async function loadCoachSubscriptions() {
   let opts = "";
   for (const c of coachClients.filter(x => x["status"] === "approved")) opts += '<option value="' + c["id"] + '">' + esc(c["full_name"]) + '</option>';
@@ -2381,6 +2412,7 @@ async function loadCoachSubscriptions() {
   }
   document.getElementById("coach-subs-list").innerHTML = html || '<div class="empty-state">لا توجد اشتراكات</div>';
 }
+
 async function addCoachSubscription() {
   const payload = {
     client_id: document.getElementById("cs-client").value,
@@ -2394,6 +2426,7 @@ async function addCoachSubscription() {
   if (res["error"]) return toast(res["error"]["message"], "err");
   toast("تم حفظ الاشتراك", "ok"); loadCoachSubscriptions(); loadCoachDashboard();
 }
+
 async function loadCoachCalendar() {
   let opts = "";
   for (const c of coachClients.filter(x => x["status"] === "approved")) opts += '<option value="' + c["id"] + '">' + esc(c["full_name"]) + '</option>';
@@ -2408,6 +2441,7 @@ async function loadCoachCalendar() {
   }
   document.getElementById("coach-cal-list").innerHTML = html || '<div class="empty-state">لا توجد مواعيد</div>';
 }
+
 async function addCoachAppointment() {
   const payload = {
     client_id: document.getElementById("cal-client").value,
@@ -2419,8 +2453,10 @@ async function addCoachAppointment() {
   if (!payload["title"] || !payload["appt_date"]) return toast("أكمل عنوان وتاريخ الموعد", "err");
   const res = await sb.from("appointments").insert(payload);
   if (res["error"]) return toast(res["error"]["message"], "err");
+  document.getElementById("cal-title").value = "";
   toast("تمت إضافة الموعد", "ok"); loadCoachCalendar();
 }
+
 async function openCoachAlerts() {
   const res = await sb.from("subscriptions").select("*").order("end_date", { ascending: true });
   const now = new Date().getTime();
@@ -2445,6 +2481,7 @@ function trNav(tab) {
   for (const b of document.querySelectorAll("#nav-trainee .nav-item")) b.classList.toggle("active", b.getAttribute("data-tab") === tab);
   for (const b of document.querySelectorAll("#rail-links .rail-item")) b.classList.toggle("active", b.getAttribute("data-tab") === tab);
 }
+
 async function loadTraineeAll() {
   const en = currentLang === "en";
   const cid = currentClient["id"];
@@ -2695,7 +2732,7 @@ async function loadTraineeAll() {
           '<button type="button" class="photo-act-btn del" onclick="deleteMeasurementPhoto(\'' + esc(m["id"]) + '\',\'' + colName + '\',\'' + esc(rawPath) + '\',false)">🗑️ ' + (en ? "Del" : "حذف") + '</button>'
         : '<button type="button" class="photo-act-btn" onclick="triggerReplacePhoto(\'' + esc(m["id"]) + '\',\'' + colName + '\',\'\')">➕ ' + (en ? "Add" : "إضافة") + '</button>';
       return '<div class="photo-slot">' +
-        (url ? '<img src="' + esc(url) + '" onerror="retryPhotoLoad(this,\'' + esc(rawPath) + '\')" onclick="openPhotoPreview(this.src,\'' + esc(label) + '\')">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">--</div>') +
+        (url ? '<img src="' + esc(url) + '" onerror="retryPhotoLoad(this,\'' + esc(rawPath) + '\')" onclick="openPhotoPreview(this.src,\'' + esc(label) + '\')">' : '<div style="height:115px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">--</div>') +
         '<span>' + esc(label) + '</span>' +
         '<div class="photo-actions">' + acts + '</div>' +
         '</div>';
@@ -2728,6 +2765,7 @@ async function loadTraineeAll() {
   }
   document.getElementById("tr-achievements-list").innerHTML = aHtml || '<div class="empty-state">' + (en ? "No certificates yet — keep going!" : "لا توجد شهادات بعد — واصل التزامك!") + '</div>';
 }
+
 async function toggleTraineeWorkout(id, state) {
   const payload = state ? { is_completed: true, completed_at: new Date().toISOString() } : { is_completed: false, completed_at: null };
   const res = await sb.from("workout_plans").update(payload).eq("id", id).select();
@@ -2735,6 +2773,7 @@ async function toggleTraineeWorkout(id, state) {
   if (!res["data"] || !res["data"].length) return toast("تعذر الحفظ: نفّذ أمر صلاحيات SQL للتحديث أولاً", "err");
   toast("أحسنت! تم إتمام التمرين", "ok"); loadTraineeAll();
 }
+
 async function toggleTraineeNutrition(id, state) {
   const payload = state ? { is_completed: true, completed_at: new Date().toISOString() } : { is_completed: false, completed_at: null };
   const res = await sb.from("nutrition_plans").update(payload).eq("id", id).select();
@@ -2742,6 +2781,7 @@ async function toggleTraineeNutrition(id, state) {
   if (!res["data"] || !res["data"].length) return toast("تعذر الحفظ: نفّذ أمر صلاحيات SQL للتحديث أولاً", "err");
   toast("ممتاز! تم تسجيل الالتزام", "ok"); loadTraineeAll();
 }
+
 async function saveTraineeMeasurement() {
   if (isSaving) return;
   const w = Number(document.getElementById("tp-weight").value);
@@ -2774,6 +2814,7 @@ async function saveTraineeMeasurement() {
     isSaving = false; btn.disabled = false; applyLang();
   }
 }
+
 async function sendTraineeMessage() {
   const inp = document.getElementById("tr-chat-input");
   const body = inp.value.trim();
@@ -2782,6 +2823,7 @@ async function sendTraineeMessage() {
   if (res["error"]) return toast(res["error"]["message"], "err");
   inp.value = ""; loadTraineeAll();
 }
+
 function renderChatBox(elId, msgs) {
   const box = document.getElementById(elId);
   const en = currentLang === "en";
