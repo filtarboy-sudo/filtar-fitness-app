@@ -10,25 +10,25 @@
 <script>const SUPABASE_URL = "https://quexjqnlylgkfysgtvoj.supabase.co"; const SUPABASE_KEY = "sb_publishable_8Sh4_DwWZaviHJ3df_be6w_oiaaHpiV";</script>
 <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#060605">
+<meta name="theme-color" content="#070706">
 <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png">
 <style>
 :root {
-  --bg: #060605;
-  --bg-elev: #0f0e0b;
-  --card: linear-gradient(155deg, #171510 0%, #0b0a08 100%);
-  --border: rgba(213, 173, 99, 0.24);
-  --border-strong: rgba(213, 173, 99, 0.58);
+  --bg: #070706;
+  --bg-elev: #100f0c;
+  --card: linear-gradient(155deg, #181510 0%, #0c0b08 100%);
+  --border: rgba(213, 173, 99, 0.22);
+  --border-strong: rgba(213, 173, 99, 0.56);
   --gold: #d5ad63;
-  --gold-bright: #f2d594;
+  --gold-bright: #f3d796;
   --gold-dim: rgba(213, 173, 99, 0.14);
-  --text: #f8f5ee;
-  --muted: #a9a192;
+  --text: #f9f6f0;
+  --muted: #aba292;
   --danger: #e05252;
   --success: #38b87c;
   --warn: #e5a93c;
   --radius: 18px;
-  --shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  --shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
 }
 body.light-mode {
   --bg: #f5f2eb;
@@ -47,13 +47,13 @@ body.light-mode {
 body {
   margin: 0; padding: 0;
   font-family: 'Cairo', sans-serif;
-  background: radial-gradient(circle at top, rgba(213, 173, 99, 0.07) 0%, var(--bg) 52%);
+  background: radial-gradient(circle at 50% 0%, rgba(213, 173, 99, 0.09) 0%, var(--bg) 55%);
   color: var(--text);
   min-height: 100vh; overflow-x: hidden;
   transition: background 0.25s, color 0.25s;
 }
 .hidden { display: none !important; }
-.app-shell { max-width: 1180px; margin: 0 auto; padding-bottom: 94px; transition: padding 0.25s; }
+.app-shell { max-width: 1180px; margin: 0 auto; padding-bottom: 104px; transition: padding 0.25s; }
 
 body.protect-content {
   -webkit-user-select: none;
@@ -81,11 +81,11 @@ body.protect-content img {
 
 #splash {
   position: fixed; inset: 0; z-index: 9999;
-  background: radial-gradient(circle at center, #221c11 0%, #050504 75%);
+  background: radial-gradient(circle at center, #231c10 0%, #050504 75%);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   transition: opacity 0.4s;
 }
-#splash img { width: 96px; height: 96px; border-radius: 24px; border: 2px solid var(--gold); box-shadow: 0 0 40px rgba(213,173,99,0.4); }
+#splash img { width: 96px; height: 96px; border-radius: 24px; border: 2px solid var(--gold); box-shadow: 0 0 36px rgba(213,173,99,0.35); }
 #splash h2 { color: var(--gold-bright); margin: 14px 0 4px; letter-spacing: 1.5px; font-weight: 900; }
 #splash p { color: var(--muted); font-size: 13px; margin: 0; }
 
@@ -93,14 +93,14 @@ body.protect-content img {
   position: sticky; top: 0; z-index: 50;
   display: flex; align-items: center; justify-content: space-between;
   padding: 12px 16px;
-  background: rgba(8, 8, 6, 0.9);
+  background: rgba(9, 9, 7, 0.92);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
   transition: padding 0.25s;
 }
-body.light-mode .topbar { background: rgba(255, 255, 255, 0.9); }
+body.light-mode .topbar { background: rgba(255, 255, 255, 0.92); }
 .brand { display: flex; align-items: center; gap: 10px; }
-.brand img { width: 42px; height: 42px; border-radius: 12px; border: 1.5px solid var(--gold); object-fit: cover; box-shadow: 0 0 18px rgba(213,173,99,0.2); }
+.brand img { width: 42px; height: 42px; border-radius: 12px; border: 1.5px solid var(--gold); object-fit: cover; box-shadow: 0 4px 16px rgba(213,173,99,0.18); }
 .brand-title { font-weight: 900; font-size: 16px; color: var(--gold-bright); line-height: 1.15; letter-spacing: 0.4px; }
 .brand-sub { font-size: 11px; color: var(--muted); }
 .icon-btn {
@@ -112,10 +112,38 @@ body.light-mode .topbar { background: rgba(255, 255, 255, 0.9); }
 }
 .icon-btn:hover { border-color: var(--gold); background: rgba(213, 173, 99, 0.22); }
 
+.wa-fab {
+  position: fixed;
+  bottom: 84px;
+  inset-inline-end: 16px;
+  z-index: 65;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ebd091 0%, #b88838 100%);
+  color: #130f07;
+  font-family: 'Cairo', sans-serif;
+  font-size: 13px;
+  font-weight: 900;
+  text-decoration: none;
+  border: 1px solid rgba(255, 232, 175, 0.55);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.wa-fab:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(213, 173, 99, 0.28);
+}
+@media (min-width: 960px) {
+  .wa-fab { bottom: 24px; inset-inline-end: 24px; }
+}
+
 .desktop-rail { display: none; }
 @media (min-width: 960px) {
   body.has-rail .bottom-nav { display: none !important; }
-  body.has-rail .app-shell { padding-inline-start: 248px; padding-bottom: 32px; }
+  body.has-rail .app-shell { padding-inline-start: 248px; padding-bottom: 36px; }
   body.has-rail .topbar { padding-inline-start: 264px; }
   body.has-rail .desktop-rail {
     position: fixed; top: 0; bottom: 0; inset-inline-start: 0; width: 240px; z-index: 70;
@@ -123,7 +151,7 @@ body.light-mode .topbar { background: rgba(255, 255, 255, 0.9); }
     display: flex; flex-direction: column; justify-content: space-between;
     padding: 18px 14px; overflow-y: auto;
   }
-  .desktop-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  .desktop-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
   .desktop-grid-2 .card { margin-bottom: 0; }
   .span-full { grid-column: 1 / -1; }
 }
@@ -137,17 +165,17 @@ body.light-mode .topbar { background: rgba(255, 255, 255, 0.9); }
 .rail-item:hover { background: var(--gold-dim); color: var(--text); }
 .rail-item.active { background: var(--gold-dim); border-color: var(--border-strong); color: var(--gold-bright); }
 
-.page-pad { padding: 14px 16px; }
+.page-pad { padding: 16px; }
 .card {
   background: var(--card); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+  border-radius: var(--radius); padding: 18px; margin-bottom: 14px;
   box-shadow: var(--shadow);
   transition: border-color 0.2s;
 }
-.card:hover { border-color: rgba(213, 173, 99, 0.38); }
+.card:hover { border-color: rgba(213, 173, 99, 0.36); }
 .card-title {
   font-size: 16px; font-weight: 800; color: var(--gold-bright);
-  margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 0 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -158,31 +186,34 @@ body.light-mode .topbar { background: rgba(255, 255, 255, 0.9); }
   .grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
-.pkg-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.pkg-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
 @media (min-width: 640px) { .pkg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1080px) { .pkg-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .pkg-card {
-  background: rgba(255,255,255,0.025); border: 1px solid var(--border);
-  border-radius: 16px; padding: 14px;
-  display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
-  text-align: start; transition: transform 0.18s, border-color 0.18s;
+  background: linear-gradient(160deg, rgba(213,173,99,0.05) 0%, rgba(12,11,8,0.92) 100%);
+  border: 1px solid var(--border);
+  border-radius: 18px; padding: 16px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  text-align: start; box-shadow: 0 10px 24px rgba(0,0,0,0.4);
+  transition: transform 0.18s, border-color 0.18s;
 }
 .pkg-card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
 body.light-mode .pkg-card { background: #fbf9f4; }
-.pkg-card.featured { border-color: var(--gold); background: linear-gradient(155deg, rgba(213,173,99,0.16) 0%, rgba(213,173,99,0.05) 100%); }
-.pkg-price { font-size: 24px; font-weight: 900; color: var(--gold-bright); line-height: 1.2; }
+.pkg-card.featured { border-color: var(--gold); background: linear-gradient(155deg, rgba(213,173,99,0.18) 0%, rgba(18,15,10,0.95) 100%); }
+body.light-mode .pkg-card.featured { background: linear-gradient(155deg, rgba(213,173,99,0.18) 0%, #fffdf8 100%); }
+.pkg-price { font-size: 25px; font-weight: 900; color: var(--gold-bright); line-height: 1.2; }
 .pkg-price span { font-size: 12px; color: var(--muted); font-weight: 600; }
 .pkg-old { font-size: 12px; color: var(--muted); text-decoration: line-through; }
-.pkg-disc { padding: 2px 8px; border-radius: 999px; background: #b91c1c; color: #fff; font-size: 11px; font-weight: 800; }
+.pkg-disc { padding: 2px 8px; border-radius: 999px; background: rgba(213,173,99,0.18); color: var(--gold-bright); border: 1px solid var(--border); font-size: 11px; font-weight: 800; }
 
 .kpi-card {
-  background: linear-gradient(155deg, rgba(213,173,99,0.06) 0%, rgba(12,11,9,0.9) 100%);
+  background: linear-gradient(155deg, rgba(213,173,99,0.07) 0%, rgba(12,11,9,0.92) 100%);
   border: 1px solid var(--border);
-  border-radius: 16px; padding: 13px; text-align: center;
+  border-radius: 16px; padding: 14px 12px; text-align: center;
 }
 body.light-mode .kpi-card { background: var(--card); }
 .kpi-val { font-size: 20px; font-weight: 900; color: var(--gold-bright); line-height: 1.2; }
-.kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 700; }
 .empty-state {
   padding: 18px 12px; text-align: center; border-radius: 14px;
   border: 1px dashed var(--border); color: var(--muted); font-size: 13px;
@@ -190,32 +221,33 @@ body.light-mode .kpi-card { background: var(--card); }
 
 .rev-bars { display: flex; align-items: flex-end; gap: 8px; height: 110px; padding-top: 12px; }
 .rev-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
-.rev-bar { width: 100%; max-width: 34px; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, #f2d594, #a87d2d); min-height: 6px; transition: height 0.3s ease; }
+.rev-bar { width: 100%; max-width: 34px; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, #f3d796, #a87d2d); min-height: 6px; transition: height 0.3s ease; }
 .rev-lbl { font-size: 10px; color: var(--muted); }
 
-label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; font-weight: 700; }
+label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 5px; font-weight: 700; }
 input, select, textarea {
-  width: 100%; padding: 11px 13px; border-radius: 12px;
-  border: 1px solid var(--border); background: rgba(255,255,255,0.04);
+  width: 100%; padding: 11px 14px; border-radius: 12px;
+  border: 1px solid var(--border); background: rgba(255,255,255,0.035);
   color: var(--text); font-family: 'Cairo', sans-serif; font-size: 14px; outline: none;
   transition: border-color 0.2s, background 0.2s;
 }
 body.light-mode input, body.light-mode select, body.light-mode textarea { background: #f8f6f0; }
-input:focus, select:focus, textarea:focus { border-color: var(--gold); background: rgba(213, 173, 99, 0.07); }
+input:focus, select:focus, textarea:focus { border-color: var(--gold); background: rgba(213, 173, 99, 0.08); }
 .btn {
   width: 100%; padding: 12px 16px; border-radius: 13px; border: none;
   font-family: 'Cairo', sans-serif; font-weight: 800; font-size: 14px; cursor: pointer;
-  background: linear-gradient(135deg, #e3be76 0%, #b48436 100%);
-  color: #120f08; transition: transform 0.15s, opacity 0.15s, box-shadow 0.2s;
+  background: linear-gradient(135deg, #ebd091 0%, #b88838 100%);
+  color: #130f07; box-shadow: 0 6px 18px rgba(213, 173, 99, 0.2);
+  transition: transform 0.15s, opacity 0.15s, box-shadow 0.2s;
 }
-.btn:hover { box-shadow: 0 6px 20px rgba(213, 173, 99, 0.28); }
+.btn:hover { box-shadow: 0 8px 22px rgba(213, 173, 99, 0.32); }
 .btn:active { transform: scale(0.98); }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
-.btn-outline { background: transparent; color: var(--gold-bright); border: 1px solid var(--border-strong); }
+.btn-outline { background: rgba(213,173,99,0.05); color: var(--gold-bright); border: 1px solid var(--border-strong); box-shadow: none; }
 .btn-outline:hover { background: var(--gold-dim); }
-.btn-sm { width: auto; padding: 7px 12px; font-size: 12px; border-radius: 10px; }
-.btn-danger { background: rgba(224, 82, 82, 0.16); color: #ff8080; border: 1px solid rgba(224,82,82,0.45); }
-.btn-success { background: rgba(56, 184, 124, 0.24); color: #67e0a3; border: 1px solid rgba(56,184,124,0.65); }
+.btn-sm { width: auto; padding: 7px 13px; font-size: 12px; border-radius: 10px; }
+.btn-danger { background: rgba(224, 82, 82, 0.16); color: #ff8080; border: 1px solid rgba(224,82,82,0.45); box-shadow: none; }
+.btn-success { background: rgba(56, 184, 124, 0.24); color: #67e0a3; border: 1px solid rgba(56,184,124,0.65); box-shadow: none; }
 
 .badge {
   display: inline-flex; align-items: center; gap: 4px;
@@ -228,8 +260,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); backgroun
 
 .row-item {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 12px; border-radius: 14px;
-  background: rgba(255,255,255,0.025); border: 1px solid rgba(213,173,99,0.14);
+  padding: 12px 13px; border-radius: 14px;
+  background: rgba(255,255,255,0.025); border: 1px solid rgba(213,173,99,0.15);
   margin-bottom: 8px;
 }
 body.light-mode .row-item { background: #fbf9f4; }
@@ -245,18 +277,18 @@ body.light-mode .row-item { background: #fbf9f4; }
 }
 .avatar-lg { width: 68px; height: 68px; border-radius: 18px; font-size: 24px; }
 .hero-card {
-  background: linear-gradient(135deg, #241d11 0%, #0d0c09 72%);
+  background: linear-gradient(135deg, #241c0f 0%, #0d0c09 75%);
   border: 1px solid var(--border-strong); border-radius: 20px;
-  padding: 16px; margin-bottom: 14px;
+  padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow);
 }
 body.light-mode .hero-card { background: linear-gradient(135deg, #fff8ea 0%, #f5ebd4 100%); }
 .prog-track { width: 100%; height: 9px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 6px; }
 body.light-mode .prog-track { background: rgba(0,0,0,0.08); }
-.prog-fill { height: 100%; background: linear-gradient(90deg, #b48436, #f2d594); border-radius: 999px; transition: width 0.35s; }
+.prog-fill { height: 100%; background: linear-gradient(90deg, #b88838, #f3d796); border-radius: 999px; transition: width 0.35s; }
 .week-day-card {
   border: 1px solid var(--border);
   border-radius: 16px;
-  padding: 12px;
+  padding: 13px;
   margin-bottom: 12px;
   background: rgba(255,255,255,0.02);
 }
@@ -298,7 +330,7 @@ body.light-mode .wo-chip { background: #f3efe4; }
 }
 .muscle-chip:hover { border-color: var(--border-strong); color: var(--text); }
 body.light-mode .muscle-chip { background: #f8f5ee; }
-.muscle-chip.active { background: var(--gold); color: #120f08; border-color: var(--gold); }
+.muscle-chip.active { background: var(--gold); color: #130f07; border-color: var(--gold); }
 
 .photo-3-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
 .photo-slot {
@@ -318,14 +350,14 @@ body.light-mode .photo-slot { background: #f5f1e6; }
 body.light-mode .photo-act-btn { background: #ebe6d8; }
 .photo-act-btn.del { color: #ff8080; border-color: rgba(224,82,82,0.4); background: rgba(224,82,82,0.12); }
 
-.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; }
 .tab-btn {
-  flex-shrink: 0; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
-  background: transparent; color: var(--muted); font-family: 'Cairo', sans-serif;
+  flex-shrink: 0; padding: 8px 15px; border-radius: 999px; border: 1px solid var(--border);
+  background: rgba(255,255,255,0.02); color: var(--muted); font-family: 'Cairo', sans-serif;
   font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.15s;
 }
 .tab-btn:hover { border-color: var(--border-strong); color: var(--text); }
-.tab-btn.active { background: var(--gold); color: #120f08; border-color: var(--gold); }
+.tab-btn.active { background: linear-gradient(135deg, #ebd091 0%, #b88838 100%); color: #130f07; border-color: var(--gold); font-weight: 800; }
 
 .bottom-nav {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
@@ -343,7 +375,7 @@ body.light-mode .bottom-nav { background: rgba(255, 255, 255, 0.96); }
 .nav-item span.ico { font-size: 19px; line-height: 1; }
 
 .drawer-backdrop {
-  position: fixed; inset: 0; z-index: 120; background: rgba(0,0,0,0.65);
+  position: fixed; inset: 0; z-index: 120; background: rgba(0,0,0,0.68);
   opacity: 0; pointer-events: none; transition: opacity 0.25s;
 }
 .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
@@ -392,7 +424,7 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
 .msg-meta { font-size: 10px; color: var(--muted); margin-top: 4px; }
 
 @media print {
-  .topbar, .bottom-nav, .drawer, .drawer-backdrop, .desktop-rail, .no-print { display: none !important; }
+  .topbar, .bottom-nav, .drawer, .drawer-backdrop, .desktop-rail, .wa-fab, .no-print { display: none !important; }
   body.protect-content .app-shell { display: none !important; }
   body.has-rail .app-shell { padding-inline-start: 0 !important; }
   body { background: #fff !important; color: #000 !important; }
@@ -473,15 +505,15 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
   <div class="drawer-section-lbl" id="lbl-sec-pref">المظهر والدعم</div>
   <button class="drawer-item" id="drawer-lang-btn" onclick="toggleLang()"><span id="lbl-d-lang">🌐 اللغة: العربية / English</span><span>‹</span></button>
   <button class="drawer-item" onclick="toggleTheme()"><span id="lbl-d-theme">🌓 تبديل المظهر (داكن / فاتح)</span><span>‹</span></button>
-  <button class="drawer-item" id="drawer-wa-btn" onclick="window['open']('https://wa.me/966545716392','_blank')"><span id="lbl-d-wa">💬 تواصل واتساب (0545716392)</span><span>‹</span></button>
+  <button class="drawer-item" id="drawer-wa-btn" onclick="window['open']('https://wa.me/966545716392','_blank')"><span id="lbl-d-wa">💬 تواصل واتساب</span><span>‹</span></button>
   <button class="drawer-item" onclick="logoutUser()" style="color:#ff8080;border-color:rgba(224,82,82,0.35);margin-top:8px"><span id="lbl-d-logout">🚪 تسجيل الخروج</span><span>‹</span></button>
 </aside>
 
 <main class="app-shell">
   <section id="view-auth" class="page-pad" style="max-width:460px;margin:28px auto">
     <div style="text-align:center;margin-bottom:22px">
-      <img src="https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png" alt="FILTAR" style="width:84px;height:84px;border-radius:22px;border:2px solid var(--gold)">
-      <h1 style="margin:10px 0 4px;color:var(--gold-bright);font-weight:900;font-size:24px">FILTAR FITNESS</h1>
+      <img src="https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png" alt="FILTAR" style="width:86px;height:86px;border-radius:22px;border:2px solid var(--gold);box-shadow:0 8px 26px rgba(213,173,99,0.22)">
+      <h1 style="margin:12px 0 4px;color:var(--gold-bright);font-weight:900;font-size:25px">FILTAR FITNESS</h1>
       <p id="lbl-auth-sub" style="margin:0;color:var(--muted);font-size:13px">مع الكابتن محمد عبدالقادر — طريقك لأفضل نسخة منك</p>
     </div>
 
@@ -492,24 +524,19 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
       </div>
       <div id="auth-login-box">
         <label id="lbl-login-phone">رقم الجوال</label>
-        <input id="login-phone" type="tel" placeholder="0545716392" autocomplete="tel">
+        <input id="login-phone" type="tel" autocomplete="tel">
         <label id="lbl-login-pass">كلمة المرور</label>
         <input id="login-pass" type="password" placeholder="••••••" autocomplete="current-password">
-        <button class="btn" id="btn-login" style="margin-top:14px" onclick="handleLogin()">دخول</button>
+        <button class="btn" id="btn-login" style="margin-top:16px" onclick="handleLogin()">دخول</button>
       </div>
       <div id="auth-reg-box" class="hidden">
         <label id="lbl-reg-name">الاسم الكامل</label>
-        <input id="reg-name" type="text" placeholder="مثال: أحمد محمد" autocomplete="name">
+        <input id="reg-name" type="text" autocomplete="name">
         <label id="lbl-reg-phone">رقم الجوال</label>
-        <input id="reg-phone" type="tel" placeholder="05xxxxxxxx" autocomplete="tel">
+        <input id="reg-phone" type="tel" autocomplete="tel">
         <label id="lbl-reg-pass">كلمة المرور (6 أحرف على الأقل)</label>
         <input id="reg-pass" type="password" placeholder="••••••" autocomplete="new-password">
-        <button class="btn" id="btn-reg" style="margin-top:14px" onclick="handleRegister()">إنشاء الحساب وإرسال طلب الانضمام</button>
-      </div>
-      <div style="margin-top:12px;text-align:center;font-size:12px;color:var(--muted)">
-        <span>التواصل الرسمي: <strong style="color:var(--gold-bright)">0545716392</strong></span>
-        <span style="margin:0 6px">•</span>
-        <a href="https://wa.me/966545716392" target="_blank" style="color:var(--gold-bright);text-decoration:none;font-weight:800">واتساب</a>
+        <button class="btn" id="btn-reg" style="margin-top:16px" onclick="handleRegister()">إنشاء الحساب وإرسال طلب الانضمام</button>
       </div>
     </div>
   </section>
@@ -519,7 +546,7 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
       <div style="font-size:46px">⏳</div>
       <h2 id="lbl-pend-title" style="color:var(--gold-bright);margin:8px 0">طلبك قيد المراجعة</h2>
       <p id="lbl-pend-desc" style="color:var(--muted);font-size:14px">شكراً لانضمامك إلى FILTAR FITNESS. سيقوم الكابتن محمد عبدالقادر بتفعيل حسابك قريباً.</p>
-      <button class="btn" id="lbl-pend-wa" style="margin-top:12px" onclick="window['open']('https://wa.me/966545716392','_blank')">تواصل مع الكابتن عبر واتساب (0545716392)</button>
+      <button class="btn" id="lbl-pend-wa" style="margin-top:12px" onclick="window['open']('https://wa.me/966545716392','_blank')">تواصل مع الكابتن عبر واتساب</button>
       <button class="btn btn-outline" id="lbl-pend-ref" style="margin-top:8px" onclick="initSession()">تحديث الحالة</button>
     </div>
     <div class="card">
@@ -566,7 +593,7 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
 
       <div class="card span-full">
         <div class="card-title" id="lbl-c-clients">👥 المتدربون النشطون</div>
-        <input id="coach-search" type="text" placeholder="ابحث بالاسم أو رقم الجوال..." oninput="renderCoachClients()" style="margin-bottom:10px">
+        <input id="coach-search" type="text" placeholder="ابحث بالاسم..." oninput="renderCoachClients()" style="margin-bottom:10px">
         <div id="coach-clients-list"></div>
       </div>
     </div>
@@ -902,6 +929,11 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
   </section>
 </main>
 
+<a class="wa-fab" id="wa-fab" href="https://wa.me/966545716392" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+  <span>💬</span>
+  <span id="lbl-wa-fab">واتساب</span>
+</a>
+
 <nav class="bottom-nav hidden" id="nav-coach">
   <button class="nav-item active" data-tab="home" onclick="coachNav('home')"><span class="ico">🏠</span><span id="nav-c-home">الرئيسية</span></button>
   <button class="nav-item" data-tab="subs" onclick="coachNav('subs')"><span class="ico">💳</span><span id="nav-c-subs">الاشتراكات</span></button>
@@ -1103,6 +1135,13 @@ const SUPP_LIBRARY = [
   "طاقة واستشفاء|إل-جلوتامين (L-Glutamine)|بعد التمرين مباشرة|5 جم بعد التمرين أو قبل النوم للاستشفاء وصحة الأمعاء",
   "طاقة واستشفاء|أشواغاندا (Ashwagandha)|قبل النوم|كبسولة مساءً لتقليل التوتر والكورتيزول وتحسين النوم"
 ];
+
+function updateWaFab() {
+  const fab = document.getElementById("wa-fab");
+  if (!fab) return;
+  const isCoach = currentClient && currentClient["role"] === "coach";
+  fab.classList.toggle("hidden", !!isCoach);
+}
 
 function renderSuppCats() {
   const wrap = document.getElementById("csup-cat-chips");
@@ -1360,7 +1399,7 @@ function updateProtection() {
     wm.style.backgroundImage = "";
     return;
   }
-  const label = esc((currentClient["full_name"] || "FILTAR") + (currentClient["phone"] ? " • " + currentClient["phone"] : "") + " • FILTAR");
+  const label = esc((currentClient["full_name"] || "FILTAR") + " • FILTAR FITNESS");
   const isLight = document.body.classList.contains("light-mode");
   const fill = isLight ? "rgba(120,90,30,0.09)" : "rgba(213,173,99,0.08)";
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="280" height="180">' +
@@ -1491,9 +1530,10 @@ function applyLang() {
     ["lbl-reg-phone", en ? "Phone Number" : "رقم الجوال"],
     ["lbl-reg-pass", en ? "Password (min 6 chars)" : "كلمة المرور (6 أحرف على الأقل)"],
     ["btn-reg", en ? "Create Account & Join" : "إنشاء الحساب وإرسال طلب الانضمام"],
+    ["lbl-wa-fab", en ? "WhatsApp" : "واتساب"],
     ["lbl-pend-title", en ? "Application Under Review" : "طلبك قيد المراجعة"],
     ["lbl-pend-desc", en ? "Thanks for joining FILTAR FITNESS. Coach Mohammed will activate your account soon." : "شكراً لانضمامك إلى FILTAR FITNESS. سيقوم الكابتن محمد عبدالقادر بتفعيل حسابك قريباً."],
-    ["lbl-pend-wa", en ? "Contact Coach on WhatsApp (0545716392)" : "تواصل مع الكابتن عبر واتساب (0545716392)"],
+    ["lbl-pend-wa", en ? "Contact Coach on WhatsApp" : "تواصل مع الكابتن عبر واتساب"],
     ["lbl-pend-ref", en ? "Refresh Status" : "تحديث الحالة"],
     ["lbl-pend-pkgs", en ? "💳 Available Packages" : "💳 باقات الاشتراك المتاحة"],
     ["lbl-pend-offer", en ? "Up to -50% Off" : "عروض تصل إلى -50%"],
@@ -1506,7 +1546,7 @@ function applyLang() {
     ["lbl-sec-pref", en ? "Appearance & Support" : "المظهر والدعم"],
     ["lbl-d-lang", en ? "🌐 Language: English / العربية" : "🌐 اللغة: العربية / English"],
     ["lbl-d-theme", en ? "🌓 Toggle Theme (Dark / Light)" : "🌓 تبديل المظهر (داكن / فاتح)"],
-    ["lbl-d-wa", en ? "💬 WhatsApp Coach (0545716392)" : "💬 تواصل واتساب (0545716392)"],
+    ["lbl-d-wa", en ? "💬 WhatsApp Coach" : "💬 تواصل واتساب"],
     ["lbl-d-logout", en ? "🚪 Logout" : "🚪 تسجيل الخروج"],
     ["lbl-r-lang", en ? "🌐 العربية / English" : "🌐 English / العربية"],
     ["lbl-r-theme", en ? "🌓 Toggle Theme" : "🌓 تبديل المظهر"],
@@ -1589,7 +1629,7 @@ function applyLang() {
     if (el) el.textContent = p[1];
   }
   const sInp = document.getElementById("coach-search");
-  if (sInp) sInp.placeholder = en ? "Search by name or phone..." : "ابحث بالاسم أو رقم الجوال...";
+  if (sInp) sInp.placeholder = en ? "Search by name..." : "ابحث بالاسم...";
   const cInp = document.getElementById("tr-chat-input");
   if (cInp) cInp.placeholder = en ? "Write a message to Coach..." : "اكتب رسالتك للكابتن...";
   renderPackages();
@@ -1668,8 +1708,7 @@ function openPersonalInfoModal() {
   const en = currentLang === "en";
   openModal(en ? "👤 Personal Info" : "👤 المعلومات الشخصية",
     '<label>' + (en ? "Full Name" : "الاسم الكامل") + '</label><input id="pi-name" value="' + esc(currentClient["full_name"]) + '">' +
-    '<label>' + (en ? "Phone" : "رقم الجوال") + '</label><input value="' + esc(currentClient["phone"] || "") + '" disabled>' +
-    '<button class="btn" style="margin-top:12px" onclick="savePersonalInfo()">' + (en ? "Save Changes" : "حفظ التعديل") + '</button>'
+    '<button class="btn" style="margin-top:14px" onclick="savePersonalInfo()">' + (en ? "Save Changes" : "حفظ التعديل") + '</button>'
   );
 }
 async function savePersonalInfo() {
@@ -1743,6 +1782,7 @@ async function logoutUser() {
   await sb.auth.signOut();
   currentUser = null; currentClient = null;
   updateProtection();
+  updateWaFab();
   hideAllViews();
   syncRail(null);
   document.getElementById("app-topbar").classList.add("hidden");
@@ -1762,7 +1802,7 @@ async function initSession() {
   }
   const sRes = await sb.auth.getSession();
   const sess = sRes["data"] ? sRes["data"]["session"] : null;
-  if (!sess) { updateProtection(); hideAllViews(); syncRail(null); document.getElementById("view-auth").classList.remove("hidden"); return; }
+  if (!sess) { updateProtection(); updateWaFab(); hideAllViews(); syncRail(null); document.getElementById("view-auth").classList.remove("hidden"); return; }
   currentUser = sess["user"];
 
   let cRes = await sb.from("clients").select("*").eq("auth_id", currentUser["id"]).maybeSingle();
@@ -1779,6 +1819,7 @@ async function initSession() {
   if (!currentClient) return toast("تعذر تحميل بيانات الحساب", "err");
 
   updateProtection();
+  updateWaFab();
   document.getElementById("app-topbar").classList.remove("hidden");
   document.getElementById("drawer-user-name").textContent = currentClient["full_name"] || "المستخدم";
   document.getElementById("drawer-avatar").textContent = (currentClient["full_name"] || "F").charAt(0);
