@@ -15,20 +15,20 @@
 <style>
 :root {
   --bg: #060605;
-  --bg-elev: #0f0e0c;
-  --card: linear-gradient(145deg, #161512 0%, #0d0c0a 100%);
-  --border: rgba(213, 173, 99, 0.22);
-  --border-strong: rgba(213, 173, 99, 0.5);
+  --bg-elev: #0f0e0b;
+  --card: linear-gradient(155deg, #171510 0%, #0b0a08 100%);
+  --border: rgba(213, 173, 99, 0.24);
+  --border-strong: rgba(213, 173, 99, 0.58);
   --gold: #d5ad63;
-  --gold-bright: #edd090;
+  --gold-bright: #f2d594;
   --gold-dim: rgba(213, 173, 99, 0.14);
-  --text: #f7f4ec;
-  --muted: #a69f91;
+  --text: #f8f5ee;
+  --muted: #a9a192;
   --danger: #e05252;
   --success: #38b87c;
   --warn: #e5a93c;
   --radius: 18px;
-  --shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
 }
 body.light-mode {
   --bg: #f5f2eb;
@@ -47,12 +47,13 @@ body.light-mode {
 body {
   margin: 0; padding: 0;
   font-family: 'Cairo', sans-serif;
-  background: var(--bg); color: var(--text);
+  background: radial-gradient(circle at top, rgba(213, 173, 99, 0.07) 0%, var(--bg) 52%);
+  color: var(--text);
   min-height: 100vh; overflow-x: hidden;
   transition: background 0.25s, color 0.25s;
 }
 .hidden { display: none !important; }
-.app-shell { max-width: 1180px; margin: 0 auto; padding-bottom: 92px; transition: padding 0.25s; }
+.app-shell { max-width: 1180px; margin: 0 auto; padding-bottom: 94px; transition: padding 0.25s; }
 
 body.protect-content {
   -webkit-user-select: none;
@@ -80,27 +81,27 @@ body.protect-content img {
 
 #splash {
   position: fixed; inset: 0; z-index: 9999;
-  background: radial-gradient(circle at center, #1b1710 0%, #050504 75%);
+  background: radial-gradient(circle at center, #221c11 0%, #050504 75%);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   transition: opacity 0.4s;
 }
-#splash img { width: 96px; height: 96px; border-radius: 24px; border: 2px solid var(--gold); box-shadow: 0 0 36px rgba(213,173,99,0.35); }
-#splash h2 { color: var(--gold-bright); margin: 14px 0 4px; letter-spacing: 1px; font-weight: 900; }
+#splash img { width: 96px; height: 96px; border-radius: 24px; border: 2px solid var(--gold); box-shadow: 0 0 40px rgba(213,173,99,0.4); }
+#splash h2 { color: var(--gold-bright); margin: 14px 0 4px; letter-spacing: 1.5px; font-weight: 900; }
 #splash p { color: var(--muted); font-size: 13px; margin: 0; }
 
 .topbar {
   position: sticky; top: 0; z-index: 50;
   display: flex; align-items: center; justify-content: space-between;
   padding: 12px 16px;
-  background: rgba(10, 9, 8, 0.88);
+  background: rgba(8, 8, 6, 0.9);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
   transition: padding 0.25s;
 }
 body.light-mode .topbar { background: rgba(255, 255, 255, 0.9); }
 .brand { display: flex; align-items: center; gap: 10px; }
-.brand img { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--gold); object-fit: cover; }
-.brand-title { font-weight: 900; font-size: 16px; color: var(--gold-bright); line-height: 1.1; }
+.brand img { width: 42px; height: 42px; border-radius: 12px; border: 1.5px solid var(--gold); object-fit: cover; box-shadow: 0 0 18px rgba(213,173,99,0.2); }
+.brand-title { font-weight: 900; font-size: 16px; color: var(--gold-bright); line-height: 1.15; letter-spacing: 0.4px; }
 .brand-sub { font-size: 11px; color: var(--muted); }
 .icon-btn {
   width: 42px; height: 42px; border-radius: 12px;
@@ -109,7 +110,7 @@ body.light-mode .topbar { background: rgba(255, 255, 255, 0.9); }
   display: inline-flex; align-items: center; justify-content: center;
   transition: border-color 0.2s, transform 0.15s, background 0.15s;
 }
-.icon-btn:hover { border-color: var(--gold); background: rgba(213, 173, 99, 0.2); }
+.icon-btn:hover { border-color: var(--gold); background: rgba(213, 173, 99, 0.22); }
 
 .desktop-rail { display: none; }
 @media (min-width: 960px) {
@@ -143,7 +144,7 @@ body.light-mode .topbar { background: rgba(255, 255, 255, 0.9); }
   box-shadow: var(--shadow);
   transition: border-color 0.2s;
 }
-.card:hover { border-color: rgba(213, 173, 99, 0.34); }
+.card:hover { border-color: rgba(213, 173, 99, 0.38); }
 .card-title {
   font-size: 16px; font-weight: 800; color: var(--gold-bright);
   margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -161,23 +162,25 @@ body.light-mode .topbar { background: rgba(255, 255, 255, 0.9); }
 @media (min-width: 640px) { .pkg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1080px) { .pkg-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .pkg-card {
-  background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+  background: rgba(255,255,255,0.025); border: 1px solid var(--border);
   border-radius: 16px; padding: 14px;
   display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
   text-align: start; transition: transform 0.18s, border-color 0.18s;
 }
 .pkg-card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
 body.light-mode .pkg-card { background: #fbf9f4; }
-.pkg-card.featured { border-color: var(--gold); background: var(--gold-dim); }
-.pkg-price { font-size: 24px; font-weight: 900; color: var(--text); line-height: 1.2; }
+.pkg-card.featured { border-color: var(--gold); background: linear-gradient(155deg, rgba(213,173,99,0.16) 0%, rgba(213,173,99,0.05) 100%); }
+.pkg-price { font-size: 24px; font-weight: 900; color: var(--gold-bright); line-height: 1.2; }
 .pkg-price span { font-size: 12px; color: var(--muted); font-weight: 600; }
 .pkg-old { font-size: 12px; color: var(--muted); text-decoration: line-through; }
 .pkg-disc { padding: 2px 8px; border-radius: 999px; background: #b91c1c; color: #fff; font-size: 11px; font-weight: 800; }
 
 .kpi-card {
-  background: var(--card); border: 1px solid var(--border);
+  background: linear-gradient(155deg, rgba(213,173,99,0.06) 0%, rgba(12,11,9,0.9) 100%);
+  border: 1px solid var(--border);
   border-radius: 16px; padding: 13px; text-align: center;
 }
+body.light-mode .kpi-card { background: var(--card); }
 .kpi-val { font-size: 20px; font-weight: 900; color: var(--gold-bright); line-height: 1.2; }
 .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 3px; }
 .empty-state {
@@ -187,7 +190,7 @@ body.light-mode .pkg-card { background: #fbf9f4; }
 
 .rev-bars { display: flex; align-items: flex-end; gap: 8px; height: 110px; padding-top: 12px; }
 .rev-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
-.rev-bar { width: 100%; max-width: 34px; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, #edd090, #a87d2d); min-height: 6px; transition: height 0.3s ease; }
+.rev-bar { width: 100%; max-width: 34px; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, #f2d594, #a87d2d); min-height: 6px; transition: height 0.3s ease; }
 .rev-lbl { font-size: 10px; color: var(--muted); }
 
 label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; font-weight: 700; }
@@ -198,14 +201,14 @@ input, select, textarea {
   transition: border-color 0.2s, background 0.2s;
 }
 body.light-mode input, body.light-mode select, body.light-mode textarea { background: #f8f6f0; }
-input:focus, select:focus, textarea:focus { border-color: var(--gold); background: rgba(213, 173, 99, 0.06); }
+input:focus, select:focus, textarea:focus { border-color: var(--gold); background: rgba(213, 173, 99, 0.07); }
 .btn {
   width: 100%; padding: 12px 16px; border-radius: 13px; border: none;
   font-family: 'Cairo', sans-serif; font-weight: 800; font-size: 14px; cursor: pointer;
-  background: linear-gradient(135deg, #d5ad63 0%, #b48436 100%);
+  background: linear-gradient(135deg, #e3be76 0%, #b48436 100%);
   color: #120f08; transition: transform 0.15s, opacity 0.15s, box-shadow 0.2s;
 }
-.btn:hover { box-shadow: 0 6px 18px rgba(213, 173, 99, 0.25); }
+.btn:hover { box-shadow: 0 6px 20px rgba(213, 173, 99, 0.28); }
 .btn:active { transform: scale(0.98); }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
 .btn-outline { background: transparent; color: var(--gold-bright); border: 1px solid var(--border-strong); }
@@ -226,7 +229,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); backgroun
 .row-item {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 12px; border-radius: 14px;
-  background: rgba(255,255,255,0.025); border: 1px solid rgba(213,173,99,0.12);
+  background: rgba(255,255,255,0.025); border: 1px solid rgba(213,173,99,0.14);
   margin-bottom: 8px;
 }
 body.light-mode .row-item { background: #fbf9f4; }
@@ -242,19 +245,14 @@ body.light-mode .row-item { background: #fbf9f4; }
 }
 .avatar-lg { width: 68px; height: 68px; border-radius: 18px; font-size: 24px; }
 .hero-card {
-  background: linear-gradient(135deg, #211b10 0%, #0d0c09 70%);
+  background: linear-gradient(135deg, #241d11 0%, #0d0c09 72%);
   border: 1px solid var(--border-strong); border-radius: 20px;
   padding: 16px; margin-bottom: 14px;
 }
 body.light-mode .hero-card { background: linear-gradient(135deg, #fff8ea 0%, #f5ebd4 100%); }
 .prog-track { width: 100%; height: 9px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 6px; }
 body.light-mode .prog-track { background: rgba(0,0,0,0.08); }
-.prog-fill { height: 100%; background: linear-gradient(90deg, #b48436, #edd090); border-radius: 999px; transition: width 0.35s; }
-.day-hdr {
-  font-size: 13px; font-weight: 900; color: var(--gold-bright);
-  padding: 6px 10px; border-inline-start: 3px solid var(--gold);
-  background: var(--gold-dim); border-radius: 8px; margin: 12px 0 8px;
-}
+.prog-fill { height: 100%; background: linear-gradient(90deg, #b48436, #f2d594); border-radius: 999px; transition: width 0.35s; }
 .week-day-card {
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -331,7 +329,7 @@ body.light-mode .photo-act-btn { background: #ebe6d8; }
 
 .bottom-nav {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
-  background: rgba(12, 11, 9, 0.95); backdrop-filter: blur(14px);
+  background: rgba(10, 9, 7, 0.96); backdrop-filter: blur(14px);
   border-top: 1px solid var(--border);
   display: flex; justify-content: space-around; padding: 7px 4px 10px;
 }
@@ -475,7 +473,7 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
   <div class="drawer-section-lbl" id="lbl-sec-pref">المظهر والدعم</div>
   <button class="drawer-item" id="drawer-lang-btn" onclick="toggleLang()"><span id="lbl-d-lang">🌐 اللغة: العربية / English</span><span>‹</span></button>
   <button class="drawer-item" onclick="toggleTheme()"><span id="lbl-d-theme">🌓 تبديل المظهر (داكن / فاتح)</span><span>‹</span></button>
-  <button class="drawer-item" id="drawer-wa-btn" onclick="window['open']('https://wa.me/966548836046','_blank')"><span id="lbl-d-wa">💬 تواصل واتساب</span><span>‹</span></button>
+  <button class="drawer-item" id="drawer-wa-btn" onclick="window['open']('https://wa.me/966545716392','_blank')"><span id="lbl-d-wa">💬 تواصل واتساب (0545716392)</span><span>‹</span></button>
   <button class="drawer-item" onclick="logoutUser()" style="color:#ff8080;border-color:rgba(224,82,82,0.35);margin-top:8px"><span id="lbl-d-logout">🚪 تسجيل الخروج</span><span>‹</span></button>
 </aside>
 
@@ -494,7 +492,7 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
       </div>
       <div id="auth-login-box">
         <label id="lbl-login-phone">رقم الجوال</label>
-        <input id="login-phone" type="tel" placeholder="05xxxxxxxx" autocomplete="tel">
+        <input id="login-phone" type="tel" placeholder="0545716392" autocomplete="tel">
         <label id="lbl-login-pass">كلمة المرور</label>
         <input id="login-pass" type="password" placeholder="••••••" autocomplete="current-password">
         <button class="btn" id="btn-login" style="margin-top:14px" onclick="handleLogin()">دخول</button>
@@ -508,6 +506,11 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
         <input id="reg-pass" type="password" placeholder="••••••" autocomplete="new-password">
         <button class="btn" id="btn-reg" style="margin-top:14px" onclick="handleRegister()">إنشاء الحساب وإرسال طلب الانضمام</button>
       </div>
+      <div style="margin-top:12px;text-align:center;font-size:12px;color:var(--muted)">
+        <span>التواصل الرسمي: <strong style="color:var(--gold-bright)">0545716392</strong></span>
+        <span style="margin:0 6px">•</span>
+        <a href="https://wa.me/966545716392" target="_blank" style="color:var(--gold-bright);text-decoration:none;font-weight:800">واتساب</a>
+      </div>
     </div>
   </section>
 
@@ -516,7 +519,7 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
       <div style="font-size:46px">⏳</div>
       <h2 id="lbl-pend-title" style="color:var(--gold-bright);margin:8px 0">طلبك قيد المراجعة</h2>
       <p id="lbl-pend-desc" style="color:var(--muted);font-size:14px">شكراً لانضمامك إلى FILTAR FITNESS. سيقوم الكابتن محمد عبدالقادر بتفعيل حسابك قريباً.</p>
-      <button class="btn" id="lbl-pend-wa" style="margin-top:12px" onclick="window['open']('https://wa.me/966548836046','_blank')">تواصل مع الكابتن عبر واتساب</button>
+      <button class="btn" id="lbl-pend-wa" style="margin-top:12px" onclick="window['open']('https://wa.me/966545716392','_blank')">تواصل مع الكابتن عبر واتساب (0545716392)</button>
       <button class="btn btn-outline" id="lbl-pend-ref" style="margin-top:8px" onclick="initSession()">تحديث الحالة</button>
     </div>
     <div class="card">
@@ -1392,7 +1395,7 @@ function renderPackages() {
       old: "",
       subNote: en ? "For new clients" : "للمشتركين الجدد",
       desc: en ? "Great for experiencing training, nutrition, and coaching for one full month." : "مناسبة لتجربة برنامج التمارين والتغذية والمتابعة لمدة شهر كامل قبل الالتزام بباقة أطول.",
-      wa: "https://wa.me/966548836046?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20FILTAR%20FITNESS%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A8%D8%A7%D9%82%D8%A9%20%D8%A7%D9%84%D8%AA%D8%AC%D8%B1%D9%8A%D8%A8%D9%8A%D8%A9%20%D8%B4%D9%87%D8%B1%20(250%20%D8%B1.%D8%B3)",
+      wa: "https://wa.me/966545716392?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20FILTAR%20FITNESS%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A8%D8%A7%D9%82%D8%A9%20%D8%A7%D9%84%D8%AA%D8%AC%D8%B1%D9%8A%D8%A8%D9%8A%D8%A9%20%D8%B4%D9%87%D8%B1%20(250%20%D8%B1.%D8%B3)",
       featured: false
     },
     {
@@ -1403,7 +1406,7 @@ function renderPackages() {
       old: "1,000 SAR",
       subNote: "",
       desc: en ? "Ideal for starting your fitness journey and building lasting habits with full support." : "مثالية لمن يرغب في بدء رحلته الصحية وبناء عادات مستمرة بخطة متكاملة ودعم مستمر.",
-      wa: "https://wa.me/966548836046?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20FILTAR%20FITNESS%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20%D8%A8%D8%A7%D9%82%D8%A9%203%20%D8%A3%D8%B4%D9%87%D8%B1%20(500%20%D8%B1.%D8%B3)",
+      wa: "https://wa.me/966545716392?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20FILTAR%20FITNESS%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20%D8%A8%D8%A7%D9%82%D8%A9%203%20%D8%A3%D8%B4%D9%87%D8%B1%20(500%20%D8%B1.%D8%B3)",
       featured: false
     },
     {
@@ -1414,7 +1417,7 @@ function renderPackages() {
       old: "2,000 SAR",
       subNote: "",
       desc: en ? "Best choice for visible results and consistency with dedicated follow-up." : "الخيار الأفضل لتحقيق نتائج واضحة والحفاظ على الاستمرارية، مع متابعة تساعدك على الالتزام والوصول إلى هدفك.",
-      wa: "https://wa.me/966548836046?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20FILTAR%20FITNESS%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20%D8%A8%D8%A7%D9%82%D8%A9%206%20%D8%A3%D8%B4%D9%87%D8%B1%20(1000%20%D8%B1.%D8%B3)",
+      wa: "https://wa.me/966545716392?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20FILTAR%20FITNESS%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20%D8%A8%D8%A7%D9%82%D8%A9%206%20%D8%A3%D8%B4%D9%87%D8%B1%20(1000%20%D8%B1.%D8%B3)",
       featured: true
     },
     {
@@ -1425,7 +1428,7 @@ function renderPackages() {
       old: "3,200 SAR",
       subNote: "",
       desc: en ? "Best value for a sustainable lifestyle transformation with full year coaching." : "أفضل قيمة وأكثر توفيراً! مناسبة لمن يبحث عن تغيير حقيقي ومستدام في أسلوب حياته، مع برنامج متكامل ومتابعة طوال فترة الاشتراك.",
-      wa: "https://wa.me/966548836046?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20FILTAR%20FITNESS%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A8%D8%A7%D9%82%D8%A9%20%D8%A7%D9%84%D8%B3%D9%86%D9%88%D9%8A%D8%A9%20(1600%20%D8%B1.%D8%B3)",
+      wa: "https://wa.me/966545716392?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20FILTAR%20FITNESS%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A8%D8%A7%D9%82%D8%A9%20%D8%A7%D9%84%D8%B3%D9%86%D9%88%D9%8A%D8%A9%20(1600%20%D8%B1.%D8%B3)",
       featured: false
     }
   ];
@@ -1490,7 +1493,7 @@ function applyLang() {
     ["btn-reg", en ? "Create Account & Join" : "إنشاء الحساب وإرسال طلب الانضمام"],
     ["lbl-pend-title", en ? "Application Under Review" : "طلبك قيد المراجعة"],
     ["lbl-pend-desc", en ? "Thanks for joining FILTAR FITNESS. Coach Mohammed will activate your account soon." : "شكراً لانضمامك إلى FILTAR FITNESS. سيقوم الكابتن محمد عبدالقادر بتفعيل حسابك قريباً."],
-    ["lbl-pend-wa", en ? "Contact Coach on WhatsApp" : "تواصل مع الكابتن عبر واتساب"],
+    ["lbl-pend-wa", en ? "Contact Coach on WhatsApp (0545716392)" : "تواصل مع الكابتن عبر واتساب (0545716392)"],
     ["lbl-pend-ref", en ? "Refresh Status" : "تحديث الحالة"],
     ["lbl-pend-pkgs", en ? "💳 Available Packages" : "💳 باقات الاشتراك المتاحة"],
     ["lbl-pend-offer", en ? "Up to -50% Off" : "عروض تصل إلى -50%"],
@@ -1503,7 +1506,7 @@ function applyLang() {
     ["lbl-sec-pref", en ? "Appearance & Support" : "المظهر والدعم"],
     ["lbl-d-lang", en ? "🌐 Language: English / العربية" : "🌐 اللغة: العربية / English"],
     ["lbl-d-theme", en ? "🌓 Toggle Theme (Dark / Light)" : "🌓 تبديل المظهر (داكن / فاتح)"],
-    ["lbl-d-wa", en ? "💬 WhatsApp Coach" : "💬 تواصل واتساب"],
+    ["lbl-d-wa", en ? "💬 WhatsApp Coach (0545716392)" : "💬 تواصل واتساب (0545716392)"],
     ["lbl-d-logout", en ? "🚪 Logout" : "🚪 تسجيل الخروج"],
     ["lbl-r-lang", en ? "🌐 العربية / English" : "🌐 English / العربية"],
     ["lbl-r-theme", en ? "🌓 Toggle Theme" : "🌓 تبديل المظهر"],
@@ -2515,7 +2518,7 @@ async function loadTraineeAll() {
     badgeEl.className = "badge " + (sub["status"] === "paid" ? (isExpiring ? "badge-warn" : "badge-green") : "badge-red");
     document.getElementById("tr-sub-body").innerHTML =
       (en ? "Plan: " : "الباقة: ") + '<strong style="color:var(--text)">' + esc(sub["plan_name"]) + '</strong> | ' + (en ? "Ends: " : "ينتهي: ") + '<strong style="color:var(--gold-bright)">' + esc(sub["end_date"] || (en ? "N/A" : "غير محدد")) + esc(daysLeftHtml) + '</strong>' +
-      (isExpiring || sub["status"] !== "paid" ? '<div style="margin-top:8px"><button class="btn btn-sm" onclick="window[\'open\'](\'https://wa.me/966548836046\',\'_blank\')">' + (en ? "Renew via WhatsApp" : "تجديد الاشتراك عبر واتساب") + '</button></div>' : '');
+      (isExpiring || sub["status"] !== "paid" ? '<div style="margin-top:8px"><button class="btn btn-sm" onclick="window[\'open\'](\'https://wa.me/966545716392\',\'_blank\')">' + (en ? "Renew via WhatsApp" : "تجديد الاشتراك عبر واتساب") + '</button></div>' : '');
   } else {
     document.getElementById("tr-sub-badge").textContent = en ? "None" : "لا يوجد";
     document.getElementById("tr-sub-body").textContent = en ? "Choose a package below or contact Coach to activate your plan." : "اختر إحدى الباقات بالأسفل أو تواصل مع الكابتن لتفعيل اشتراكك.";
