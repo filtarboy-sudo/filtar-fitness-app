@@ -7,7 +7,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>const SUPABASE_URL = "https://quexjqnlylgkfysgtvoj.supabase.co"; const SUPABASE_KEY = "sb_publishable_8Sh4_DwWZaviHJ3df_be6w_oiaaHpiV";</script>
+<script>
+const SUPABASE_URL = "https://quexjqnlylgkfysgtvoj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_8Sh4_DwWZaviHJ3df_be6w_oiaaHpiV";
+const WHATSAPP_NUMBER = "966545716392";
+const APP_SHARE_URL = "https://filtarboy-sudo.github.io/filtar-fitness-app/";
+</script>
 <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#070706">
@@ -83,7 +88,7 @@ body.protect-content img {
   position: fixed; inset: 0; z-index: 9999;
   background: radial-gradient(circle at center, #231c10 0%, #050504 75%);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  transition: opacity 0.4s;
+  transition: opacity 0.35s ease;
 }
 #splash img { width: 96px; height: 96px; border-radius: 24px; border: 2px solid var(--gold); box-shadow: 0 0 36px rgba(213,173,99,0.35); }
 #splash h2 { color: var(--gold-bright); margin: 14px 0 4px; letter-spacing: 1.5px; font-weight: 900; }
@@ -243,6 +248,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); backgroun
   background: linear-gradient(135deg, #ebd091 0%, #b88838 100%);
   color: #130f07; box-shadow: 0 6px 18px rgba(213, 173, 99, 0.2);
   transition: transform 0.15s, opacity 0.15s, box-shadow 0.2s;
+  text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
 }
 .btn:hover { box-shadow: 0 8px 22px rgba(213, 173, 99, 0.32); }
 .btn:active { transform: scale(0.98); }
@@ -425,7 +431,7 @@ body.light-mode .drawer-item { background: #f8f5ee; }
 #toast.ok { background: #102a1d; color: #8ff0be; border-color: var(--success); }
 
 .chat-box { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 6px 0; }
-.msg { max-width: 82%; padding: 10px 13px; border-radius: 14px; font-size: 13px; line-height: 1.5; }
+.msg { max-width: 82%; padding: 10px 13px; border-radius: 14px; font-size: 13px; line-height: 1.5; word-break: break-word; }
 .msg-coach { align-self: flex-start; background: var(--gold-dim); border: 1px solid var(--border-strong); }
 .msg-client { align-self: flex-end; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); }
 body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08); }
@@ -443,7 +449,7 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
 <body>
 
 <div id="app-watermark" class="hidden"></div>
-<input type="file" id="hidden-replace-photo" accept="image/*" class="hidden" onchange="handleReplacePhotoSelected()">
+<input type="file" id="hidden-replace-photo" accept="image/*" class="hidden">
 
 <div id="splash">
   <img src="https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png" alt="FILTAR">
@@ -461,7 +467,7 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
       <div class="brand-sub" id="topbar-role-lbl">اصنع نسختك الأقوى</div>
     </div>
   </div>
-  <button class="icon-btn" onclick="openDrawer()" aria-label="Menu">☰</button>
+  <button class="icon-btn" id="btn-open-drawer" aria-label="Menu">☰</button>
 </header>
 
 <aside class="desktop-rail hidden" id="desktop-rail">
@@ -476,13 +482,13 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
     <div id="rail-links"></div>
   </div>
   <div style="border-top:1px solid var(--border);padding-top:12px">
-    <button class="rail-item" id="rail-lang-btn" onclick="toggleLang()"><span id="lbl-r-lang">🌐 English / العربية</span></button>
-    <button class="rail-item" onclick="toggleTheme()"><span id="lbl-r-theme">🌓 تبديل المظهر</span></button>
-    <button class="rail-item" onclick="logoutUser()" style="color:#ff8080"><span id="lbl-r-logout">🚪 تسجيل الخروج</span></button>
+    <button class="rail-item" id="rail-lang-btn"><span id="lbl-r-lang">🌐 English / العربية</span></button>
+    <button class="rail-item" id="rail-theme-btn"><span id="lbl-r-theme">🌓 تبديل المظهر</span></button>
+    <button class="rail-item" id="rail-logout-btn" style="color:#ff8080"><span id="lbl-r-logout">🚪 تسجيل الخروج</span></button>
   </div>
 </aside>
 
-<div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()"></div>
+<div class="drawer-backdrop" id="drawer-backdrop"></div>
 <aside class="drawer" id="left-drawer">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
     <div style="display:flex;align-items:center;gap:10px">
@@ -492,29 +498,27 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
         <div id="drawer-user-role" style="font-size:11px;color:var(--gold)">FILTAR FITNESS</div>
       </div>
     </div>
-    <button class="icon-btn" onclick="closeDrawer()" style="width:34px;height:34px;font-size:15px">✕</button>
+    <button class="icon-btn" id="btn-close-drawer" style="width:34px;height:34px;font-size:15px">✕</button>
   </div>
 
-  <!-- للمتدرب المشترك فقط -->
   <div id="drawer-trainee-info-group" class="hidden">
     <div class="drawer-section-lbl" id="lbl-sec-info">الحساب والمعلومات</div>
-    <button class="drawer-item" onclick="closeDrawer(); openPersonalInfoModal()"><span id="lbl-d-personal">👤 المعلومات الشخصية</span><span>‹</span></button>
-    <button class="drawer-item" onclick="closeDrawer(); openTermsModal()"><span id="lbl-d-terms">📜 الشروط والأحكام</span><span>‹</span></button>
-    <button class="drawer-item" onclick="closeDrawer(); openPrivacyModal()"><span id="lbl-d-privacy">🔒 سياسة الخصوصية</span><span>‹</span></button>
-    <button class="drawer-item" onclick="closeDrawer(); shareApp()"><span id="lbl-d-share">📤 مشاركة التطبيق</span><span>‹</span></button>
+    <button class="drawer-item" id="drawer-personal-btn"><span id="lbl-d-personal">👤 المعلومات الشخصية</span><span>‹</span></button>
+    <button class="drawer-item" id="drawer-terms-btn"><span id="lbl-d-terms">📜 الشروط والأحكام</span><span>‹</span></button>
+    <button class="drawer-item" id="drawer-privacy-btn"><span id="lbl-d-privacy">🔒 سياسة الخصوصية</span><span>‹</span></button>
+    <button class="drawer-item" id="drawer-share-btn"><span id="lbl-d-share">📤 مشاركة التطبيق</span><span>‹</span></button>
   </div>
 
-  <!-- للمدرب فقط -->
   <div id="drawer-coach-nav-group" class="hidden">
     <div class="drawer-section-lbl" id="lbl-sec-coach-nav">التنقل السريع</div>
     <div id="drawer-shortcuts"></div>
   </div>
 
   <div class="drawer-section-lbl" id="lbl-sec-pref">المظهر والدعم</div>
-  <button class="drawer-item" id="drawer-lang-btn" onclick="toggleLang()"><span id="lbl-d-lang">🌐 اللغة: العربية / English</span><span>‹</span></button>
-  <button class="drawer-item" onclick="toggleTheme()"><span id="lbl-d-theme">🌓 تبديل المظهر (داكن / فاتح)</span><span>‹</span></button>
-  <button class="drawer-item" id="drawer-wa-btn" onclick="window['open']('https://wa.me/966545716392','_blank')"><span id="lbl-d-wa">💬 تواصل واتساب</span><span>‹</span></button>
-  <button class="drawer-item" onclick="logoutUser()" style="color:#ff8080;border-color:rgba(224,82,82,0.35);margin-top:8px"><span id="lbl-d-logout">🚪 تسجيل الخروج</span><span>‹</span></button>
+  <button class="drawer-item" id="drawer-lang-btn"><span id="lbl-d-lang">🌐 اللغة: العربية / English</span><span>‹</span></button>
+  <button class="drawer-item" id="drawer-theme-btn"><span id="lbl-d-theme">🌓 تبديل المظهر (داكن / فاتح)</span><span>‹</span></button>
+  <button class="drawer-item" id="drawer-wa-btn"><span id="lbl-d-wa">💬 تواصل واتساب</span><span>‹</span></button>
+  <button class="drawer-item" id="drawer-logout-btn" style="color:#ff8080;border-color:rgba(224,82,82,0.35);margin-top:8px"><span id="lbl-d-logout">🚪 تسجيل الخروج</span><span>‹</span></button>
 </aside>
 
 <main class="app-shell">
@@ -527,24 +531,24 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
 
     <div class="card">
       <div class="tabs" style="justify-content:center">
-        <button class="tab-btn active" id="tab-login-btn" onclick="switchAuthTab('login')">تسجيل الدخول</button>
-        <button class="tab-btn" id="tab-reg-btn" onclick="switchAuthTab('register')">حساب متدرب جديد</button>
+        <button class="tab-btn active" id="tab-login-btn">تسجيل الدخول</button>
+        <button class="tab-btn" id="tab-reg-btn">حساب متدرب جديد</button>
       </div>
       <div id="auth-login-box">
-        <label id="lbl-login-phone">رقم الجوال</label>
+        <label id="lbl-login-phone" for="login-phone">رقم الجوال</label>
         <input id="login-phone" type="tel" autocomplete="tel">
-        <label id="lbl-login-pass">كلمة المرور</label>
+        <label id="lbl-login-pass" for="login-pass">كلمة المرور</label>
         <input id="login-pass" type="password" placeholder="••••••" autocomplete="current-password">
-        <button class="btn" id="btn-login" style="margin-top:16px" onclick="handleLogin()">دخول</button>
+        <button class="btn" id="btn-login" style="margin-top:16px">دخول</button>
       </div>
       <div id="auth-reg-box" class="hidden">
-        <label id="lbl-reg-name">الاسم الكامل</label>
+        <label id="lbl-reg-name" for="reg-name">الاسم الكامل</label>
         <input id="reg-name" type="text" autocomplete="name">
-        <label id="lbl-reg-phone">رقم الجوال</label>
+        <label id="lbl-reg-phone" for="reg-phone">رقم الجوال</label>
         <input id="reg-phone" type="tel" autocomplete="tel">
-        <label id="lbl-reg-pass">كلمة المرور (6 أحرف على الأقل)</label>
+        <label id="lbl-reg-pass" for="reg-pass">كلمة المرور (6 أحرف على الأقل)</label>
         <input id="reg-pass" type="password" placeholder="••••••" autocomplete="new-password">
-        <button class="btn" id="btn-reg" style="margin-top:16px" onclick="handleRegister()">إنشاء الحساب وإرسال طلب الانضمام</button>
+        <button class="btn" id="btn-reg" style="margin-top:16px">إنشاء الحساب وإرسال طلب الانضمام</button>
       </div>
     </div>
   </section>
@@ -555,8 +559,8 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
       <div style="margin-top:6px"><span class="badge badge-warn" id="pend-status-badge">قيد المراجعة</span></div>
       <h2 id="lbl-pend-title" style="color:var(--gold-bright);margin:8px 0">طلبك قيد المراجعة</h2>
       <p id="lbl-pend-desc" style="color:var(--muted);font-size:14px">شكراً لانضمامك إلى FILTAR FITNESS. سيقوم الكابتن محمد عبدالقادر بتفعيل حسابك قريباً.</p>
-      <button class="btn" id="lbl-pend-wa" style="margin-top:12px" onclick="window['open']('https://wa.me/966545716392','_blank')">تواصل مع الكابتن عبر واتساب</button>
-      <button class="btn btn-outline" id="lbl-pend-ref" style="margin-top:8px" onclick="initSession()">تحديث الحالة</button>
+      <button class="btn" id="lbl-pend-wa" style="margin-top:12px">تواصل مع الكابتن عبر واتساب</button>
+      <button class="btn btn-outline" id="lbl-pend-ref" style="margin-top:8px">تحديث الحالة</button>
     </div>
     <div class="card">
       <div class="card-title"><span id="lbl-pend-pkgs">💳 باقات الاشتراك المتاحة</span><span class="badge badge-gold" id="lbl-pend-offer">عروض تصل إلى -50%</span></div>
@@ -578,10 +582,10 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
       <div class="card">
         <div class="card-title" id="lbl-c-quick">⚡ اختصارات سريعة</div>
         <div class="grid-2">
-          <button class="btn btn-outline btn-sm" id="lbl-cq-sub" onclick="coachNav('subs')">💳 إضافة / تجديد اشتراك</button>
-          <button class="btn btn-outline btn-sm" id="lbl-cq-cal" onclick="coachNav('cal')">📅 إضافة موعد جديد</button>
-          <button class="btn btn-outline btn-sm" id="lbl-cq-alt" onclick="openCoachAlerts()">🔔 تنبيهات قرب الانتهاء</button>
-          <button class="btn btn-outline btn-sm" id="lbl-cq-ref" onclick="loadCoachDashboard()">🔄 تحديث البيانات</button>
+          <button class="btn btn-outline btn-sm" id="lbl-cq-sub">💳 إضافة / تجديد اشتراك</button>
+          <button class="btn btn-outline btn-sm" id="lbl-cq-cal">📅 إضافة موعد جديد</button>
+          <button class="btn btn-outline btn-sm" id="lbl-cq-alt">🔔 تنبيهات قرب الانتهاء</button>
+          <button class="btn btn-outline btn-sm" id="lbl-cq-ref">🔄 تحديث البيانات</button>
         </div>
       </div>
 
@@ -602,7 +606,7 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
 
       <div class="card span-full">
         <div class="card-title" id="lbl-c-clients">👥 المتدربون النشطون</div>
-        <input id="coach-search" type="text" placeholder="ابحث بالاسم..." oninput="renderCoachClients()" style="margin-bottom:10px">
+        <input id="coach-search" type="text" placeholder="ابحث بالاسم..." style="margin-bottom:10px">
         <div id="coach-clients-list"></div>
       </div>
     </div>
@@ -619,47 +623,47 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
           </div>
         </div>
         <div style="display:flex;gap:6px">
-          <button class="btn btn-outline btn-sm no-print" id="lbl-cm-pdf" onclick="window['print']()">📄 تصدير PDF</button>
-          <button class="btn btn-outline btn-sm no-print" id="lbl-cm-back" onclick="coachNav('home')">↩ رجوع</button>
+          <button class="btn btn-outline btn-sm no-print" id="lbl-cm-pdf">📄 تصدير PDF</button>
+          <button class="btn btn-outline btn-sm no-print" id="lbl-cm-back">↩ رجوع</button>
         </div>
       </div>
     </div>
 
-    <div class="tabs no-print">
-      <button class="tab-btn active" id="lbl-cmt-prof" onclick="switchCmTab('profile', this)">الملف و InBody</button>
-      <button class="tab-btn" id="lbl-cmt-wo" onclick="switchCmTab('workout', this)">التمارين</button>
-      <button class="tab-btn" id="lbl-cmt-nut" onclick="switchCmTab('nutrition', this)">التغذية</button>
-      <button class="tab-btn" id="lbl-cmt-supps" onclick="switchCmTab('supps', this)">المكملات والفيتامينات</button>
-      <button class="tab-btn" id="lbl-cmt-prog" onclick="switchCmTab('progress', this)">القياسات والصور</button>
-      <button class="tab-btn" id="lbl-cmt-chat" onclick="switchCmTab('chat', this)">المحادثة والشهادات</button>
+    <div class="tabs no-print" id="cm-tabs-bar">
+      <button class="tab-btn active" data-cmtab="profile" id="lbl-cmt-prof">الملف و InBody</button>
+      <button class="tab-btn" data-cmtab="workout" id="lbl-cmt-wo">التمارين</button>
+      <button class="tab-btn" data-cmtab="nutrition" id="lbl-cmt-nut">التغذية</button>
+      <button class="tab-btn" data-cmtab="supps" id="lbl-cmt-supps">المكملات والفيتامينات</button>
+      <button class="tab-btn" data-cmtab="progress" id="lbl-cmt-prog">القياسات والصور</button>
+      <button class="tab-btn" data-cmtab="chat" id="lbl-cmt-chat">المحادثة والشهادات</button>
     </div>
 
     <div id="cm-tab-profile" class="card">
       <div class="card-title">📋 البيانات الأساسية و InBody</div>
       <div class="grid-2">
-        <div><label>الهدف</label><input id="cm-goal" type="text"></div>
-        <div><label>الطول (سم)</label><input id="cm-height" type="number"></div>
-        <div><label>الوزن الابتدائي (كجم)</label><input id="cm-start-w" type="number" step="0.1"></div>
-        <div><label>الوزن المستهدف (كجم)</label><input id="cm-target-w" type="number" step="0.1"></div>
-        <div><label>الكتلة العضلية (كجم)</label><input id="cm-muscle" type="number" step="0.1"></div>
-        <div><label>نسبة الماء (%)</label><input id="cm-water" type="number" step="0.1"></div>
-        <div><label>الدهون الحشوية</label><input id="cm-visceral" type="number" step="0.1"></div>
-        <div><label>معدل الحرق BMR</label><input id="cm-bmr" type="number"></div>
+        <div><label for="cm-goal">الهدف</label><input id="cm-goal" type="text"></div>
+        <div><label for="cm-height">الطول (سم)</label><input id="cm-height" type="number"></div>
+        <div><label for="cm-start-w">الوزن الابتدائي (كجم)</label><input id="cm-start-w" type="number" step="0.1"></div>
+        <div><label for="cm-target-w">الوزن المستهدف (كجم)</label><input id="cm-target-w" type="number" step="0.1"></div>
+        <div><label for="cm-muscle">الكتلة العضلية (كجم)</label><input id="cm-muscle" type="number" step="0.1"></div>
+        <div><label for="cm-water">نسبة الماء (%)</label><input id="cm-water" type="number" step="0.1"></div>
+        <div><label for="cm-visceral">الدهون الحشوية</label><input id="cm-visceral" type="number" step="0.1"></div>
+        <div><label for="cm-bmr">معدل الحرق BMR</label><input id="cm-bmr" type="number"></div>
       </div>
-      <label>ملاحظات المدرب</label>
+      <label for="cm-notes">ملاحظات المدرب</label>
       <textarea id="cm-notes" rows="2"></textarea>
-      <button class="btn" style="margin-top:12px" onclick="saveCoachClientProfile()">حفظ الملف الشخصي</button>
+      <button class="btn" id="btn-save-cm-profile" style="margin-top:12px">حفظ الملف الشخصي</button>
     </div>
 
     <div id="cm-tab-workout" class="card hidden">
       <div class="card-title">🏋️ الجدول الأسبوعي للتمارين</div>
       <label>اختر العضلة (تُصفّى التمارين تلقائياً)</label>
       <div class="muscle-chips" id="cw-muscle-chips"></div>
-      <label>اختيار سريع من مكتبة التمارين</label>
-      <select id="cw-preset" onchange="applyWorkoutPreset()"></select>
+      <label for="cw-preset">اختيار سريع من مكتبة التمارين</label>
+      <select id="cw-preset"></select>
       <div class="grid-2">
         <div>
-          <label>اليوم</label>
+          <label for="cw-day">اليوم</label>
           <select id="cw-day">
             <option value="السبت">السبت</option>
             <option value="الأحد">الأحد</option>
@@ -670,19 +674,19 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
             <option value="الجمعة">الجمعة</option>
           </select>
         </div>
-        <div><label>العضلة</label><input id="cw-muscle" placeholder="صدر / ظهر / أرجل"></div>
-        <div><label>اسم التمرين</label><input id="cw-name" placeholder="بنش برس"></div>
-        <div><label>الوزن (اختياري)</label><input id="cw-weight" placeholder="مثال: 60 كجم"></div>
-        <div><label>المجموعات</label><input id="cw-sets" type="number" value="4"></div>
-        <div><label>التكرارات</label><input id="cw-reps" value="10-12"></div>
-        <div><label>الراحة (ثانية)</label><input id="cw-rest" type="number" value="60"></div>
-        <div><label>رابط صورة أو فيديو (اختياري)</label><input id="cw-media" placeholder="https://..."></div>
+        <div><label for="cw-muscle">العضلة</label><input id="cw-muscle" placeholder="صدر / ظهر / أرجل"></div>
+        <div><label for="cw-name">اسم التمرين</label><input id="cw-name" placeholder="بنش برس"></div>
+        <div><label for="cw-weight">الوزن (اختياري)</label><input id="cw-weight" placeholder="مثال: 60 كجم"></div>
+        <div><label for="cw-sets">المجموعات</label><input id="cw-sets" type="number" value="4"></div>
+        <div><label for="cw-reps">التكرارات</label><input id="cw-reps" value="10-12"></div>
+        <div><label for="cw-rest">الراحة (ثانية)</label><input id="cw-rest" type="number" value="60"></div>
+        <div><label for="cw-media">رابط صورة أو فيديو (اختياري)</label><input id="cw-media" placeholder="https://..."></div>
       </div>
-      <label>ملاحظات</label>
+      <label for="cw-notes">ملاحظات</label>
       <input id="cw-notes" placeholder="تركيز على النزول البطيء">
       <div class="grid-2" style="margin-top:10px">
-        <button class="btn" onclick="addCoachWorkout()">➕ إضافة التمرين</button>
-        <button class="btn btn-outline" onclick="addCoachRestDay()">🛌 تعيين اليوم راحة</button>
+        <button class="btn" id="btn-add-cw">➕ إضافة التمرين</button>
+        <button class="btn btn-outline" id="btn-add-rest">🛌 تعيين اليوم راحة</button>
       </div>
       <div id="cm-workouts-list" style="margin-top:14px"></div>
     </div>
@@ -693,20 +697,20 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
       <div class="muscle-chips" id="cn-meal-chips"></div>
       <label>تصنيف الأكلات الجاهزة</label>
       <div class="muscle-chips" id="cn-cat-chips"></div>
-      <label>اختيار سريع من مكتبة الأكلات والوجبات (يُجمع تلقائياً عند إضافة أكثر من صنف)</label>
-      <select id="cn-preset" onchange="applyNutritionPreset()"></select>
+      <label for="cn-preset">اختيار سريع من مكتبة الأكلات والوجبات (يُجمع تلقائياً عند إضافة أكثر من صنف)</label>
+      <select id="cn-preset"></select>
       <div class="grid-2">
-        <div><label>اسم الوجبة</label><input id="cn-meal" value="الوجبة 1 — فطور" placeholder="فطور / غداء / سناك"></div>
-        <div><label>السعرات (kcal)</label><input id="cn-cal" type="number" placeholder="450"></div>
-        <div><label>بروتين (جم)</label><input id="cn-p" type="number" placeholder="35"></div>
-        <div><label>كارب (جم)</label><input id="cn-c" type="number" placeholder="45"></div>
-        <div><label>دهون (جم)</label><input id="cn-f" type="number" placeholder="12"></div>
+        <div><label for="cn-meal">اسم الوجبة</label><input id="cn-meal" value="الوجبة 1 — فطور" placeholder="فطور / غداء / سناك"></div>
+        <div><label for="cn-cal">السعرات (kcal)</label><input id="cn-cal" type="number" placeholder="450"></div>
+        <div><label for="cn-p">بروتين (جم)</label><input id="cn-p" type="number" placeholder="35"></div>
+        <div><label for="cn-c">كارب (جم)</label><input id="cn-c" type="number" placeholder="45"></div>
+        <div><label for="cn-f">دهون (جم)</label><input id="cn-f" type="number" placeholder="12"></div>
       </div>
-      <label>تفاصيل ومكونات الوجبة (أو اكتب يدوياً)</label>
+      <label for="cn-details">تفاصيل ومكونات الوجبة (أو اكتب يدوياً)</label>
       <textarea id="cn-details" rows="3" placeholder="مثال: صدر دجاج مشوي 150 جم + أرز أبيض 150 جم + سلطة خضراء"></textarea>
       <div class="grid-2" style="margin-top:10px">
-        <button class="btn" onclick="addCoachNutrition()">➕ حفظ الوجبة في الجدول</button>
-        <button class="btn btn-outline" onclick="clearNutritionFields()">🗑️ مسح الحقول</button>
+        <button class="btn" id="btn-add-cn">➕ حفظ الوجبة في الجدول</button>
+        <button class="btn btn-outline" id="btn-clear-cn">🗑️ مسح الحقول</button>
       </div>
       <div id="cm-nutrition-list" style="margin-top:14px"></div>
     </div>
@@ -715,17 +719,17 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
       <div class="card-title">💊 الفيتامينات والمكملات الغذائية</div>
       <label>التصنيف (بروتينات / فيتامينات / حوارق / مدرات سوائل)</label>
       <div class="muscle-chips" id="csup-cat-chips"></div>
-      <label>اختر من المكتبة الجاهزة (أو اكتب يدوياً)</label>
-      <select id="csup-preset" onchange="applySuppPreset()"></select>
+      <label for="csup-preset">اختر من المكتبة الجاهزة (أو اكتب يدوياً)</label>
+      <select id="csup-preset"></select>
       <label>الوقت المناسب</label>
       <div class="muscle-chips" id="csup-time-chips"></div>
       <div class="grid-2">
-        <div><label>اسم المكمل / الفيتامين</label><input id="csup-name" placeholder="مثال: واي بروتين أيزوليت"></div>
-        <div><label>وقت الاستخدام</label><input id="csup-time" value="بعد الوجبة الأولى" placeholder="بعد التمرين / قبل النوم"></div>
+        <div><label for="csup-name">اسم المكمل / الفيتامين</label><input id="csup-name" placeholder="مثال: واي بروتين أيزوليت"></div>
+        <div><label for="csup-time">وقت الاستخدام</label><input id="csup-time" value="بعد الوجبة الأولى" placeholder="بعد التمرين / قبل النوم"></div>
       </div>
-      <label>الجرعة والملاحظات</label>
+      <label for="csup-notes">الجرعة والملاحظات</label>
       <input id="csup-notes" placeholder="مثال: سكوب واحد مع 250مل ماء بعد التمرين">
-      <button class="btn" style="margin-top:10px" onclick="addCoachSupp()">➕ إضافة المكمل / الفيتامين</button>
+      <button class="btn" id="btn-add-csup" style="margin-top:10px">➕ إضافة المكمل / الفيتامين</button>
       <div id="cm-supps-list" style="margin-top:14px"></div>
     </div>
 
@@ -738,14 +742,14 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
       <div class="card-title">💬 محادثة المتدرب</div>
       <div class="chat-box" id="cm-chat-box"></div>
       <div style="display:flex;gap:8px;margin-top:10px">
-        <input id="cm-chat-input" placeholder="اكتب رسالتك للمتدرب..." onkeydown="if(event.key==='Enter') sendCoachMessage()">
-        <button class="btn btn-sm" onclick="sendCoachMessage()">إرسال</button>
+        <input id="cm-chat-input" placeholder="اكتب رسالتك للمتدرب...">
+        <button class="btn btn-sm" id="btn-send-cm-chat">إرسال</button>
       </div>
       <hr style="border-color:var(--border);margin:16px 0">
       <div class="card-title">🏆 منح شهادة / إنجاز</div>
       <input id="ca-title" placeholder="عنوان الإنجاز">
       <input id="ca-desc" placeholder="وصف مختصر" style="margin-top:8px">
-      <button class="btn btn-outline" style="margin-top:8px" onclick="awardAchievement()">منح الإنجاز</button>
+      <button class="btn btn-outline" id="btn-award-ach" style="margin-top:8px">منح الإنجاز</button>
       <div id="cm-achievements-list" style="margin-top:12px"></div>
     </div>
   </section>
@@ -754,10 +758,10 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
     <div class="desktop-grid-2">
       <div class="card">
         <div class="card-title" id="lbl-cs-add">💳 إضافة / تجديد اشتراك</div>
-        <label>المتدرب</label>
+        <label for="cs-client">المتدرب</label>
         <select id="cs-client"></select>
-        <label>اختيار سريع للباقة</label>
-        <select id="cs-preset" onchange="applySubPreset()">
+        <label for="cs-preset">اختيار سريع للباقة</label>
+        <select id="cs-preset">
           <option value="">-- اختر الباقة أو اكتب يدوياً --</option>
           <option value="الباقة التجريبية (شهر)|250|30">الباقة التجريبية (شهر) — 250 ر.س</option>
           <option value="باقة 3 أشهر|500|90">باقة 3 أشهر — 500 ر.س</option>
@@ -765,13 +769,13 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
           <option value="الباقة السنوية|1600|365">الباقة السنوية — 1,600 ر.س</option>
         </select>
         <div class="grid-2">
-          <div><label>اسم الباقة</label><input id="cs-plan" value="الباقة التجريبية (شهر)"></div>
-          <div><label>المبلغ (ر.س)</label><input id="cs-amount" type="number" value="250"></div>
-          <div><label>الحالة</label><select id="cs-status"><option value="paid">مدفوع</option><option value="pending">معلق</option><option value="expired">منتهي</option></select></div>
-          <div><label>تاريخ البداية</label><input id="cs-start" type="date"></div>
-          <div><label>تاريخ الانتهاء</label><input id="cs-end" type="date"></div>
+          <div><label for="cs-plan">اسم الباقة</label><input id="cs-plan" value="الباقة التجريبية (شهر)"></div>
+          <div><label for="cs-amount">المبلغ (ر.س)</label><input id="cs-amount" type="number" value="250"></div>
+          <div><label for="cs-status">الحالة</label><select id="cs-status"><option value="paid">مدفوع</option><option value="pending">معلق</option><option value="expired">منتهي</option></select></div>
+          <div><label for="cs-start">تاريخ البداية</label><input id="cs-start" type="date"></div>
+          <div><label for="cs-end">تاريخ الانتهاء</label><input id="cs-end" type="date"></div>
         </div>
-        <button class="btn" style="margin-top:12px" onclick="addCoachSubscription()">حفظ الاشتراك</button>
+        <button class="btn" id="btn-save-cs" style="margin-top:12px">حفظ الاشتراك</button>
       </div>
       <div class="card">
         <div class="card-title" id="lbl-cs-hist">📑 سجل الاشتراكات</div>
@@ -784,15 +788,15 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
     <div class="desktop-grid-2">
       <div class="card">
         <div class="card-title" id="lbl-cal-add">📅 إضافة موعد جديد</div>
-        <label>المتدرب</label>
+        <label for="cal-client">المتدرب</label>
         <select id="cal-client"></select>
         <div class="grid-2">
-          <div><label>عنوان الموعد</label><input id="cal-title" placeholder="جلسة قياس وتقييم"></div>
-          <div><label>النوع</label><select id="cal-type"><option value="workout">تدريب</option><option value="measurement">قياس</option><option value="checkin">متابعة</option></select></div>
-          <div><label>التاريخ</label><input id="cal-date" type="date"></div>
-          <div><label>الوقت</label><input id="cal-time" type="time"></div>
+          <div><label for="cal-title">عنوان الموعد</label><input id="cal-title" placeholder="جلسة قياس وتقييم"></div>
+          <div><label for="cal-type">النوع</label><select id="cal-type"><option value="workout">تدريب</option><option value="measurement">قياس</option><option value="checkin">متابعة</option></select></div>
+          <div><label for="cal-date">التاريخ</label><input id="cal-date" type="date"></div>
+          <div><label for="cal-time">الوقت</label><input id="cal-time" type="time"></div>
         </div>
-        <button class="btn" style="margin-top:12px" onclick="addCoachAppointment()">حفظ الموعد</button>
+        <button class="btn" id="btn-save-cal" style="margin-top:12px">حفظ الموعد</button>
       </div>
       <div class="card">
         <div class="card-title" id="lbl-cal-hist">🗓️ المواعيد القادمة</div>
@@ -820,8 +824,8 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
           <div class="kpi-card"><div class="kpi-val" id="tr-kpi-cal">0</div><div class="kpi-lbl" id="lbl-k-cal">سعرات اليوم</div></div>
         </div>
         <div class="grid-2" style="margin-top:10px">
-          <button class="btn btn-outline btn-sm" id="lbl-q-prog" onclick="trNav('progress')">📸 القياسات وصور التقدم</button>
-          <button class="btn btn-outline btn-sm" id="lbl-q-chat" onclick="trNav('chat')">💬 التحديث الأسبوعي والمحادثة</button>
+          <button class="btn btn-outline btn-sm" id="lbl-q-prog">📸 القياسات وصور التقدم</button>
+          <button class="btn btn-outline btn-sm" id="lbl-q-chat">💬 التحديث الأسبوعي والمحادثة</button>
         </div>
       </div>
 
@@ -831,7 +835,7 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
       </div>
 
       <div class="card">
-        <div class="card-title"><span id="lbl-tr-today-wo">🏋️ تمرين اليوم وإنجازك</span><button class="btn btn-outline btn-sm" onclick="trNav('workouts')" id="lbl-btn-all-wo">عرض الكل</button></div>
+        <div class="card-title"><span id="lbl-tr-today-wo">🏋️ تمرين اليوم وإنجازك</span><button class="btn btn-outline btn-sm" id="lbl-btn-all-wo">عرض الكل</button></div>
         <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)">
           <span id="lbl-wo-rate">نسبة إتمام التمارين</span>
           <span id="tr-wo-pct-lbl" style="color:var(--gold-bright);font-weight:800">0%</span>
@@ -841,7 +845,7 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
       </div>
 
       <div class="card">
-        <div class="card-title"><span id="lbl-tr-macros">🥗 ملخص التغذية والماكروز</span><button class="btn btn-outline btn-sm" onclick="trNav('nutrition')" id="lbl-btn-meals">الوجبات</button></div>
+        <div class="card-title"><span id="lbl-tr-macros">🥗 ملخص التغذية والماكروز</span><button class="btn btn-outline btn-sm" id="lbl-btn-meals">الوجبات</button></div>
         <div class="grid-3" style="margin-bottom:8px">
           <div class="kpi-card"><div class="kpi-val" id="tr-sum-p" style="font-size:17px">0g</div><div class="kpi-lbl" id="lbl-m-p">بروتين</div></div>
           <div class="kpi-card"><div class="kpi-val" id="tr-sum-c" style="font-size:17px">0g</div><div class="kpi-lbl" id="lbl-m-c">كارب</div></div>
@@ -851,7 +855,7 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
       </div>
 
       <div class="card">
-        <div class="card-title"><span id="lbl-tr-appts">📅 مواعيدك القادمة والتحديثات</span><button class="btn btn-outline btn-sm" onclick="trNav('chat')" id="lbl-btn-chat">المحادثة</button></div>
+        <div class="card-title"><span id="lbl-tr-appts">📅 مواعيدك القادمة والتحديثات</span><button class="btn btn-outline btn-sm" id="lbl-btn-chat">المحادثة</button></div>
         <div id="tr-home-appts"></div>
       </div>
 
@@ -902,19 +906,19 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
       <div class="card">
         <div class="card-title" id="lbl-add-meas">📸 تسجيل قياس وصور تقدم (3 زوايا)</div>
         <div class="grid-2">
-          <div><label id="lbl-tp-w">الوزن (كجم)</label><input id="tp-weight" type="number" step="0.1" placeholder="75.5"></div>
-          <div><label id="lbl-tp-f">نسبة الدهون (%)</label><input id="tp-fat" type="number" step="0.1" placeholder="18"></div>
-          <div><label id="lbl-tp-wst">محيط الخصر (سم)</label><input id="tp-waist" type="number" step="0.1" placeholder="82"></div>
-          <div><label id="lbl-tp-arm">محيط الذراع (سم)</label><input id="tp-arm" type="number" step="0.1" placeholder="36"></div>
+          <div><label id="lbl-tp-w" for="tp-weight">الوزن (كجم)</label><input id="tp-weight" type="number" step="0.1" placeholder="75.5"></div>
+          <div><label id="lbl-tp-f" for="tp-fat">نسبة الدهون (%)</label><input id="tp-fat" type="number" step="0.1" placeholder="18"></div>
+          <div><label id="lbl-tp-wst" for="tp-waist">محيط الخصر (سم)</label><input id="tp-waist" type="number" step="0.1" placeholder="82"></div>
+          <div><label id="lbl-tp-arm" for="tp-arm">محيط الذراع (سم)</label><input id="tp-arm" type="number" step="0.1" placeholder="36"></div>
         </div>
         <div class="grid-3" style="margin-top:8px">
-          <div><label id="lbl-ang-f">الأمام</label><input id="tp-file-front" type="file" accept="image/*"></div>
-          <div><label id="lbl-ang-b">الخلف</label><input id="tp-file-back" type="file" accept="image/*"></div>
-          <div><label id="lbl-ang-s">الجنب</label><input id="tp-file-side" type="file" accept="image/*"></div>
+          <div><label id="lbl-ang-f" for="tp-file-front">الأمام</label><input id="tp-file-front" type="file" accept="image/*"></div>
+          <div><label id="lbl-ang-b" for="tp-file-back">الخلف</label><input id="tp-file-back" type="file" accept="image/*"></div>
+          <div><label id="lbl-ang-s" for="tp-file-side">الجنب</label><input id="tp-file-side" type="file" accept="image/*"></div>
         </div>
-        <label id="lbl-tp-n">ملاحظاتك</label>
+        <label id="lbl-tp-n" for="tp-notes">ملاحظاتك</label>
         <input id="tp-notes" placeholder="مثال: قياس الصباح">
-        <button class="btn" id="btn-save-meas" style="margin-top:12px" onclick="saveTraineeMeasurement()">حفظ القياس والصور</button>
+        <button class="btn" id="btn-save-meas" style="margin-top:12px">حفظ القياس والصور</button>
       </div>
 
       <div class="card">
@@ -927,11 +931,11 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
   <section id="view-tr-chat" class="page-pad hidden">
     <div class="desktop-grid-2">
       <div class="card">
-        <div class="card-title"><span id="lbl-chat-page">💬 محادثة الكابتن محمد عبدالقادر</span><button class="btn btn-outline btn-sm" onclick="loadTraineeAll()">🔄</button></div>
+        <div class="card-title"><span id="lbl-chat-page">💬 محادثة الكابتن محمد عبدالقادر</span><button class="btn btn-outline btn-sm" id="btn-ref-tr-chat">🔄</button></div>
         <div class="chat-box" id="tr-chat-box"></div>
         <div style="display:flex;gap:8px;margin-top:10px">
-          <input id="tr-chat-input" placeholder="اكتب رسالتك للكابتن..." onkeydown="if(event.key==='Enter') sendTraineeMessage()">
-          <button class="btn btn-sm" onclick="sendTraineeMessage()" id="lbl-btn-send">إرسال</button>
+          <input id="tr-chat-input" placeholder="اكتب رسالتك للكابتن...">
+          <button class="btn btn-sm" id="lbl-btn-send">إرسال</button>
         </div>
       </div>
       <div class="card">
@@ -948,36 +952,38 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
 </a>
 
 <nav class="bottom-nav hidden" id="nav-coach">
-  <button class="nav-item active" data-tab="home" onclick="coachNav('home')"><span class="ico">🏠</span><span id="nav-c-home">الرئيسية</span></button>
-  <button class="nav-item" data-tab="subs" onclick="coachNav('subs')"><span class="ico">💳</span><span id="nav-c-subs">الاشتراكات</span></button>
-  <button class="nav-item" data-tab="cal" onclick="coachNav('cal')"><span class="ico">📅</span><span id="nav-c-cal">التقويم</span></button>
+  <button class="nav-item active" data-tab="home"><span class="ico">🏠</span><span id="nav-c-home">الرئيسية</span></button>
+  <button class="nav-item" data-tab="subs"><span class="ico">💳</span><span id="nav-c-subs">الاشتراكات</span></button>
+  <button class="nav-item" data-tab="cal"><span class="ico">📅</span><span id="nav-c-cal">التقويم</span></button>
 </nav>
 
 <nav class="bottom-nav hidden" id="nav-trainee">
-  <button class="nav-item active" data-tab="home" onclick="trNav('home')"><span class="ico">🏠</span><span id="nav-t-home">الرئيسية</span></button>
-  <button class="nav-item" data-tab="workouts" onclick="trNav('workouts')"><span class="ico">🏋️</span><span id="nav-t-wo">التمارين</span></button>
-  <button class="nav-item" data-tab="nutrition" onclick="trNav('nutrition')"><span class="ico">🥗</span><span id="nav-t-nut">التغذية</span></button>
-  <button class="nav-item" data-tab="progress" onclick="trNav('progress')"><span class="ico">📊</span><span id="nav-t-prog">التطور</span></button>
-  <button class="nav-item" data-tab="chat" onclick="trNav('chat')"><span class="ico">💬</span><span id="nav-t-chat">المحادثة</span></button>
+  <button class="nav-item active" data-tab="home"><span class="ico">🏠</span><span id="nav-t-home">الرئيسية</span></button>
+  <button class="nav-item" data-tab="workouts"><span class="ico">🏋️</span><span id="nav-t-wo">التمارين</span></button>
+  <button class="nav-item" data-tab="nutrition"><span class="ico">🥗</span><span id="nav-t-nut">التغذية</span></button>
+  <button class="nav-item" data-tab="progress"><span class="ico">📊</span><span id="nav-t-prog">التطور</span></button>
+  <button class="nav-item" data-tab="chat"><span class="ico">💬</span><span id="nav-t-chat">المحادثة</span></button>
 </nav>
 
-<div class="modal-bg" id="modal-bg" onclick="if(event.target===this) closeModal()">
+<div class="modal-bg" id="modal-bg">
   <div class="modal-box">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
       <h3 id="modal-title" style="margin:0;color:var(--gold-bright)"></h3>
-      <button class="icon-btn" onclick="closeModal()" style="width:32px;height:32px;font-size:14px">✕</button>
+      <button class="icon-btn" id="btn-close-modal" style="width:32px;height:32px;font-size:14px">✕</button>
     </div>
     <div id="modal-body"></div>
   </div>
 </div>
 
 <script>
-const sb = window["supabase"]["createClient"](SUPABASE_URL, SUPABASE_KEY);
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 let currentUser = null;
 let currentClient = null;
 let coachClients = [];
 let selectedClient = null;
 let isSaving = false;
+let isLoadingSession = false;
 let replaceTarget = null;
 let currentLang = localStorage.getItem("filtar_lang") || "ar";
 let activeMuscleFilter = "الكل";
@@ -986,6 +992,7 @@ let mealSlots = ["الوجبة 1 — فطور", "الوجبة 2 — غداء", "
 let activeMealSlot = "الوجبة 1 — فطور";
 let activeSuppCat = "الكل";
 let activeSuppTime = "بعد الوجبة الأولى";
+let toastTimer = null;
 
 const MUSCLE_GROUPS = ["الكل", "صدر", "ظهر", "أرجل", "أكتاف", "بايسبس", "ترايسبس", "بطن", "كارديو"];
 const EXERCISE_LIBRARY = [
@@ -1149,11 +1156,168 @@ const SUPP_LIBRARY = [
   "طاقة واستشفاء|أشواغاندا (Ashwagandha)|قبل النوم|كبسولة مساءً لتقليل التوتر والكورتيزول وتحسين النوم"
 ];
 
+const WEEK_DAYS = [
+  { ar: "السبت", en: "Saturday" },
+  { ar: "الأحد", en: "Sunday" },
+  { ar: "الإثنين", en: "Monday" },
+  { ar: "الثلاثاء", en: "Tuesday" },
+  { ar: "الأربعاء", en: "Wednesday" },
+  { ar: "الخميس", en: "Thursday" },
+  { ar: "الجمعة", en: "Friday" }
+];
+
+function esc(s) {
+  if (s === null || s === undefined) return "";
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function safeUrl(u) {
+  const s = String(u || "").trim();
+  if (!s) return "";
+  if (/^(https?:\/\/|blob:)/i.test(s)) return s;
+  return "";
+}
+
+function toast(msg, kind) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.className = kind === "err" ? "err" : (kind === "ok" ? "ok" : "");
+  el.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.style.display = "none"; }, 4200);
+}
+
+function hideSplash() {
+  const sp = document.getElementById("splash");
+  if (!sp || sp.classList.contains("hidden")) return;
+  sp.style.opacity = "0";
+  setTimeout(() => { sp.classList.add("hidden"); }, 350);
+}
+
+function getWaUrl(customText) {
+  const base = "https://wa.me/" + WHATSAPP_NUMBER;
+  if (!customText) return base;
+  return base + "?text=" + encodeURIComponent(customText);
+}
+
+function openExternalUrl(url) {
+  const safe = safeUrl(url);
+  if (!safe) return;
+  window.open(safe, "_blank", "noopener,noreferrer");
+}
+
+function phoneToEmail(p) {
+  return String(p || "").replace(/\D/g, "") + "@filtar.app";
+}
+
+function openDrawer() {
+  document.getElementById("drawer-backdrop").classList.add("open");
+  document.getElementById("left-drawer").classList.add("open");
+}
+
+function closeDrawer() {
+  document.getElementById("drawer-backdrop").classList.remove("open");
+  document.getElementById("left-drawer").classList.remove("open");
+}
+
+function toggleTheme() {
+  document.body.classList.toggle("light-mode");
+  localStorage.setItem("filtar_theme", document.body.classList.contains("light-mode") ? "light" : "dark");
+  updateProtection();
+}
+
+function openModal(title, html) {
+  document.getElementById("modal-title").textContent = title;
+  document.getElementById("modal-body").innerHTML = html;
+  document.getElementById("modal-bg").classList.add("open");
+}
+
+function closeModal() {
+  document.getElementById("modal-bg").classList.remove("open");
+}
+
 function updateWaFab() {
   const fab = document.getElementById("wa-fab");
   if (!fab) return;
-  const isCoach = currentClient && currentClient["role"] === "coach";
+  const isCoach = currentClient && currentClient.role === "coach";
   fab.classList.toggle("hidden", !!isCoach);
+  fab.href = getWaUrl();
+}
+
+function openPersonalInfoModal() {
+  if (!currentClient) return;
+  const en = currentLang === "en";
+  openModal(
+    en ? "👤 Personal Info" : "👤 المعلومات الشخصية",
+    '<label for="pi-name">' + (en ? "Full Name" : "الاسم الكامل") + '</label>' +
+    '<input id="pi-name" value="' + esc(currentClient.full_name) + '">' +
+    '<button class="btn" id="btn-save-pi" style="margin-top:14px">' + (en ? "Save Changes" : "حفظ التعديل") + '</button>'
+  );
+  document.getElementById("btn-save-pi").addEventListener("click", savePersonalInfo);
+}
+
+async function savePersonalInfo() {
+  if (isSaving) return;
+  const n = document.getElementById("pi-name").value.trim();
+  if (!n) return toast(currentLang === "en" ? "Please enter your name" : "يرجى كتابة الاسم", "err");
+  isSaving = true;
+  const btn = document.getElementById("btn-save-pi");
+  if (btn) btn.disabled = true;
+  try {
+    const res = await sb.from("clients").update({ full_name: n }).eq("id", currentClient.id);
+    if (res.error) return toast("تعذر الحفظ: " + res.error.message, "err");
+    currentClient.full_name = n;
+    document.getElementById("drawer-user-name").textContent = n;
+    const heroName = document.getElementById("tr-hero-name");
+    if (heroName) heroName.textContent = n;
+    updateProtection();
+    closeModal();
+    toast(currentLang === "en" ? "Personal info updated" : "تم تحديث المعلومات الشخصية", "ok");
+  } finally {
+    isSaving = false;
+    if (btn) btn.disabled = false;
+  }
+}
+
+function openTermsModal() {
+  openModal(
+    currentLang === "en" ? "📜 Terms & Conditions" : "📜 الشروط والأحكام",
+    '<p style="font-size:13px;line-height:1.8;color:var(--muted)">1. البرامج التدريبية والغذائية مخصصة للاستخدام الشخصي للمشترك فقط.<br>2. يُنصح بمراجعة الطبيب قبل بدء أي برنامج رياضي.<br>3. الاشتراكات غير قابلة للتحويل لطرف آخر بعد التفعيل.<br>4. يلتزم المتدرب برفع قياساته الدورية لضمان أفضل متابعة.</p>'
+  );
+}
+
+function openPrivacyModal() {
+  openModal(
+    currentLang === "en" ? "🔒 Privacy Policy" : "🔒 سياسة الخصوصية",
+    '<p style="font-size:13px;line-height:1.8;color:var(--muted)">جميع بياناتك وقياساتك وصور التقدم محفوظة بشكل آمن ومشفر، ولا يطلع عليها سوى حسابك وحساب المدرب المسؤول فقط عبر روابط مؤمنة ومؤقتة.</p>'
+  );
+}
+
+async function shareApp() {
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: "FILTAR FITNESS",
+        text: "تطبيق التدريب الشخصي مع الكابتن محمد عبدالقادر",
+        url: APP_SHARE_URL
+      });
+      return;
+    } catch (e) {}
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(APP_SHARE_URL);
+      toast("تم نسخ رابط التطبيق للمشاركة", "ok");
+      return;
+    } catch (e) {}
+  }
+  toast(APP_SHARE_URL, "ok");
 }
 
 function renderSuppCats() {
@@ -1161,7 +1325,7 @@ function renderSuppCats() {
   if (!wrap) return;
   let html = "";
   for (const c of SUPP_CATS) {
-    html += '<button type="button" class="muscle-chip' + (activeSuppCat === c ? " active" : "") + '" onclick="selectSuppCat(\'' + c + '\')">' + esc(c) + '</button>';
+    html += '<button type="button" class="muscle-chip' + (activeSuppCat === c ? " active" : "") + '" data-suppcat="' + esc(c) + '">' + esc(c) + '</button>';
   }
   wrap.innerHTML = html;
   renderSuppOptions();
@@ -1189,7 +1353,7 @@ function renderSuppTimingChips() {
   if (!wrap) return;
   let html = "";
   for (const t of SUPP_TIMINGS) {
-    html += '<button type="button" class="muscle-chip' + (activeSuppTime === t ? " active" : "") + '" onclick="selectSuppTime(\'' + t + '\')">' + esc(t) + '</button>';
+    html += '<button type="button" class="muscle-chip' + (activeSuppTime === t ? " active" : "") + '" data-supptime="' + esc(t) + '">' + esc(t) + '</button>';
   }
   wrap.innerHTML = html;
 }
@@ -1216,11 +1380,11 @@ function applySuppPreset() {
 }
 
 function isSuppItem(n) {
-  return String(n["meal_name"] || "").startsWith("[SUPP|");
+  return String(n.meal_name || "").startsWith("[SUPP|");
 }
 
 function parseSuppItem(n) {
-  const raw = String(n["meal_name"] || "");
+  const raw = String(n.meal_name || "");
   const m = raw.match(/^\[SUPP\|(.*?)\]\s*(.*)$/);
   if (m) return { timing: (m[1] || "").trim(), name: (m[2] || "").trim() };
   return { timing: "", name: raw };
@@ -1231,9 +1395,9 @@ function renderMealSlotChips() {
   if (!wrap) return;
   let html = "";
   for (const s of mealSlots) {
-    html += '<button type="button" class="muscle-chip' + (activeMealSlot === s ? " active" : "") + '" onclick="selectMealSlot(\'' + esc(s) + '\')">' + esc(s) + '</button>';
+    html += '<button type="button" class="muscle-chip' + (activeMealSlot === s ? " active" : "") + '" data-mealslot="' + esc(s) + '">' + esc(s) + '</button>';
   }
-  html += '<button type="button" class="muscle-chip" onclick="addMealSlot()">➕ إضافة وجبة</button>';
+  html += '<button type="button" class="muscle-chip" id="btn-add-mealslot">➕ إضافة وجبة</button>';
   wrap.innerHTML = html;
 }
 
@@ -1263,7 +1427,7 @@ function renderNutritionCats() {
   if (!wrap) return;
   let html = "";
   for (const c of NUTRITION_CATS) {
-    html += '<button type="button" class="muscle-chip' + (activeNutCat === c ? " active" : "") + '" onclick="selectNutCat(\'' + c + '\')">' + esc(c) + '</button>';
+    html += '<button type="button" class="muscle-chip' + (activeNutCat === c ? " active" : "") + '" data-nutcat="' + esc(c) + '">' + esc(c) + '</button>';
   }
   wrap.innerHTML = html;
   renderNutritionOptions();
@@ -1334,7 +1498,7 @@ function renderMuscleChips() {
   if (!wrap) return;
   let html = "";
   for (const m of MUSCLE_GROUPS) {
-    html += '<button type="button" class="muscle-chip' + (activeMuscleFilter === m ? " active" : "") + '" onclick="selectMuscleChip(\'' + m + '\')">' + esc(m) + '</button>';
+    html += '<button type="button" class="muscle-chip' + (activeMuscleFilter === m ? " active" : "") + '" data-musclechip="' + esc(m) + '">' + esc(m) + '</button>';
   }
   wrap.innerHTML = html;
   renderExerciseOptions();
@@ -1361,16 +1525,6 @@ function renderExerciseOptions() {
   sel.innerHTML = opts;
 }
 
-const WEEK_DAYS = [
-  { ar: "السبت", en: "Saturday" },
-  { ar: "الأحد", en: "Sunday" },
-  { ar: "الإثنين", en: "Monday" },
-  { ar: "الثلاثاء", en: "Tuesday" },
-  { ar: "الأربعاء", en: "Wednesday" },
-  { ar: "الخميس", en: "Thursday" },
-  { ar: "الجمعة", en: "Friday" }
-];
-
 function parseWorkoutMeta(rawNotes) {
   let txt = String(rawNotes || "");
   let weight = "";
@@ -1389,14 +1543,14 @@ function parseWorkoutMeta(rawNotes) {
 }
 
 function isRestItem(w) {
-  const meta = parseWorkoutMeta(w["notes"]);
-  return w["exercise_name"] === "يوم راحة واستشفاء" || meta["muscle"] === "راحة";
+  const meta = parseWorkoutMeta(w.notes);
+  return w.exercise_name === "يوم راحة واستشفاء" || meta.muscle === "راحة";
 }
 
 function normalizeDayKey(dayName) {
   const s = String(dayName || "").trim();
   for (const d of WEEK_DAYS) {
-    if (s.includes(d["ar"]) || s.toLowerCase().includes(d["en"].toLowerCase())) return d["ar"];
+    if (s.includes(d.ar) || s.toLowerCase().includes(d.en.toLowerCase())) return d.ar;
   }
   if (s.includes("الاثنين")) return "الإثنين";
   return s || "السبت";
@@ -1404,7 +1558,7 @@ function normalizeDayKey(dayName) {
 
 function updateProtection() {
   const wm = document.getElementById("app-watermark");
-  const isTrainee = currentClient && currentClient["role"] !== "coach";
+  const isTrainee = currentClient && currentClient.role !== "coach";
   document.body.classList.toggle("protect-content", !!isTrainee);
   if (!wm) return;
   if (!isTrainee) {
@@ -1412,7 +1566,7 @@ function updateProtection() {
     wm.style.backgroundImage = "";
     return;
   }
-  const label = esc((currentClient["full_name"] || "FILTAR") + " • FILTAR FITNESS");
+  const label = esc((currentClient.full_name || "FILTAR") + " • FILTAR FITNESS");
   const isLight = document.body.classList.contains("light-mode");
   const fill = isLight ? "rgba(120,90,30,0.09)" : "rgba(213,173,99,0.08)";
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="280" height="180">' +
@@ -1422,19 +1576,6 @@ function updateProtection() {
   wm.style.backgroundImage = 'url("data:image/svg+xml;utf8,' + encodeURIComponent(svg) + '")';
   wm.classList.remove("hidden");
 }
-
-document.addEventListener("contextmenu", (e) => {
-  if (document.body.classList.contains("protect-content")) e.preventDefault();
-});
-document.addEventListener("copy", (e) => {
-  if (document.body.classList.contains("protect-content")) {
-    const tag = (e.target && e.target.tagName) ? e.target.tagName : "";
-    if (tag !== "INPUT" && tag !== "TEXTAREA") e.preventDefault();
-  }
-});
-document.addEventListener("dragstart", (e) => {
-  if (document.body.classList.contains("protect-content")) e.preventDefault();
-});
 
 function renderPackages() {
   const en = currentLang === "en";
@@ -1447,7 +1588,7 @@ function renderPackages() {
       old: "",
       subNote: en ? "For new clients" : "للمشتركين الجدد",
       desc: en ? "Great for experiencing training, nutrition, and coaching for one full month." : "مناسبة لتجربة برنامج التمارين والتغذية والمتابعة لمدة شهر كامل قبل الالتزام بباقة أطول.",
-      wa: "https://wa.me/966545716392?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20FILTAR%20FITNESS%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A8%D8%A7%D9%82%D8%A9%20%D8%A7%D9%84%D8%AA%D8%AC%D8%B1%D9%8A%D8%A8%D9%8A%D8%A9%20%D8%B4%D9%87%D8%B1%20(250%20%D8%B1.%D8%B3)",
+      waText: "مرحبا FILTAR FITNESS أرغب في الاشتراك في الباقة التجريبية شهر (250 ر.س)",
       featured: false
     },
     {
@@ -1458,7 +1599,7 @@ function renderPackages() {
       old: "1,000 SAR",
       subNote: "",
       desc: en ? "Ideal for starting your fitness journey and building lasting habits with full support." : "مثالية لمن يرغب في بدء رحلته الصحية وبناء عادات مستمرة بخطة متكاملة ودعم مستمر.",
-      wa: "https://wa.me/966545716392?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20FILTAR%20FITNESS%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20%D8%A8%D8%A7%D9%82%D8%A9%203%20%D8%A3%D8%B4%D9%87%D8%B1%20(500%20%D8%B1.%D8%B3)",
+      waText: "مرحبا FILTAR FITNESS أرغب في الاشتراك في باقة 3 أشهر (500 ر.س)",
       featured: false
     },
     {
@@ -1469,7 +1610,7 @@ function renderPackages() {
       old: "2,000 SAR",
       subNote: "",
       desc: en ? "Best choice for visible results and consistency with dedicated follow-up." : "الخيار الأفضل لتحقيق نتائج واضحة والحفاظ على الاستمرارية، مع متابعة تساعدك على الالتزام والوصول إلى هدفك.",
-      wa: "https://wa.me/966545716392?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20FILTAR%20FITNESS%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20%D8%A8%D8%A7%D9%82%D8%A9%206%20%D8%A3%D8%B4%D9%87%D8%B1%20(1000%20%D8%B1.%D8%B3)",
+      waText: "مرحبا FILTAR FITNESS أرغب في الاشتراك في باقة 6 أشهر (1000 ر.س)",
       featured: true
     },
     {
@@ -1480,24 +1621,25 @@ function renderPackages() {
       old: "3,200 SAR",
       subNote: "",
       desc: en ? "Best value for a sustainable lifestyle transformation with full year coaching." : "أفضل قيمة وأكثر توفيراً! مناسبة لمن يبحث عن تغيير حقيقي ومستدام في أسلوب حياته، مع برنامج متكامل ومتابعة طوال فترة الاشتراك.",
-      wa: "https://wa.me/966545716392?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20FILTAR%20FITNESS%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A8%D8%A7%D9%82%D8%A9%20%D8%A7%D9%84%D8%B3%D9%86%D9%88%D9%8A%D8%A9%20(1600%20%D8%B1.%D8%B3)",
+      waText: "مرحبا FILTAR FITNESS أرغب في الاشتراك في الباقة السنوية (1600 ر.س)",
       featured: false
     }
   ];
   let html = "";
-  for (const p of pkgs) {
-    const subRow = p["old"]
-      ? '<span class="pkg-old">' + esc(p["old"]) + '</span><span class="pkg-disc">-50%</span>'
-      : '<span style="color:var(--gold);font-size:12px;font-weight:700">' + esc(p["subNote"]) + '</span>';
-    html += '<div class="pkg-card' + (p["featured"] ? " featured" : "") + '">' +
+  for (let i = 0; i < pkgs.length; i++) {
+    const p = pkgs[i];
+    const subRow = p.old
+      ? '<span class="pkg-old">' + esc(p.old) + '</span><span class="pkg-disc">-50%</span>'
+      : '<span style="color:var(--gold);font-size:12px;font-weight:700">' + esc(p.subNote) + '</span>';
+    html += '<div class="pkg-card' + (p.featured ? " featured" : "") + '">' +
       '<div>' +
-      '<span class="badge badge-gold">' + esc(p["badge"]) + '</span>' +
-      '<div style="font-size:17px;font-weight:900;color:var(--gold-bright);margin:8px 0 4px">' + esc(p["title"]) + '</div>' +
-      '<div class="pkg-price">' + esc(p["price"]) + ' <span>' + esc(p["unit"]) + '</span></div>' +
+      '<span class="badge badge-gold">' + esc(p.badge) + '</span>' +
+      '<div style="font-size:17px;font-weight:900;color:var(--gold-bright);margin:8px 0 4px">' + esc(p.title) + '</div>' +
+      '<div class="pkg-price">' + esc(p.price) + ' <span>' + esc(p.unit) + '</span></div>' +
       '<div style="display:flex;align-items:center;gap:8px;margin:4px 0 8px;min-height:22px">' + subRow + '</div>' +
-      '<div style="font-size:12px;color:var(--muted);line-height:1.7">' + esc(p["desc"]) + '</div>' +
+      '<div style="font-size:12px;color:var(--muted);line-height:1.7">' + esc(p.desc) + '</div>' +
       '</div>' +
-      '<button class="btn btn-sm" style="width:100%" onclick="window[\'open\'](\'' + p["wa"] + '\',\'_blank\')">' + (en ? "Subscribe Now" : "اشترك الآن") + '</button>' +
+      '<button type="button" class="btn btn-sm pkg-sub-btn" data-watext="' + esc(p.waText) + '" style="width:100%">' + (en ? "Subscribe Now" : "اشترك الآن") + '</button>' +
       '</div>';
   }
   const elTr = document.getElementById("tr-packages-grid");
@@ -1551,7 +1693,7 @@ function applyLang() {
   document.documentElement.lang = en ? "en" : "ar";
   document.documentElement.dir = en ? "ltr" : "rtl";
   if (currentClient) {
-    const isCoach = currentClient["role"] === "coach";
+    const isCoach = currentClient.role === "coach";
     const subTxt = isCoach ? (en ? "Coach Dashboard" : "لوحة تحكم المدرب") : (en ? "Build Your Strongest Self" : "اصنع نسختك الأقوى");
     document.getElementById("topbar-role-lbl").textContent = subTxt;
     document.getElementById("rail-role-sub").textContent = subTxt;
@@ -1668,8 +1810,8 @@ function applyLang() {
     const el = document.getElementById(p[0]);
     if (el) el.textContent = p[1];
   }
-  if (currentClient && currentClient["role"] !== "coach" && currentClient["status"] !== "approved") {
-    syncPendingStatusUI(currentClient["status"]);
+  if (currentClient && currentClient.role !== "coach" && currentClient.status !== "approved") {
+    syncPendingStatusUI(currentClient.status);
   }
   const sInp = document.getElementById("coach-search");
   if (sInp) sInp.placeholder = en ? "Search by name..." : "ابحث بالاسم...";
@@ -1683,8 +1825,8 @@ function toggleLang() {
   localStorage.setItem("filtar_lang", currentLang);
   applyLang();
   if (currentClient) {
-    syncRail(currentClient["role"] === "coach" ? "coach" : "trainee");
-    if (currentClient["role"] !== "coach" && currentClient["status"] === "approved") loadTraineeAll();
+    syncRail(currentClient.role === "coach" ? "coach" : "trainee");
+    if (currentClient.role !== "coach" && currentClient.status === "approved") loadTraineeAll();
   }
 }
 
@@ -1703,85 +1845,20 @@ function syncRail(roleMode, activeTab) {
   if (rLangBtn) rLangBtn.classList.toggle("hidden", roleMode === "coach");
   if (roleMode === "coach") {
     links.innerHTML =
-      '<button class="rail-item" data-tab="home" onclick="coachNav(\'home\')">🏠 ' + (en ? "Dashboard" : "الرئيسية") + '</button>' +
-      '<button class="rail-item" data-tab="subs" onclick="coachNav(\'subs\')">💳 ' + (en ? "Subscriptions" : "الاشتراكات") + '</button>' +
-      '<button class="rail-item" data-tab="cal" onclick="coachNav(\'cal\')">📅 ' + (en ? "Calendar" : "التقويم") + '</button>';
+      '<button class="rail-item" data-tab="home">🏠 ' + (en ? "Dashboard" : "الرئيسية") + '</button>' +
+      '<button class="rail-item" data-tab="subs">💳 ' + (en ? "Subscriptions" : "الاشتراكات") + '</button>' +
+      '<button class="rail-item" data-tab="cal">📅 ' + (en ? "Calendar" : "التقويم") + '</button>';
   } else {
     links.innerHTML =
-      '<button class="rail-item" data-tab="home" onclick="trNav(\'home\')">🏠 ' + (en ? "Home" : "الرئيسية") + '</button>' +
-      '<button class="rail-item" data-tab="workouts" onclick="trNav(\'workouts\')">🏋️ ' + (en ? "Workouts" : "التمارين") + '</button>' +
-      '<button class="rail-item" data-tab="nutrition" onclick="trNav(\'nutrition\')">🥗 ' + (en ? "Nutrition" : "التغذية") + '</button>' +
-      '<button class="rail-item" data-tab="progress" onclick="trNav(\'progress\')">📊 ' + (en ? "Progress" : "التطور") + '</button>' +
-      '<button class="rail-item" data-tab="chat" onclick="trNav(\'chat\')">💬 ' + (en ? "Chat" : "المحادثة") + '</button>';
+      '<button class="rail-item" data-tab="home">🏠 ' + (en ? "Home" : "الرئيسية") + '</button>' +
+      '<button class="rail-item" data-tab="workouts">🏋️ ' + (en ? "Workouts" : "التمارين") + '</button>' +
+      '<button class="rail-item" data-tab="nutrition">🥗 ' + (en ? "Nutrition" : "التغذية") + '</button>' +
+      '<button class="rail-item" data-tab="progress">📊 ' + (en ? "Progress" : "التطور") + '</button>' +
+      '<button class="rail-item" data-tab="chat">💬 ' + (en ? "Chat" : "المحادثة") + '</button>';
   }
   if (activeTab) {
     for (const b of links.querySelectorAll(".rail-item")) b.classList.toggle("active", b.getAttribute("data-tab") === activeTab);
   }
-}
-
-function esc(s) {
-  if (s === null || s === undefined) return "";
-  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
-function toast(msg, kind) {
-  const el = document.getElementById("toast");
-  el.textContent = msg;
-  el.className = kind === "err" ? "err" : (kind === "ok" ? "ok" : "");
-  el.style.display = "block";
-  clearTimeout(window["_tTimer"]);
-  window["_tTimer"] = setTimeout(() => { el.style.display = "none"; }, 4200);
-}
-function phoneToEmail(p) { return String(p || "").replace(/\D/g, "") + "@filtar.app"; }
-function openDrawer() { document.getElementById("drawer-backdrop").classList.add("open"); document.getElementById("left-drawer").classList.add("open"); }
-function closeDrawer() { document.getElementById("drawer-backdrop").classList.remove("open"); document.getElementById("left-drawer").classList.remove("open"); }
-function toggleTheme() {
-  document.body.classList.toggle("light-mode");
-  localStorage.setItem("filtar_theme", document.body.classList.contains("light-mode") ? "light" : "dark");
-  updateProtection();
-}
-function openModal(title, html) {
-  document.getElementById("modal-title").textContent = title;
-  document.getElementById("modal-body").innerHTML = html;
-  document.getElementById("modal-bg").classList.add("open");
-}
-function closeModal() { document.getElementById("modal-bg").classList.remove("open"); }
-
-function openPersonalInfoModal() {
-  if (!currentClient) return;
-  const en = currentLang === "en";
-  openModal(en ? "👤 Personal Info" : "👤 المعلومات الشخصية",
-    '<label>' + (en ? "Full Name" : "الاسم الكامل") + '</label><input id="pi-name" value="' + esc(currentClient["full_name"]) + '">' +
-    '<button class="btn" style="margin-top:14px" onclick="savePersonalInfo()">' + (en ? "Save Changes" : "حفظ التعديل") + '</button>'
-  );
-}
-async function savePersonalInfo() {
-  const n = document.getElementById("pi-name").value.trim();
-  if (!n) return toast("يرجى كتابة الاسم", "err");
-  const res = await sb.from("clients").update({ full_name: n }).eq("id", currentClient["id"]);
-  if (res["error"]) return toast("تعذر الحفظ: " + res["error"]["message"], "err");
-  currentClient["full_name"] = n;
-  document.getElementById("drawer-user-name").textContent = n;
-  if (document.getElementById("tr-hero-name")) document.getElementById("tr-hero-name").textContent = n;
-  updateProtection();
-  closeModal();
-  toast("تم تحديث المعلومات الشخصية", "ok");
-}
-function openTermsModal() {
-  openModal(currentLang === "en" ? "📜 Terms & Conditions" : "📜 الشروط والأحكام",
-    '<p style="font-size:13px;line-height:1.8;color:var(--muted)">1. البرامج التدريبية والغذائية مخصصة للاستخدام الشخصي للمشترك فقط.<br>2. يُنصح بمراجعة الطبيب قبل بدء أي برنامج رياضي.<br>3. الاشتراكات غير قابلة للتحويل لطرف آخر بعد التفعيل.<br>4. يلتزم المتدرب برفع قياساته الدورية لضمان أفضل متابعة.</p>'
-  );
-}
-function openPrivacyModal() {
-  openModal(currentLang === "en" ? "🔒 Privacy Policy" : "🔒 سياسة الخصوصية",
-    '<p style="font-size:13px;line-height:1.8;color:var(--muted)">جميع بياناتك وقياساتك وصور التقدم محفوظة بشكل آمن ومشفر، ولا يطلع عليها سوى حسابك وحساب المدرب المسؤول فقط عبر روابط مؤمنة ومؤقتة.</p>'
-  );
-}
-async function shareApp() {
-  const url = "https://filtarboy-sudo.github.io/filtar-fitness-app/";
-  if (navigator["share"]) {
-    try { await navigator["share"]({ title: "FILTAR FITNESS", text: "تطبيق التدريب الشخصي مع الكابتن محمد عبدالقادر", url: url }); return; } catch (e) {}
-  }
-  if (navigator["clipboard"]) { await navigator["clipboard"].writeText(url); toast("تم نسخ رابط التطبيق للمشاركة", "ok"); }
 }
 
 function switchAuthTab(mode) {
@@ -1790,40 +1867,67 @@ function switchAuthTab(mode) {
   document.getElementById("auth-login-box").classList.toggle("hidden", mode !== "login");
   document.getElementById("auth-reg-box").classList.toggle("hidden", mode !== "register");
 }
+
 async function handleLogin() {
-  if (!SUPABASE_KEY || SUPABASE_KEY === "PASTE_KEY_HERE") return toast("يرجى لصق مفتاح Supabase في السطر 10", "err");
+  if (!SUPABASE_KEY || SUPABASE_KEY === "PASTE_KEY_HERE") return toast("يرجى لصق مفتاح Supabase", "err");
+  if (isSaving) return;
   const phone = document.getElementById("login-phone").value.trim();
   const pass = document.getElementById("login-pass").value;
-  if (!phone || !pass) return toast("أدخل الجوال وكلمة المرور", "err");
+  if (!phone || !pass) return toast(currentLang === "en" ? "Enter phone and password" : "أدخل الجوال وكلمة المرور", "err");
+  isSaving = true;
   const btn = document.getElementById("btn-login");
   btn.disabled = true;
-  const res = await sb.auth.signInWithPassword({ email: phoneToEmail(phone), password: pass });
-  btn.disabled = false;
-  if (res["error"]) return toast("خطأ الدخول: " + res["error"]["message"], "err");
-  await initSession();
+  try {
+    const res = await sb.auth.signInWithPassword({ email: phoneToEmail(phone), password: pass });
+    if (res.error) return toast("خطأ الدخول: " + res.error.message, "err");
+    await initSession();
+  } finally {
+    isSaving = false;
+    btn.disabled = false;
+  }
 }
+
 async function handleRegister() {
-  if (!SUPABASE_KEY || SUPABASE_KEY === "PASTE_KEY_HERE") return toast("يرجى لصق مفتاح Supabase في السطر 10", "err");
+  if (!SUPABASE_KEY || SUPABASE_KEY === "PASTE_KEY_HERE") return toast("يرجى لصق مفتاح Supabase", "err");
+  if (isSaving) return;
   const fullName = document.getElementById("reg-name").value.trim();
   const phone = document.getElementById("reg-phone").value.trim();
   const pass = document.getElementById("reg-pass").value;
-  if (!fullName || !phone || pass.length < 6) return toast("أكمل البيانات (كلمة المرور 6 أحرف+)", "err");
+  if (!fullName || !phone || pass.length < 6) return toast(currentLang === "en" ? "Complete all fields (6+ chars password)" : "أكمل البيانات (كلمة المرور 6 أحرف+)", "err");
+  isSaving = true;
   const btn = document.getElementById("btn-reg");
   btn.disabled = true;
-  const res = await sb.auth.signUp({ email: phoneToEmail(phone), password: pass, options: { data: { full_name: fullName, phone: phone } } });
-  if (res["error"]) { btn.disabled = false; return toast(res["error"]["message"], "err"); }
-  const u = res["data"]["user"];
-  if (u) {
-    await sb.from("clients").insert({ auth_id: u["id"], full_name: fullName, phone: phone, role: "client", status: "pending" });
+  try {
+    const res = await sb.auth.signUp({
+      email: phoneToEmail(phone),
+      password: pass,
+      options: { data: { full_name: fullName, phone: phone } }
+    });
+    if (res.error) return toast(res.error.message, "err");
+    const u = res.data ? res.data.user : null;
+    if (u) {
+      await sb.from("clients").insert({
+        auth_id: u.id,
+        full_name: fullName,
+        phone: phone,
+        role: "client",
+        status: "pending"
+      });
+    }
+    toast("تم إنشاء الحساب بنجاح", "ok");
+    await initSession();
+  } finally {
+    isSaving = false;
+    btn.disabled = false;
   }
-  btn.disabled = false;
-  toast("تم إنشاء الحساب بنجاح", "ok");
-  await initSession();
 }
+
 async function logoutUser() {
   closeDrawer();
   await sb.auth.signOut();
-  currentUser = null; currentClient = null;
+  currentUser = null;
+  currentClient = null;
+  selectedClient = null;
   updateProtection();
   updateWaFab();
   hideAllViews();
@@ -1833,73 +1937,96 @@ async function logoutUser() {
   document.getElementById("nav-trainee").classList.add("hidden");
   document.getElementById("view-auth").classList.remove("hidden");
 }
+
 function hideAllViews() {
-  const ids = ["view-auth","view-pending","view-coach-home","view-coach-manage","view-coach-subs","view-coach-cal","view-tr-home","view-tr-workouts","view-tr-nutrition","view-tr-progress","view-tr-chat"];
+  const ids = [
+    "view-auth", "view-pending",
+    "view-coach-home", "view-coach-manage", "view-coach-subs", "view-coach-cal",
+    "view-tr-home", "view-tr-workouts", "view-tr-nutrition", "view-tr-progress", "view-tr-chat"
+  ];
   for (const id of ids) document.getElementById(id).classList.add("hidden");
 }
 
 async function initSession() {
+  if (isLoadingSession) return;
   if (!SUPABASE_KEY || SUPABASE_KEY === "PASTE_KEY_HERE") {
-    toast("تنبيه: مفتاح Supabase غير مضاف في السطر 10", "err");
+    toast("تنبيه: مفتاح Supabase غير مضاف", "err");
+    hideSplash();
     return;
   }
-  const sRes = await sb.auth.getSession();
-  const sess = sRes["data"] ? sRes["data"]["session"] : null;
-  if (!sess) { updateProtection(); updateWaFab(); hideAllViews(); syncRail(null); document.getElementById("view-auth").classList.remove("hidden"); return; }
-  currentUser = sess["user"];
+  isLoadingSession = true;
+  try {
+    const sRes = await sb.auth.getSession();
+    const sess = sRes.data ? sRes.data.session : null;
+    if (!sess) {
+      updateProtection();
+      updateWaFab();
+      hideAllViews();
+      syncRail(null);
+      document.getElementById("view-auth").classList.remove("hidden");
+      return;
+    }
+    currentUser = sess.user;
 
-  let cRes = await sb.from("clients").select("*").eq("auth_id", currentUser["id"]).maybeSingle();
-  if (cRes["error"]) return toast("خطأ قراءة الحساب: " + cRes["error"]["message"], "err");
-  if (!cRes["data"]) {
-    const meta = currentUser["user_metadata"] || {};
-    cRes = await sb.from("clients").insert({
-      auth_id: currentUser["id"], full_name: meta["full_name"] || "متدرب جديد",
-      phone: meta["phone"] || "", role: "client", status: "pending"
-    }).select().single();
-    if (cRes["error"]) return toast("خطأ إنشاء ملف الحساب: " + cRes["error"]["message"], "err");
+    let cRes = await sb.from("clients").select("*").eq("auth_id", currentUser.id).maybeSingle();
+    if (cRes.error) return toast("خطأ قراءة الحساب: " + cRes.error.message, "err");
+    if (!cRes.data) {
+      const meta = currentUser.user_metadata || {};
+      cRes = await sb.from("clients").insert({
+        auth_id: currentUser.id,
+        full_name: meta.full_name || "متدرب جديد",
+        phone: meta.phone || "",
+        role: "client",
+        status: "pending"
+      }).select().single();
+      if (cRes.error) return toast("خطأ إنشاء ملف الحساب: " + cRes.error.message, "err");
+    }
+    currentClient = cRes.data;
+    if (!currentClient) return toast("تعذر تحميل بيانات الحساب", "err");
+
+    updateProtection();
+    updateWaFab();
+    document.getElementById("app-topbar").classList.remove("hidden");
+    document.getElementById("drawer-user-name").textContent = currentClient.full_name || "المستخدم";
+    document.getElementById("drawer-avatar").textContent = (currentClient.full_name || "F").charAt(0);
+    document.getElementById("drawer-user-role").textContent = currentClient.role === "coach" ? "حساب المدرب" : "حساب المتدرب";
+
+    const isCoach = currentClient.role === "coach";
+    const isApprovedTrainee = (!isCoach && currentClient.status === "approved");
+    document.getElementById("drawer-trainee-info-group").classList.toggle("hidden", !isApprovedTrainee);
+    document.getElementById("drawer-coach-nav-group").classList.toggle("hidden", !isCoach);
+    document.getElementById("drawer-lang-btn").classList.toggle("hidden", isCoach);
+    document.getElementById("drawer-wa-btn").classList.toggle("hidden", isCoach);
+
+    if (isCoach) {
+      document.getElementById("nav-trainee").classList.add("hidden");
+      document.getElementById("nav-coach").classList.remove("hidden");
+      document.getElementById("drawer-shortcuts").innerHTML =
+        '<button class="drawer-item" data-drawer-tab="home"><span>🏠 الرئيسية والمتدربون</span><span>‹</span></button>' +
+        '<button class="drawer-item" data-drawer-tab="subs"><span>💳 الاشتراكات والإيرادات</span><span>‹</span></button>' +
+        '<button class="drawer-item" data-drawer-tab="cal"><span>📅 التقويم والمواعيد</span><span>‹</span></button>';
+      syncRail("coach", "home");
+      coachNav("home");
+      await loadCoachDashboard();
+    } else if (currentClient.status !== "approved") {
+      hideAllViews();
+      syncRail(null);
+      document.getElementById("nav-coach").classList.add("hidden");
+      document.getElementById("nav-trainee").classList.add("hidden");
+      syncPendingStatusUI(currentClient.status);
+      document.getElementById("view-pending").classList.remove("hidden");
+    } else {
+      document.getElementById("nav-coach").classList.add("hidden");
+      document.getElementById("nav-trainee").classList.remove("hidden");
+      syncRail("trainee", "home");
+      trNav("home");
+      await loadTraineeAll();
+    }
+    applyLang();
+  } finally {
+    isLoadingSession = false;
+    hideSplash();
   }
-  currentClient = cRes["data"];
-  if (!currentClient) return toast("تعذر تحميل بيانات الحساب", "err");
-
-  updateProtection();
-  updateWaFab();
-  document.getElementById("app-topbar").classList.remove("hidden");
-  document.getElementById("drawer-user-name").textContent = currentClient["full_name"] || "المستخدم";
-  document.getElementById("drawer-avatar").textContent = (currentClient["full_name"] || "F").charAt(0);
-  document.getElementById("drawer-user-role").textContent = currentClient["role"] === "coach" ? "حساب المدرب" : "حساب المتدرب";
-
-  const isCoach = currentClient["role"] === "coach";
-  const isApprovedTrainee = (!isCoach && currentClient["status"] === "approved");
-  document.getElementById("drawer-trainee-info-group").classList.toggle("hidden", !isApprovedTrainee);
-  document.getElementById("drawer-coach-nav-group").classList.toggle("hidden", !isCoach);
-  document.getElementById("drawer-lang-btn").classList.toggle("hidden", isCoach);
-  document.getElementById("drawer-wa-btn").classList.toggle("hidden", isCoach);
-
-  if (isCoach) {
-    document.getElementById("nav-trainee").classList.add("hidden");
-    document.getElementById("nav-coach").classList.remove("hidden");
-    document.getElementById("drawer-shortcuts").innerHTML =
-      '<button class="drawer-item" onclick="closeDrawer();coachNav(\'home\')"><span>🏠 الرئيسية والمتدربون</span><span>‹</span></button>' +
-      '<button class="drawer-item" onclick="closeDrawer();coachNav(\'subs\')"><span>💳 الاشتراكات والإيرادات</span><span>‹</span></button>' +
-      '<button class="drawer-item" onclick="closeDrawer();coachNav(\'cal\')"><span>📅 التقويم والمواعيد</span><span>‹</span></button>';
-    syncRail("coach", "home");
-    coachNav("home");
-    loadCoachDashboard();
-  } else if (currentClient["status"] !== "approved") {
-    hideAllViews();
-    syncRail(null);
-    document.getElementById("nav-coach").classList.add("hidden");
-    document.getElementById("nav-trainee").classList.add("hidden");
-    syncPendingStatusUI(currentClient["status"]);
-    document.getElementById("view-pending").classList.remove("hidden");
-  } else {
-    document.getElementById("nav-coach").classList.add("hidden");
-    document.getElementById("nav-trainee").classList.remove("hidden");
-    syncRail("trainee", "home");
-    trNav("home");
-    loadTraineeAll();
-  }
-  applyLang();
 }
 
 function drawSourceToJpegBlob(srcObj, w, h) {
@@ -1931,8 +2058,8 @@ async function convertImageToJpeg(file) {
   if (typeof createImageBitmap === "function") {
     try {
       const bmp = await createImageBitmap(file);
-      const res = await drawSourceToJpegBlob(bmp, bmp["width"], bmp["height"]);
-      if (bmp["close"]) bmp["close"]();
+      const res = await drawSourceToJpegBlob(bmp, bmp.width, bmp.height);
+      if (bmp.close) bmp.close();
       if (res) return res;
     } catch (e) {}
   }
@@ -1941,7 +2068,7 @@ async function convertImageToJpeg(file) {
       const objUrl = URL.createObjectURL(file);
       const img = new Image();
       img.onload = async () => {
-        const res = await drawSourceToJpegBlob(img, img["naturalWidth"] || img["width"], img["naturalHeight"] || img["height"]);
+        const res = await drawSourceToJpegBlob(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
         URL.revokeObjectURL(objUrl);
         resolve(res);
       };
@@ -1955,17 +2082,17 @@ async function convertImageToJpeg(file) {
 
 async function uploadProgressPhoto(file, clientId, angle) {
   if (!file) return null;
-  const fname = String(file["name"] || "").toLowerCase();
-  const ftype = String(file["type"] || "").toLowerCase();
+  const fname = String(file.name || "").toLowerCase();
+  const ftype = String(file.type || "").toLowerCase();
   const isImgExt = /\.(jpg|jpeg|png|webp|heic|heif|gif|bmp|avif|dng)$/.test(fname);
   if (ftype && !ftype.startsWith("image/") && !isImgExt) throw new Error("يرجى اختيار ملف صورة صالح");
-  if (file["size"] > 15 * 1024 * 1024) throw new Error("حجم الصورة يتجاوز 15 ميجابايت");
+  if (file.size > 15 * 1024 * 1024) throw new Error("حجم الصورة يتجاوز 15 ميجابايت");
 
   let srcBlob = file;
   const isHeic = ftype.includes("heic") || ftype.includes("heif") || /\.(heic|heif)$/.test(fname);
-  if (isHeic && typeof window["heic2any"] === "function") {
+  if (isHeic && typeof window.heic2any === "function") {
     try {
-      const conv = await window["heic2any"]({ blob: file, toType: "image/jpeg", quality: 0.85 });
+      const conv = await window.heic2any({ blob: file, toType: "image/jpeg", quality: 0.85 });
       srcBlob = Array.isArray(conv) ? conv[0] : conv;
     } catch (e) {}
   }
@@ -1975,13 +2102,13 @@ async function uploadProgressPhoto(file, clientId, angle) {
   let mime = isHeic ? "image/jpeg" : (ftype || "image/jpeg");
   const converted = await convertImageToJpeg(srcBlob);
   if (converted) {
-    uploadBody = converted["blob"];
-    ext = converted["ext"];
-    mime = converted["mime"];
+    uploadBody = converted.blob;
+    ext = converted.ext;
+    mime = converted.mime;
   }
-  const path = currentUser["id"] + "/" + clientId + "_" + angle + "_" + (new Date().getTime()) + "." + ext;
+  const path = currentUser.id + "/" + clientId + "_" + angle + "_" + Date.now() + "." + ext;
   const up = await sb.storage.from("progress-photos").upload(path, uploadBody, { upsert: false, contentType: mime });
-  if (up["error"]) throw new Error(up["error"]["message"]);
+  if (up.error) throw new Error(up.error.message);
   return path;
 }
 
@@ -1994,38 +2121,43 @@ function triggerReplacePhoto(measId, colName, oldPath) {
 
 async function handleReplacePhotoSelected() {
   const inp = document.getElementById("hidden-replace-photo");
-  const file = inp["files"] ? inp["files"][0] : null;
-  if (!file || !replaceTarget) return;
+  const file = inp.files ? inp.files[0] : null;
+  if (!file || !replaceTarget || isSaving) return;
   const t = replaceTarget;
   replaceTarget = null;
-  const angle = t["colName"] === "photo_back_url" ? "back" : (t["colName"] === "photo_side_url" ? "side" : "front");
+  const angle = t.colName === "photo_back_url" ? "back" : (t.colName === "photo_side_url" ? "side" : "front");
+  isSaving = true;
   toast(currentLang === "en" ? "Uploading photo..." : "جاري رفع الصورة الجديدة...", "ok");
   try {
-    const newPath = await uploadProgressPhoto(file, currentClient["id"], angle);
+    const newPath = await uploadProgressPhoto(file, currentClient.id, angle);
     const upd = {};
-    upd[t["colName"]] = newPath;
-    const res = await sb.from("measurements").update(upd).eq("id", t["measId"]).select();
-    if (res["error"]) throw new Error(res["error"]["message"]);
-    if (!res["data"] || !res["data"].length) throw new Error("تعذر التحديث: نفّذ أمر صلاحيات SQL أولاً");
-    if (t["oldPath"] && !t["oldPath"].startsWith("http")) {
-      await sb.storage.from("progress-photos").remove([t["oldPath"]]);
+    upd[t.colName] = newPath;
+    const res = await sb.from("measurements").update(upd).eq("id", t.measId).select();
+    if (res.error) throw new Error(res.error.message);
+    if (!res.data || !res.data.length) throw new Error("تعذر التحديث: تحقق من صلاحيات التعديل");
+    if (t.oldPath && !t.oldPath.startsWith("http")) {
+      await sb.storage.from("progress-photos").remove([t.oldPath]);
     }
     toast(currentLang === "en" ? "Photo updated" : "تم تحديث الصورة بنجاح", "ok");
     await loadTraineeAll();
   } catch (err) {
-    toast("فشل الاستبدال: " + err["message"], "err");
+    toast("فشل الاستبدال: " + err.message, "err");
+  } finally {
+    isSaving = false;
   }
 }
 
 async function deleteMeasurementPhoto(measId, colName, oldPath, isCoachView) {
+  if (isSaving) return;
   const ok = confirm(currentLang === "en" ? "Delete this photo?" : "هل تريد حذف هذه الصورة؟");
   if (!ok) return;
+  isSaving = true;
   try {
     const upd = {};
     upd[colName] = null;
     const res = await sb.from("measurements").update(upd).eq("id", measId).select();
-    if (res["error"]) throw new Error(res["error"]["message"]);
-    if (!res["data"] || !res["data"].length) throw new Error("تعذر الحذف: نفّذ أمر صلاحيات SQL أولاً");
+    if (res.error) throw new Error(res.error.message);
+    if (!res.data || !res.data.length) throw new Error("تعذر الحذف: تحقق من صلاحيات التعديل");
     if (oldPath && !oldPath.startsWith("http")) {
       await sb.storage.from("progress-photos").remove([oldPath]);
     }
@@ -2033,17 +2165,19 @@ async function deleteMeasurementPhoto(measId, colName, oldPath, isCoachView) {
     if (isCoachView) await loadCoachClientDetails();
     else await loadTraineeAll();
   } catch (err) {
-    toast("فشل الحذف: " + err["message"], "err");
+    toast("فشل الحذف: " + err.message, "err");
+  } finally {
+    isSaving = false;
   }
 }
 
 async function getSignedPhotoUrl(path) {
   if (!path) return "";
-  if (path.startsWith("http")) return path;
+  if (path.startsWith("http")) return safeUrl(path);
   const s = await sb.storage.from("progress-photos").createSignedUrl(path, 3600);
-  if (s["data"] && s["data"]["signedUrl"]) return s["data"]["signedUrl"];
+  if (s.data && s.data.signedUrl) return safeUrl(s.data.signedUrl);
   const d = await sb.storage.from("progress-photos").download(path);
-  if (d["data"]) return URL.createObjectURL(d["data"]);
+  if (d.data) return URL.createObjectURL(d.data);
   return "";
 }
 
@@ -2067,34 +2201,37 @@ async function retryPhotoLoad(imgEl, rawPath) {
   try {
     if (!rawPath.startsWith("http")) {
       const d = await sb.storage.from("progress-photos").download(rawPath);
-      if (d["error"]) {
-        showPhotoFallbackBox(imgEl, "خطأ: " + d["error"]["message"]);
+      if (d.error) {
+        showPhotoFallbackBox(imgEl, "خطأ: " + d.error.message);
         return;
       }
-      if (d["data"]) {
-        let blob = d["data"];
-        const bType = String(blob["type"] || "").toLowerCase();
+      if (d.data) {
+        let blob = d.data;
+        const bType = String(blob.type || "").toLowerCase();
         const isHeic = bType.includes("heic") || bType.includes("heif") || /\.(heic|heif)$/i.test(rawPath);
-        if (isHeic && typeof window["heic2any"] === "function") {
-          const conv = await window["heic2any"]({ blob: blob, toType: "image/jpeg", quality: 0.85 });
+        if (isHeic && typeof window.heic2any === "function") {
+          const conv = await window.heic2any({ blob: blob, toType: "image/jpeg", quality: 0.85 });
           blob = Array.isArray(conv) ? conv[0] : conv;
         }
-        imgEl.setAttribute("data-err", "تعذر عرض الصورة (" + (blob["type"] || bType || "غير معروف") + ")");
+        imgEl.setAttribute("data-err", "تعذر عرض الصورة (" + (blob.type || bType || "غير معروف") + ")");
         imgEl.src = URL.createObjectURL(blob);
         return;
       }
     }
   } catch (e) {
-    showPhotoFallbackBox(imgEl, "خطأ تحميل: " + (e["message"] || ""));
+    showPhotoFallbackBox(imgEl, "خطأ تحميل: " + (e.message || ""));
     return;
   }
   showPhotoFallbackBox(imgEl, "تعذر عرض الصورة");
 }
 
 function openPhotoPreview(url, title) {
-  openModal(title || "معاينة الصورة", '<img src="' + esc(url) + '" style="width:100%;border-radius:14px">');
+  const sUrl = safeUrl(url);
+  if (!sUrl) return;
+  openModal(title || "معاينة الصورة", '<img src="' + esc(sUrl) + '" style="width:100%;border-radius:14px">');
 }
 
+/* ==================== COACH LOGIC ==================== */
 function coachNav(tab) {
   hideAllViews();
   const map = { home: "view-coach-home", manage: "view-coach-manage", subs: "view-coach-subs", cal: "view-coach-cal" };
@@ -2107,27 +2244,27 @@ function coachNav(tab) {
 
 async function loadCoachDashboard() {
   const cRes = await sb.from("clients").select("*").eq("role", "client").order("created_at", { ascending: false });
-  if (cRes["error"]) return toast(cRes["error"]["message"], "err");
-  coachClients = cRes["data"] || [];
-  const approved = coachClients.filter(x => x["status"] === "approved");
-  const pending = coachClients.filter(x => x["status"] === "pending");
+  if (cRes.error) return toast(cRes.error.message, "err");
+  coachClients = cRes.data || [];
+  const approved = coachClients.filter(x => x.status === "approved");
+  const pending = coachClients.filter(x => x.status === "pending");
   document.getElementById("kpi-approved").textContent = approved.length;
   document.getElementById("kpi-pending").textContent = pending.length;
   document.getElementById("pending-count-badge").textContent = pending.length;
 
   const sRes = await sb.from("subscriptions").select("*");
-  const subs = sRes["data"] || [];
-  const paidSubs = subs.filter(x => x["status"] === "paid");
+  const subs = sRes.data || [];
+  const paidSubs = subs.filter(x => x.status === "paid");
   let rev = 0;
-  for (const s of paidSubs) rev += Number(s["amount"] || 0);
+  for (const s of paidSubs) rev += Number(s.amount || 0);
   document.getElementById("kpi-subs-paid").textContent = paidSubs.length;
   document.getElementById("kpi-subs").textContent = subs.length;
   document.getElementById("kpi-rev").textContent = rev;
 
   const months = {};
   for (const s of paidSubs) {
-    const m = (s["created_at"] || "").slice(0, 7) || "الحالي";
-    months[m] = (months[m] || 0) + Number(s["amount"] || 0);
+    const m = (s.created_at || "").slice(0, 7) || "الحالي";
+    months[m] = (months[m] || 0) + Number(s.amount || 0);
   }
   const mKeys = Object.keys(months).slice(-6);
   let maxVal = 1;
@@ -2135,23 +2272,23 @@ async function loadCoachDashboard() {
   let chartHtml = "";
   for (const k of mKeys) {
     const h = Math.max(10, Math.round((months[k] / maxVal) * 85));
-    chartHtml += '<div class="rev-col"><div style="font-size:10px;color:var(--gold-bright)">' + months[k] + '</div><div class="rev-bar" style="height:' + h + 'px"></div><div class="rev-lbl">' + esc(k) + '</div></div>';
+    chartHtml += '<div class="rev-col"><div style="font-size:10px;color:var(--gold-bright)">' + esc(months[k]) + '</div><div class="rev-bar" style="height:' + h + 'px"></div><div class="rev-lbl">' + esc(k) + '</div></div>';
   }
   document.getElementById("coach-rev-chart").innerHTML = chartHtml || '<div class="empty-state">لا توجد بيانات إيرادات بعد</div>';
 
   const apRes = await sb.from("appointments").select("*").order("appt_date", { ascending: true }).limit(4);
   let apHtml = "";
-  for (const a of (apRes["data"] || [])) {
-    const cl = coachClients.find(x => x["id"] === a["client_id"]);
-    apHtml += '<div class="row-item"><div><strong>' + esc(a["title"]) + ' — ' + esc(cl ? cl["full_name"] : "") + '</strong><div style="font-size:12px;color:var(--muted)">' + esc(a["appt_date"]) + ' ' + esc(a["appt_time"] || "") + '</div></div><span class="badge badge-gold">' + esc(a["appt_type"]) + '</span></div>';
+  for (const a of (apRes.data || [])) {
+    const cl = coachClients.find(x => x.id === a.client_id);
+    apHtml += '<div class="row-item"><div><strong>' + esc(a.title) + ' — ' + esc(cl ? cl.full_name : "") + '</strong><div style="font-size:12px;color:var(--muted)">' + esc(a.appt_date) + ' ' + esc(a.appt_time || "") + '</div></div><span class="badge badge-gold">' + esc(a.appt_type) + '</span></div>';
   }
   document.getElementById("coach-home-appts").innerHTML = apHtml || '<div class="empty-state">لا توجد مواعيد قادمة</div>';
 
   let pHtml = "";
   for (const c of pending) {
-    pHtml += '<div class="row-item"><div><strong>' + esc(c["full_name"]) + '</strong><div style="font-size:12px;color:var(--muted)">' + esc(c["phone"]) + '</div></div>' +
-      '<div style="display:flex;gap:6px"><button class="btn btn-success btn-sm" onclick="approveClient(\'' + c["id"] + '\')">قبول</button>' +
-      '<button class="btn btn-danger btn-sm" onclick="rejectClient(\'' + c["id"] + '\')">رفض</button></div></div>';
+    pHtml += '<div class="row-item"><div><strong>' + esc(c.full_name) + '</strong><div style="font-size:12px;color:var(--muted)">' + esc(c.phone) + '</div></div>' +
+      '<div style="display:flex;gap:6px"><button type="button" class="btn btn-success btn-sm" data-approve-id="' + esc(c.id) + '">قبول</button>' +
+      '<button type="button" class="btn btn-danger btn-sm" data-reject-id="' + esc(c.id) + '">رفض</button></div></div>';
   }
   document.getElementById("coach-pending-list").innerHTML = pHtml || '<div class="empty-state">لا توجد طلبات جديدة</div>';
   renderCoachClients();
@@ -2159,33 +2296,48 @@ async function loadCoachDashboard() {
 
 function renderCoachClients() {
   const q = (document.getElementById("coach-search").value || "").trim().toLowerCase();
-  const approved = coachClients.filter(x => x["status"] === "approved" && ((x["full_name"] || "").toLowerCase().includes(q) || (x["phone"] || "").includes(q)));
+  const approved = coachClients.filter(x => x.status === "approved" && ((x.full_name || "").toLowerCase().includes(q) || (x.phone || "").includes(q)));
   let html = "";
   for (const c of approved) {
-    html += '<div class="row-item"><div style="display:flex;align-items:center;gap:10px"><div class="avatar">' + esc((c["full_name"] || "M").charAt(0)) + '</div>' +
-      '<div><strong>' + esc(c["full_name"]) + '</strong><div style="font-size:12px;color:var(--muted)">' + esc(c["phone"]) + '</div></div></div>' +
-      '<button class="btn btn-outline btn-sm" onclick="openCoachClient(\'' + c["id"] + '\')">إدارة</button></div>';
+    html += '<div class="row-item"><div style="display:flex;align-items:center;gap:10px"><div class="avatar">' + esc((c.full_name || "M").charAt(0)) + '</div>' +
+      '<div><strong>' + esc(c.full_name) + '</strong><div style="font-size:12px;color:var(--muted)">' + esc(c.phone) + '</div></div></div>' +
+      '<button type="button" class="btn btn-outline btn-sm" data-manage-id="' + esc(c.id) + '">إدارة</button></div>';
   }
   document.getElementById("coach-clients-list").innerHTML = html || '<div class="empty-state">لا يوجد متدربون</div>';
 }
 
 async function approveClient(id) {
-  const res = await sb.from("clients").update({ status: "approved" }).eq("id", id);
-  if (res["error"]) return toast(res["error"]["message"], "err");
-  toast("تم تفعيل المتدرب", "ok"); loadCoachDashboard();
+  if (isSaving) return;
+  isSaving = true;
+  try {
+    const res = await sb.from("clients").update({ status: "approved" }).eq("id", id);
+    if (res.error) return toast(res.error.message, "err");
+    toast("تم تفعيل المتدرب", "ok");
+    await loadCoachDashboard();
+  } finally {
+    isSaving = false;
+  }
 }
+
 async function rejectClient(id) {
-  const res = await sb.from("clients").update({ status: "rejected" }).eq("id", id);
-  if (res["error"]) return toast(res["error"]["message"], "err");
-  toast("تم رفض الطلب", "ok"); loadCoachDashboard();
+  if (isSaving) return;
+  isSaving = true;
+  try {
+    const res = await sb.from("clients").update({ status: "rejected" }).eq("id", id);
+    if (res.error) return toast(res.error.message, "err");
+    toast("تم رفض الطلب", "ok");
+    await loadCoachDashboard();
+  } finally {
+    isSaving = false;
+  }
 }
 
 async function openCoachClient(id) {
-  selectedClient = coachClients.find(x => x["id"] === id);
+  selectedClient = coachClients.find(x => x.id === id);
   if (!selectedClient) return;
-  document.getElementById("cm-name").textContent = selectedClient["full_name"];
-  document.getElementById("cm-phone").textContent = selectedClient["phone"] || "";
-  document.getElementById("cm-avatar").textContent = (selectedClient["full_name"] || "M").charAt(0);
+  document.getElementById("cm-name").textContent = selectedClient.full_name;
+  document.getElementById("cm-phone").textContent = selectedClient.phone || "";
+  document.getElementById("cm-avatar").textContent = (selectedClient.full_name || "M").charAt(0);
   renderMuscleChips();
   renderMealSlotChips();
   renderNutritionCats();
@@ -2196,10 +2348,14 @@ async function openCoachClient(id) {
 }
 
 function switchCmTab(tab, btn) {
-  for (const t of ["profile","workout","nutrition","supps","progress","chat"]) document.getElementById("cm-tab-" + t).classList.add("hidden");
+  for (const t of ["profile", "workout", "nutrition", "supps", "progress", "chat"]) {
+    document.getElementById("cm-tab-" + t).classList.add("hidden");
+  }
   document.getElementById("cm-tab-" + tab).classList.remove("hidden");
-  for (const b of btn.parentElement.querySelectorAll(".tab-btn")) b.classList.remove("active");
-  btn.classList.add("active");
+  if (btn && btn.parentElement) {
+    for (const b of btn.parentElement.querySelectorAll(".tab-btn")) b.classList.remove("active");
+    btn.classList.add("active");
+  }
 }
 
 function applyWorkoutPreset() {
@@ -2214,36 +2370,37 @@ function applyWorkoutPreset() {
 }
 
 async function loadCoachClientDetails() {
-  const cid = selectedClient["id"];
-  const nowMs = new Date().getTime();
+  if (!selectedClient) return;
+  const cid = selectedClient.id;
+  const nowMs = Date.now();
   const pRes = await sb.from("client_profiles").select("*").eq("client_id", cid).maybeSingle();
-  const p = pRes["data"] || {};
-  document.getElementById("cm-goal").value = p["goal"] || "";
-  document.getElementById("cm-height").value = p["height_cm"] || "";
-  document.getElementById("cm-start-w").value = p["start_weight_kg"] || "";
-  document.getElementById("cm-target-w").value = p["target_weight_kg"] || "";
-  document.getElementById("cm-muscle").value = p["muscle_mass_kg"] || "";
-  document.getElementById("cm-water").value = p["water_pct"] || "";
-  document.getElementById("cm-visceral").value = p["visceral_fat"] || "";
-  document.getElementById("cm-bmr").value = p["bmr_kcal"] || "";
-  document.getElementById("cm-notes").value = p["notes"] || "";
+  const p = pRes.data || {};
+  document.getElementById("cm-goal").value = p.goal || "";
+  document.getElementById("cm-height").value = p.height_cm || "";
+  document.getElementById("cm-start-w").value = p.start_weight_kg || "";
+  document.getElementById("cm-target-w").value = p.target_weight_kg || "";
+  document.getElementById("cm-muscle").value = p.muscle_mass_kg || "";
+  document.getElementById("cm-water").value = p.water_pct || "";
+  document.getElementById("cm-visceral").value = p.visceral_fat || "";
+  document.getElementById("cm-bmr").value = p.bmr_kcal || "";
+  document.getElementById("cm-notes").value = p.notes || "";
 
   const wRes = await sb.from("workout_plans").select("*").eq("client_id", cid).order("created_at", { ascending: true });
-  const wos = wRes["data"] || [];
+  const wos = wRes.data || [];
   let wHtml = "";
   if (wos.length) {
     const groups = {};
-    for (const d of WEEK_DAYS) groups[d["ar"]] = [];
+    for (const d of WEEK_DAYS) groups[d.ar] = [];
     for (const w of wos) {
-      const dk = normalizeDayKey(w["day_name"]);
+      const dk = normalizeDayKey(w.day_name);
       if (!groups[dk]) groups[dk] = [];
       groups[dk].push(w);
     }
     for (const d of WEEK_DAYS) {
-      const items = groups[d["ar"]] || [];
+      const items = groups[d.ar] || [];
       const realItems = items.filter(x => !isRestItem(x));
-      const allDayDone = realItems.length > 0 && realItems.every(x => !!x["is_completed"] && (!x["completed_at"] || (nowMs - new Date(x["completed_at"]).getTime()) < 7 * 24 * 3600 * 1000));
-      wHtml += '<div class="week-day-card' + (allDayDone ? " item-completed" : "") + '"><div class="week-day-title"><span>📅 ' + esc(d["ar"]) + '</span>' +
+      const allDayDone = realItems.length > 0 && realItems.every(x => !!x.is_completed && (!x.completed_at || (nowMs - new Date(x.completed_at).getTime()) < 7 * 24 * 3600 * 1000));
+      wHtml += '<div class="week-day-card' + (allDayDone ? " item-completed" : "") + '"><div class="week-day-title"><span>📅 ' + esc(d.ar) + '</span>' +
         '<div style="display:flex;gap:6px;align-items:center">' +
         (allDayDone ? '<span class="badge badge-green">✓ مكتمل بالكامل</span>' : '') +
         '<span class="badge badge-gold">' + items.length + '</span></div></div>';
@@ -2252,22 +2409,22 @@ async function loadCoachClientDetails() {
       } else {
         for (const w of items) {
           if (isRestItem(w)) {
-            wHtml += '<div class="row-item"><div><strong>🛌 يوم راحة واستشفاء</strong></div><button class="btn btn-danger btn-sm" onclick="delCoachItem(\'workout_plans\',\'' + w["id"] + '\')">حذف</button></div>';
+            wHtml += '<div class="row-item"><div><strong>🛌 يوم راحة واستشفاء</strong></div><button type="button" class="btn btn-danger btn-sm" data-del-tbl="workout_plans" data-del-id="' + esc(w.id) + '">حذف</button></div>';
           } else {
-            const meta = parseWorkoutMeta(w["notes"]);
-            const mGroup = meta["muscle"] || w["muscle_group"] || "";
-            const isValidDone = !!w["is_completed"] && (!w["completed_at"] || (nowMs - new Date(w["completed_at"]).getTime()) < 7 * 24 * 3600 * 1000);
+            const meta = parseWorkoutMeta(w.notes);
+            const mGroup = meta.muscle || w.muscle_group || "";
+            const isValidDone = !!w.is_completed && (!w.completed_at || (nowMs - new Date(w.completed_at).getTime()) < 7 * 24 * 3600 * 1000);
             wHtml += '<div class="row-item' + (isValidDone ? " item-completed" : "") + '" style="align-items:flex-start"><div>' +
-              '<strong>' + esc(w["exercise_name"]) + '</strong>' +
+              '<strong>' + esc(w.exercise_name) + '</strong>' +
               (mGroup ? ' <span class="badge badge-gold">' + esc(mGroup) + '</span>' : '') +
               ' <span class="badge ' + (isValidDone ? "badge-green" : "badge-warn") + '">' + (isValidDone ? "✓ مكتمل" : "قيد التنفيذ") + '</span>' +
               '<div class="wo-specs">' +
-              '<span class="wo-chip">' + esc(w["sets"]) + '×' + esc(w["reps"]) + '</span>' +
-              (meta["weight"] ? '<span class="wo-chip">الوزن: ' + esc(meta["weight"]) + '</span>' : '') +
-              '<span class="wo-chip">راحة ' + esc(w["rest_sec"] || 60) + ' ث</span>' +
+              '<span class="wo-chip">' + esc(w.sets) + '×' + esc(w.reps) + '</span>' +
+              (meta.weight ? '<span class="wo-chip">الوزن: ' + esc(meta.weight) + '</span>' : '') +
+              '<span class="wo-chip">راحة ' + esc(w.rest_sec || 60) + ' ث</span>' +
               '</div>' +
-              (meta["cleanNotes"] ? '<div style="font-size:11px;color:var(--muted);margin-top:4px">📝 ' + esc(meta["cleanNotes"]) + '</div>' : '') +
-              '</div><button class="btn btn-danger btn-sm" onclick="delCoachItem(\'workout_plans\',\'' + w["id"] + '\')">حذف</button></div>';
+              (meta.cleanNotes ? '<div style="font-size:11px;color:var(--muted);margin-top:4px">📝 ' + esc(meta.cleanNotes) + '</div>' : '') +
+              '</div><button type="button" class="btn btn-danger btn-sm" data-del-tbl="workout_plans" data-del-id="' + esc(w.id) + '">حذف</button></div>';
           }
         }
       }
@@ -2277,31 +2434,31 @@ async function loadCoachClientDetails() {
   document.getElementById("cm-workouts-list").innerHTML = wHtml || '<div class="empty-state">لا توجد تمارين مضافة</div>';
 
   const nRes = await sb.from("nutrition_plans").select("*").eq("client_id", cid).order("created_at", { ascending: true });
-  const allNutRows = nRes["data"] || [];
+  const allNutRows = nRes.data || [];
   const nuts = allNutRows.filter(x => !isSuppItem(x));
   const supps = allNutRows.filter(x => isSuppItem(x));
 
   let sumCal = 0, sumP = 0, sumC = 0, sumF = 0;
   let nHtml = "";
   for (const n of nuts) {
-    sumCal += Number(n["calories"] || 0);
-    sumP += Number(n["protein_g"] || 0);
-    sumC += Number(n["carbs_g"] || 0);
-    sumF += Number(n["fats_g"] || 0);
-    const isValidDone = !!n["is_completed"] && (!n["completed_at"] || (nowMs - new Date(n["completed_at"]).getTime()) < 24 * 3600 * 1000);
+    sumCal += Number(n.calories || 0);
+    sumP += Number(n.protein_g || 0);
+    sumC += Number(n.carbs_g || 0);
+    sumF += Number(n.fats_g || 0);
+    const isValidDone = !!n.is_completed && (!n.completed_at || (nowMs - new Date(n.completed_at).getTime()) < 24 * 3600 * 1000);
     nHtml += '<div class="week-day-card' + (isValidDone ? " item-completed" : "") + '">' +
-      '<div class="week-day-title"><span>🍽️ ' + esc(n["meal_name"]) + '</span>' +
+      '<div class="week-day-title"><span>🍽️ ' + esc(n.meal_name) + '</span>' +
       '<div style="display:flex;align-items:center;gap:6px">' +
-      '<span class="badge badge-gold">' + esc(n["calories"]) + ' kcal</span>' +
+      '<span class="badge badge-gold">' + esc(n.calories) + ' kcal</span>' +
       '<span class="badge ' + (isValidDone ? "badge-green" : "badge-warn") + '">' + (isValidDone ? "✓ ملتزم" : "بانتظار") + '</span>' +
-      '<button class="btn btn-danger btn-sm" onclick="delCoachItem(\'nutrition_plans\',\'' + n["id"] + '\')">حذف</button>' +
+      '<button type="button" class="btn btn-danger btn-sm" data-del-tbl="nutrition_plans" data-del-id="' + esc(n.id) + '">حذف</button>' +
       '</div></div>' +
       '<div class="wo-specs">' +
-      '<span class="wo-chip">بروتين: ' + esc(n["protein_g"]) + ' جم</span>' +
-      '<span class="wo-chip">كارب: ' + esc(n["carbs_g"]) + ' جم</span>' +
-      '<span class="wo-chip">دهون: ' + esc(n["fats_g"]) + ' جم</span>' +
+      '<span class="wo-chip">بروتين: ' + esc(n.protein_g) + ' جم</span>' +
+      '<span class="wo-chip">كارب: ' + esc(n.carbs_g) + ' جم</span>' +
+      '<span class="wo-chip">دهون: ' + esc(n.fats_g) + ' جم</span>' +
       '</div>' +
-      (n["details"] ? '<div style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.7">' + esc(n["details"]).replace(/\n/g, "<br>") + '</div>' : '') +
+      (n.details ? '<div style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.7">' + esc(n.details).replace(/\n/g, "<br>") + '</div>' : '') +
       '</div>';
   }
   const nSummary = nuts.length
@@ -2316,75 +2473,98 @@ async function loadCoachClientDetails() {
   let supHtml = "";
   for (const s of supps) {
     const parsed = parseSuppItem(s);
-    const isValidDone = !!s["is_completed"] && (!s["completed_at"] || (nowMs - new Date(s["completed_at"]).getTime()) < 24 * 3600 * 1000);
+    const isValidDone = !!s.is_completed && (!s.completed_at || (nowMs - new Date(s.completed_at).getTime()) < 24 * 3600 * 1000);
     supHtml += '<div class="row-item' + (isValidDone ? " item-completed" : "") + '" style="align-items:flex-start"><div>' +
-      (parsed["timing"] ? '<span class="badge badge-gold" style="margin-bottom:4px">⏰ ' + esc(parsed["timing"]) + '</span> ' : '') +
+      (parsed.timing ? '<span class="badge badge-gold" style="margin-bottom:4px">⏰ ' + esc(parsed.timing) + '</span> ' : '') +
       '<span class="badge ' + (isValidDone ? "badge-green" : "badge-warn") + '">' + (isValidDone ? "✓ ملتزم" : "بانتظار") + '</span>' +
-      '<div style="font-weight:800;margin-top:4px">💊 ' + esc(parsed["name"]) + '</div>' +
-      (s["details"] ? '<div style="font-size:12px;color:var(--muted);margin-top:3px">' + esc(s["details"]) + '</div>' : '') +
-      '</div><button class="btn btn-danger btn-sm" onclick="delCoachItem(\'nutrition_plans\',\'' + s["id"] + '\')">حذف</button></div>';
+      '<div style="font-weight:800;margin-top:4px">💊 ' + esc(parsed.name) + '</div>' +
+      (s.details ? '<div style="font-size:12px;color:var(--muted);margin-top:3px">' + esc(s.details) + '</div>' : '') +
+      '</div><button type="button" class="btn btn-danger btn-sm" data-del-tbl="nutrition_plans" data-del-id="' + esc(s.id) + '">حذف</button></div>';
   }
   document.getElementById("cm-supps-list").innerHTML = supHtml || '<div class="empty-state">لا توجد مكملات أو فيتامينات مضافة</div>';
 
   const mRes = await sb.from("measurements").select("*").eq("client_id", cid).order("measured_at", { ascending: false });
   let mHtml = "";
-  for (const m of (mRes["data"] || [])) {
-    const fUrl = await getSignedPhotoUrl(m["photo_url"]);
-    const bUrl = await getSignedPhotoUrl(m["photo_back_url"]);
-    const sUrl = await getSignedPhotoUrl(m["photo_side_url"]);
+  for (const m of (mRes.data || [])) {
+    const fUrl = await getSignedPhotoUrl(m.photo_url);
+    const bUrl = await getSignedPhotoUrl(m.photo_back_url);
+    const sUrl = await getSignedPhotoUrl(m.photo_side_url);
     const renderCoachSlot = (url, rawPath, colName, label) => {
       return '<div class="photo-slot">' +
-        (url ? '<img src="' + esc(url) + '" onerror="retryPhotoLoad(this,\'' + esc(rawPath) + '\')" onclick="openPhotoPreview(this.src,\'' + esc(label) + '\')">' : '<div style="height:115px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">لا توجد</div>') +
+        (url ? '<img src="' + esc(url) + '" data-rawpath="' + esc(rawPath || "") + '" data-previewtitle="' + esc(label) + '" class="js-meas-img">' : '<div style="height:115px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">لا توجد</div>') +
         '<span>' + esc(label) + '</span>' +
-        (rawPath ? '<div class="photo-actions"><button type="button" class="photo-act-btn del" onclick="deleteMeasurementPhoto(\'' + esc(m["id"]) + '\',\'' + colName + '\',\'' + esc(rawPath) + '\',true)">🗑️ حذف</button></div>' : '') +
+        (rawPath ? '<div class="photo-actions"><button type="button" class="photo-act-btn del js-del-photo" data-measid="' + esc(m.id) + '" data-col="' + esc(colName) + '" data-rawpath="' + esc(rawPath) + '" data-coach="1">🗑️ حذف</button></div>' : '') +
         '</div>';
     };
     mHtml += '<div class="card" style="padding:12px;margin-bottom:10px">' +
-      '<div style="display:flex;justify-content:space-between"><strong>' + esc(m["weight_kg"]) + ' kg | دهون ' + esc(m["body_fat_pct"] || "--") + '% | خصر ' + esc(m["waist_cm"] || "--") + 'cm</strong><span style="font-size:11px;color:var(--muted)">' + esc(m["measured_at"]) + '</span></div>' +
+      '<div style="display:flex;justify-content:space-between"><strong>' + esc(m.weight_kg) + ' kg | دهون ' + esc(m.body_fat_pct || "--") + '% | خصر ' + esc(m.waist_cm || "--") + 'cm</strong><span style="font-size:11px;color:var(--muted)">' + esc(m.measured_at) + '</span></div>' +
       '<div class="photo-3-grid">' +
-      renderCoachSlot(fUrl, m["photo_url"], "photo_url", "الأمام") +
-      renderCoachSlot(bUrl, m["photo_back_url"], "photo_back_url", "الخلف") +
-      renderCoachSlot(sUrl, m["photo_side_url"], "photo_side_url", "الجنب") +
+      renderCoachSlot(fUrl, m.photo_url, "photo_url", "الأمام") +
+      renderCoachSlot(bUrl, m.photo_back_url, "photo_back_url", "الخلف") +
+      renderCoachSlot(sUrl, m.photo_side_url, "photo_side_url", "الجنب") +
       '</div></div>';
   }
   document.getElementById("cm-measurements-list").innerHTML = mHtml || '<div class="empty-state">لا توجد قياسات</div>';
+  bindPhotoElements(document.getElementById("cm-measurements-list"));
 
   const msgRes = await sb.from("messages").select("*").eq("client_id", cid).order("created_at", { ascending: true });
-  renderChatBox("cm-chat-box", msgRes["data"] || []);
+  renderChatBox("cm-chat-box", msgRes.data || []);
 
   const aRes = await sb.from("achievements").select("*").eq("client_id", cid).order("created_at", { ascending: false });
   let aHtml = "";
-  for (const a of (aRes["data"] || [])) {
-    aHtml += '<div class="row-item"><div><strong>🏆 ' + esc(a["title"]) + '</strong><div style="font-size:12px;color:var(--muted)">' + esc(a["description"]) + '</div></div></div>';
+  for (const a of (aRes.data || [])) {
+    aHtml += '<div class="row-item"><div><strong>🏆 ' + esc(a.title) + '</strong><div style="font-size:12px;color:var(--muted)">' + esc(a.description) + '</div></div></div>';
   }
   document.getElementById("cm-achievements-list").innerHTML = aHtml;
 }
 
+function bindPhotoElements(container) {
+  if (!container) return;
+  for (const img of container.querySelectorAll("img.js-meas-img")) {
+    img.addEventListener("error", () => {
+      retryPhotoLoad(img, img.getAttribute("data-rawpath") || "");
+    });
+    img.addEventListener("click", () => {
+      openPhotoPreview(img.src, img.getAttribute("data-previewtitle") || "معاينة الصورة");
+    });
+  }
+}
+
 async function saveCoachClientProfile() {
-  const payload = {
-    client_id: selectedClient["id"],
-    goal: document.getElementById("cm-goal").value.trim(),
-    height_cm: Number(document.getElementById("cm-height").value) || null,
-    start_weight_kg: Number(document.getElementById("cm-start-w").value) || null,
-    target_weight_kg: Number(document.getElementById("cm-target-w").value) || null,
-    muscle_mass_kg: Number(document.getElementById("cm-muscle").value) || null,
-    water_pct: Number(document.getElementById("cm-water").value) || null,
-    visceral_fat: Number(document.getElementById("cm-visceral").value) || null,
-    bmr_kcal: Number(document.getElementById("cm-bmr").value) || null,
-    notes: document.getElementById("cm-notes").value.trim()
-  };
-  const res = await sb.from("client_profiles").upsert(payload, { onConflict: "client_id" });
-  if (res["error"]) return toast(res["error"]["message"], "err");
-  toast("تم حفظ الملف الشخصي بنجاح", "ok");
+  if (!selectedClient || isSaving) return;
+  isSaving = true;
+  const btn = document.getElementById("btn-save-cm-profile");
+  if (btn) btn.disabled = true;
+  try {
+    const payload = {
+      client_id: selectedClient.id,
+      goal: document.getElementById("cm-goal").value.trim(),
+      height_cm: Number(document.getElementById("cm-height").value) || null,
+      start_weight_kg: Number(document.getElementById("cm-start-w").value) || null,
+      target_weight_kg: Number(document.getElementById("cm-target-w").value) || null,
+      muscle_mass_kg: Number(document.getElementById("cm-muscle").value) || null,
+      water_pct: Number(document.getElementById("cm-water").value) || null,
+      visceral_fat: Number(document.getElementById("cm-visceral").value) || null,
+      bmr_kcal: Number(document.getElementById("cm-bmr").value) || null,
+      notes: document.getElementById("cm-notes").value.trim()
+    };
+    const res = await sb.from("client_profiles").upsert(payload, { onConflict: "client_id" });
+    if (res.error) return toast(res.error.message, "err");
+    toast("تم حفظ الملف الشخصي بنجاح", "ok");
+  } finally {
+    isSaving = false;
+    if (btn) btn.disabled = false;
+  }
 }
 
 async function addCoachWorkout() {
+  if (!selectedClient || isSaving) return;
   const muscleVal = document.getElementById("cw-muscle").value.trim();
   const weightVal = document.getElementById("cw-weight").value.trim();
   const rawNotes = document.getElementById("cw-notes").value.trim();
   const combinedNotes = (muscleVal ? "[M:" + muscleVal + "] " : "") + (weightVal ? "[W:" + weightVal + "] " : "") + rawNotes;
   const payload = {
-    client_id: selectedClient["id"],
+    client_id: selectedClient.id,
     day_name: document.getElementById("cw-day").value || "السبت",
     exercise_name: document.getElementById("cw-name").value.trim(),
     sets: Number(document.getElementById("cw-sets").value) || 3,
@@ -2393,21 +2573,28 @@ async function addCoachWorkout() {
     media_url: document.getElementById("cw-media").value.trim(),
     notes: combinedNotes.trim()
   };
-  if (!payload["exercise_name"]) return toast("اكتب اسم التمرين", "err");
-  const res = await sb.from("workout_plans").insert(payload);
-  if (res["error"]) return toast(res["error"]["message"], "err");
-  document.getElementById("cw-preset").value = "";
-  document.getElementById("cw-name").value = "";
-  document.getElementById("cw-weight").value = "";
-  document.getElementById("cw-media").value = "";
-  document.getElementById("cw-notes").value = "";
-  toast("تمت إضافة التمرين بنجاح", "ok"); loadCoachClientDetails();
+  if (!payload.exercise_name) return toast("اكتب اسم التمرين", "err");
+  isSaving = true;
+  try {
+    const res = await sb.from("workout_plans").insert(payload);
+    if (res.error) return toast(res.error.message, "err");
+    document.getElementById("cw-preset").value = "";
+    document.getElementById("cw-name").value = "";
+    document.getElementById("cw-weight").value = "";
+    document.getElementById("cw-media").value = "";
+    document.getElementById("cw-notes").value = "";
+    toast("تمت إضافة التمرين بنجاح", "ok");
+    await loadCoachClientDetails();
+  } finally {
+    isSaving = false;
+  }
 }
 
 async function addCoachRestDay() {
+  if (!selectedClient || isSaving) return;
   const day = document.getElementById("cw-day").value || "الجمعة";
   const payload = {
-    client_id: selectedClient["id"],
+    client_id: selectedClient.id,
     day_name: day,
     exercise_name: "يوم راحة واستشفاء",
     sets: 0,
@@ -2416,14 +2603,21 @@ async function addCoachRestDay() {
     media_url: "",
     notes: "[M:راحة]"
   };
-  const res = await sb.from("workout_plans").insert(payload);
-  if (res["error"]) return toast(res["error"]["message"], "err");
-  toast("تم تعيين " + day + " كيوم راحة", "ok"); loadCoachClientDetails();
+  isSaving = true;
+  try {
+    const res = await sb.from("workout_plans").insert(payload);
+    if (res.error) return toast(res.error.message, "err");
+    toast("تم تعيين " + day + " كيوم راحة", "ok");
+    await loadCoachClientDetails();
+  } finally {
+    isSaving = false;
+  }
 }
 
 async function addCoachNutrition() {
+  if (!selectedClient || isSaving) return;
   const payload = {
-    client_id: selectedClient["id"],
+    client_id: selectedClient.id,
     meal_name: document.getElementById("cn-meal").value.trim(),
     calories: Number(document.getElementById("cn-cal").value) || 0,
     protein_g: Number(document.getElementById("cn-p").value) || 0,
@@ -2431,106 +2625,159 @@ async function addCoachNutrition() {
     fats_g: Number(document.getElementById("cn-f").value) || 0,
     details: document.getElementById("cn-details").value.trim()
   };
-  if (!payload["meal_name"]) return toast("اكتب اسم الوجبة", "err");
-  const res = await sb.from("nutrition_plans").insert(payload);
-  if (res["error"]) return toast(res["error"]["message"], "err");
-  clearNutritionFields();
-  toast("تمت إضافة الوجبة بنجاح", "ok"); loadCoachClientDetails();
+  if (!payload.meal_name) return toast("اكتب اسم الوجبة", "err");
+  isSaving = true;
+  try {
+    const res = await sb.from("nutrition_plans").insert(payload);
+    if (res.error) return toast(res.error.message, "err");
+    clearNutritionFields();
+    toast("تمت إضافة الوجبة بنجاح", "ok");
+    await loadCoachClientDetails();
+  } finally {
+    isSaving = false;
+  }
 }
 
 async function addCoachSupp() {
+  if (!selectedClient || isSaving) return;
   const sName = document.getElementById("csup-name").value.trim();
   const sTime = document.getElementById("csup-time").value.trim() || "بعد الوجبة الأولى";
   const sNotes = document.getElementById("csup-notes").value.trim();
   if (!sName) return toast("اكتب اسم المكمل أو الفيتامين", "err");
-  const payload = {
-    client_id: selectedClient["id"],
-    meal_name: "[SUPP|" + sTime + "] " + sName,
-    calories: 0,
-    protein_g: 0,
-    carbs_g: 0,
-    fats_g: 0,
-    details: sNotes
-  };
-  const res = await sb.from("nutrition_plans").insert(payload);
-  if (res["error"]) return toast(res["error"]["message"], "err");
-  document.getElementById("csup-preset").value = "";
-  document.getElementById("csup-name").value = "";
-  document.getElementById("csup-notes").value = "";
-  toast("تمت إضافة المكمل بنجاح", "ok"); loadCoachClientDetails();
+  isSaving = true;
+  try {
+    const payload = {
+      client_id: selectedClient.id,
+      meal_name: "[SUPP|" + sTime + "] " + sName,
+      calories: 0,
+      protein_g: 0,
+      carbs_g: 0,
+      fats_g: 0,
+      details: sNotes
+    };
+    const res = await sb.from("nutrition_plans").insert(payload);
+    if (res.error) return toast(res.error.message, "err");
+    document.getElementById("csup-preset").value = "";
+    document.getElementById("csup-name").value = "";
+    document.getElementById("csup-notes").value = "";
+    toast("تمت إضافة المكمل بنجاح", "ok");
+    await loadCoachClientDetails();
+  } finally {
+    isSaving = false;
+  }
 }
 
 async function delCoachItem(tbl, id) {
-  const res = await sb.from(tbl).delete().eq("id", id);
-  if (res["error"]) return toast(res["error"]["message"], "err");
-  toast("تم الحذف", "ok"); loadCoachClientDetails();
+  if (isSaving || !tbl || !id) return;
+  if (tbl !== "workout_plans" && tbl !== "nutrition_plans") return;
+  isSaving = true;
+  try {
+    const res = await sb.from(tbl).delete().eq("id", id);
+    if (res.error) return toast(res.error.message, "err");
+    toast("تم الحذف", "ok");
+    await loadCoachClientDetails();
+  } finally {
+    isSaving = false;
+  }
 }
 
 async function sendCoachMessage() {
+  if (!selectedClient || isSaving) return;
   const inp = document.getElementById("cm-chat-input");
   const body = inp.value.trim();
   if (!body) return;
-  const res = await sb.from("messages").insert({ client_id: selectedClient["id"], sender_role: "coach", body: body });
-  if (res["error"]) return toast(res["error"]["message"], "err");
-  inp.value = ""; loadCoachClientDetails();
+  isSaving = true;
+  try {
+    const res = await sb.from("messages").insert({ client_id: selectedClient.id, sender_role: "coach", body: body });
+    if (res.error) return toast(res.error.message, "err");
+    inp.value = "";
+    await loadCoachClientDetails();
+  } finally {
+    isSaving = false;
+  }
 }
 
 async function awardAchievement() {
+  if (!selectedClient || isSaving) return;
   const title = document.getElementById("ca-title").value.trim();
   const desc = document.getElementById("ca-desc").value.trim();
   if (!title) return toast("اكتب عنوان الإنجاز", "err");
-  const res = await sb.from("achievements").insert({ client_id: selectedClient["id"], title: title, description: desc, awarded_at: new Date().toISOString().slice(0,10) });
-  if (res["error"]) return toast(res["error"]["message"], "err");
-  document.getElementById("ca-title").value = "";
-  document.getElementById("ca-desc").value = "";
-  toast("تم منح الشهادة", "ok"); loadCoachClientDetails();
+  isSaving = true;
+  try {
+    const res = await sb.from("achievements").insert({
+      client_id: selectedClient.id,
+      title: title,
+      description: desc,
+      awarded_at: new Date().toISOString().slice(0, 10)
+    });
+    if (res.error) return toast(res.error.message, "err");
+    document.getElementById("ca-title").value = "";
+    document.getElementById("ca-desc").value = "";
+    toast("تم منح الشهادة", "ok");
+    await loadCoachClientDetails();
+  } finally {
+    isSaving = false;
+  }
 }
 
 async function loadCoachSubscriptions() {
   let opts = "";
-  for (const c of coachClients.filter(x => x["status"] === "approved")) opts += '<option value="' + c["id"] + '">' + esc(c["full_name"]) + '</option>';
+  for (const c of coachClients.filter(x => x.status === "approved")) {
+    opts += '<option value="' + esc(c.id) + '">' + esc(c.full_name) + '</option>';
+  }
   document.getElementById("cs-client").innerHTML = opts;
   const res = await sb.from("subscriptions").select("*").order("created_at", { ascending: false });
   let html = "";
-  for (const s of (res["data"] || [])) {
-    const cl = coachClients.find(x => x["id"] === s["client_id"]);
-    html += '<div class="row-item"><div><strong>' + esc(cl ? cl["full_name"] : "متدرب") + ' — ' + esc(s["plan_name"]) + '</strong>' +
-      '<div style="font-size:12px;color:var(--muted)">' + esc(s["amount"]) + ' ر.س | ينتهي: ' + esc(s["end_date"]) + '</div></div>' +
-      '<span class="badge ' + (s["status"] === "paid" ? "badge-green" : "badge-red") + '">' + esc(s["status"]) + '</span></div>';
+  for (const s of (res.data || [])) {
+    const cl = coachClients.find(x => x.id === s.client_id);
+    html += '<div class="row-item"><div><strong>' + esc(cl ? cl.full_name : "متدرب") + ' — ' + esc(s.plan_name) + '</strong>' +
+      '<div style="font-size:12px;color:var(--muted)">' + esc(s.amount) + ' ر.س | ينتهي: ' + esc(s.end_date) + '</div></div>' +
+      '<span class="badge ' + (s.status === "paid" ? "badge-green" : "badge-red") + '">' + esc(s.status) + '</span></div>';
   }
   document.getElementById("coach-subs-list").innerHTML = html || '<div class="empty-state">لا توجد اشتراكات</div>';
 }
 
 async function addCoachSubscription() {
-  const payload = {
-    client_id: document.getElementById("cs-client").value,
-    plan_name: document.getElementById("cs-plan").value.trim(),
-    amount: Number(document.getElementById("cs-amount").value) || 0,
-    status: document.getElementById("cs-status").value,
-    start_date: document.getElementById("cs-start").value || null,
-    end_date: document.getElementById("cs-end").value || null
-  };
-  const res = await sb.from("subscriptions").insert(payload);
-  if (res["error"]) return toast(res["error"]["message"], "err");
-  toast("تم حفظ الاشتراك", "ok"); loadCoachSubscriptions(); loadCoachDashboard();
+  if (isSaving) return;
+  isSaving = true;
+  try {
+    const payload = {
+      client_id: document.getElementById("cs-client").value,
+      plan_name: document.getElementById("cs-plan").value.trim(),
+      amount: Number(document.getElementById("cs-amount").value) || 0,
+      status: document.getElementById("cs-status").value,
+      start_date: document.getElementById("cs-start").value || null,
+      end_date: document.getElementById("cs-end").value || null
+    };
+    const res = await sb.from("subscriptions").insert(payload);
+    if (res.error) return toast(res.error.message, "err");
+    toast("تم حفظ الاشتراك", "ok");
+    await loadCoachSubscriptions();
+    await loadCoachDashboard();
+  } finally {
+    isSaving = false;
+  }
 }
 
 async function loadCoachCalendar() {
   let opts = "";
-  for (const c of coachClients.filter(x => x["status"] === "approved")) opts += '<option value="' + c["id"] + '">' + esc(c["full_name"]) + '</option>';
+  for (const c of coachClients.filter(x => x.status === "approved")) {
+    opts += '<option value="' + esc(c.id) + '">' + esc(c.full_name) + '</option>';
+  }
   document.getElementById("cal-client").innerHTML = opts;
   const res = await sb.from("appointments").select("*").order("appt_date", { ascending: true });
   let html = "";
-  for (const a of (res["data"] || [])) {
-    const cl = coachClients.find(x => x["id"] === a["client_id"]);
-    html += '<div class="row-item"><div><strong>' + esc(a["title"]) + ' — ' + esc(cl ? cl["full_name"] : "") + '</strong>' +
-      '<div style="font-size:12px;color:var(--muted)">' + esc(a["appt_date"]) + ' | ' + esc(a["appt_time"] || "") + '</div></div>' +
-      '<span class="badge badge-gold">' + esc(a["appt_type"]) + '</span></div>';
+  for (const a of (res.data || [])) {
+    const cl = coachClients.find(x => x.id === a.client_id);
+    html += '<div class="row-item"><div><strong>' + esc(a.title) + ' — ' + esc(cl ? cl.full_name : "") + '</strong>' +
+      '<div style="font-size:12px;color:var(--muted)">' + esc(a.appt_date) + ' | ' + esc(a.appt_time || "") + '</div></div>' +
+      '<span class="badge badge-gold">' + esc(a.appt_type) + '</span></div>';
   }
   document.getElementById("coach-cal-list").innerHTML = html || '<div class="empty-state">لا توجد مواعيد</div>';
 }
 
 async function addCoachAppointment() {
+  if (isSaving) return;
   const payload = {
     client_id: document.getElementById("cal-client").value,
     title: document.getElementById("cal-title").value.trim(),
@@ -2538,23 +2785,29 @@ async function addCoachAppointment() {
     appt_date: document.getElementById("cal-date").value,
     appt_time: document.getElementById("cal-time").value
   };
-  if (!payload["title"] || !payload["appt_date"]) return toast("أكمل عنوان وتاريخ الموعد", "err");
-  const res = await sb.from("appointments").insert(payload);
-  if (res["error"]) return toast(res["error"]["message"], "err");
-  document.getElementById("cal-title").value = "";
-  toast("تمت إضافة الموعد", "ok"); loadCoachCalendar();
+  if (!payload.title || !payload.appt_date) return toast("أكمل عنوان وتاريخ الموعد", "err");
+  isSaving = true;
+  try {
+    const res = await sb.from("appointments").insert(payload);
+    if (res.error) return toast(res.error.message, "err");
+    document.getElementById("cal-title").value = "";
+    toast("تمت إضافة الموعد", "ok");
+    await loadCoachCalendar();
+  } finally {
+    isSaving = false;
+  }
 }
 
 async function openCoachAlerts() {
   const res = await sb.from("subscriptions").select("*").order("end_date", { ascending: true });
-  const now = new Date().getTime();
+  const now = Date.now();
   let html = "";
-  for (const s of (res["data"] || [])) {
-    if (!s["end_date"]) continue;
-    const diffDays = Math.ceil((new Date(s["end_date"]).getTime() - now) / 86400000);
+  for (const s of (res.data || [])) {
+    if (!s.end_date) continue;
+    const diffDays = Math.ceil((new Date(s.end_date).getTime() - now) / 86400000);
     if (diffDays <= 7) {
-      const cl = coachClients.find(x => x["id"] === s["client_id"]);
-      html += '<div class="row-item"><div><strong>' + esc(cl ? cl["full_name"] : "متدرب") + '</strong><div style="font-size:12px;color:var(--muted)">ينتهي: ' + esc(s["end_date"]) + '</div></div>' +
+      const cl = coachClients.find(x => x.id === s.client_id);
+      html += '<div class="row-item"><div><strong>' + esc(cl ? cl.full_name : "متدرب") + '</strong><div style="font-size:12px;color:var(--muted)">ينتهي: ' + esc(s.end_date) + '</div></div>' +
         '<span class="badge ' + (diffDays < 0 ? "badge-red" : "badge-warn") + '">' + (diffDays < 0 ? "منتهي" : "بعد " + diffDays + " أيام") + '</span></div>';
     }
   }
@@ -2571,62 +2824,63 @@ function trNav(tab) {
 }
 
 async function loadTraineeAll() {
+  if (!currentClient) return;
   const en = currentLang === "en";
-  const cid = currentClient["id"];
-  const nowMs = new Date().getTime();
-  document.getElementById("tr-hero-name").textContent = currentClient["full_name"] || (en ? "Trainee" : "المتدرب");
-  document.getElementById("tr-hero-avatar").textContent = (currentClient["full_name"] || "M").charAt(0);
+  const cid = currentClient.id;
+  const nowMs = Date.now();
+  document.getElementById("tr-hero-name").textContent = currentClient.full_name || (en ? "Trainee" : "المتدرب");
+  document.getElementById("tr-hero-avatar").textContent = (currentClient.full_name || "M").charAt(0);
 
   const pRes = await sb.from("client_profiles").select("*").eq("client_id", cid).maybeSingle();
-  const prof = pRes["data"] || {};
-  document.getElementById("tr-hero-goal").textContent = (en ? "Goal: " : "الهدف: ") + (prof["goal"] || (en ? "Fitness & Muscle Building" : "تحسين اللياقة البدنية"));
-  document.getElementById("tr-kpi-target").textContent = prof["target_weight_kg"] || "--";
+  const prof = pRes.data || {};
+  document.getElementById("tr-hero-goal").textContent = (en ? "Goal: " : "الهدف: ") + (prof.goal || (en ? "Fitness & Muscle Building" : "تحسين اللياقة البدنية"));
+  document.getElementById("tr-kpi-target").textContent = prof.target_weight_kg || "--";
   document.getElementById("tr-inbody-grid").innerHTML =
-    '<div class="kpi-card"><div class="kpi-val">' + esc(prof["muscle_mass_kg"] || "--") + '</div><div class="kpi-lbl">' + (en ? "Muscle (kg)" : "الكتلة العضلية (كجم)") + '</div></div>' +
-    '<div class="kpi-card"><div class="kpi-val">' + esc(prof["water_pct"] || "--") + '%</div><div class="kpi-lbl">' + (en ? "Water %" : "نسبة الماء") + '</div></div>' +
-    '<div class="kpi-card"><div class="kpi-val">' + esc(prof["visceral_fat"] || "--") + '</div><div class="kpi-lbl">' + (en ? "Visceral Fat" : "الدهون الحشوية") + '</div></div>' +
-    '<div class="kpi-card"><div class="kpi-val">' + esc(prof["bmr_kcal"] || "--") + '</div><div class="kpi-lbl">BMR</div></div>';
-  document.getElementById("tr-coach-note-box").innerHTML = prof["notes"] ? ('<strong>' + (en ? "Coach Note:" : "ملاحظة الكابتن:") + '</strong> ' + esc(prof["notes"])) : "";
+    '<div class="kpi-card"><div class="kpi-val">' + esc(prof.muscle_mass_kg || "--") + '</div><div class="kpi-lbl">' + (en ? "Muscle (kg)" : "الكتلة العضلية (كجم)") + '</div></div>' +
+    '<div class="kpi-card"><div class="kpi-val">' + esc(prof.water_pct || "--") + '%</div><div class="kpi-lbl">' + (en ? "Water %" : "نسبة الماء") + '</div></div>' +
+    '<div class="kpi-card"><div class="kpi-val">' + esc(prof.visceral_fat || "--") + '</div><div class="kpi-lbl">' + (en ? "Visceral Fat" : "الدهون الحشوية") + '</div></div>' +
+    '<div class="kpi-card"><div class="kpi-val">' + esc(prof.bmr_kcal || "--") + '</div><div class="kpi-lbl">BMR</div></div>';
+  document.getElementById("tr-coach-note-box").innerHTML = prof.notes ? ('<strong>' + (en ? "Coach Note:" : "ملاحظة الكابتن:") + '</strong> ' + esc(prof.notes)) : "";
 
   const sRes = await sb.from("subscriptions").select("*").eq("client_id", cid).order("created_at", { ascending: false }).limit(1);
-  const sub = (sRes["data"] && sRes["data"][0]) ? sRes["data"][0] : null;
+  const sub = (sRes.data && sRes.data[0]) ? sRes.data[0] : null;
   if (sub) {
     let daysLeftHtml = "";
     let isExpiring = false;
-    if (sub["end_date"]) {
-      const diff = Math.ceil((new Date(sub["end_date"]).getTime() - nowMs) / 86400000);
+    if (sub.end_date) {
+      const diff = Math.ceil((new Date(sub.end_date).getTime() - nowMs) / 86400000);
       isExpiring = diff <= 5;
       daysLeftHtml = diff >= 0 ? (en ? ' (' + diff + ' days left)' : ' (متبقي ' + diff + ' يوم)') : (en ? ' (Expired)' : ' (منتهي)');
     }
     const badgeEl = document.getElementById("tr-sub-badge");
-    badgeEl.textContent = sub["status"] === "paid" ? (isExpiring ? (en ? "Expiring" : "قريب الانتهاء") : (en ? "Active" : "نشط ومفعل")) : (en ? "Renew" : "يرجى التجديد");
-    badgeEl.className = "badge " + (sub["status"] === "paid" ? (isExpiring ? "badge-warn" : "badge-green") : "badge-red");
+    badgeEl.textContent = sub.status === "paid" ? (isExpiring ? (en ? "Expiring" : "قريب الانتهاء") : (en ? "Active" : "نشط ومفعل")) : (en ? "Renew" : "يرجى التجديد");
+    badgeEl.className = "badge " + (sub.status === "paid" ? (isExpiring ? "badge-warn" : "badge-green") : "badge-red");
     document.getElementById("tr-sub-body").innerHTML =
-      (en ? "Plan: " : "الباقة: ") + '<strong style="color:var(--text)">' + esc(sub["plan_name"]) + '</strong> | ' + (en ? "Ends: " : "ينتهي: ") + '<strong style="color:var(--gold-bright)">' + esc(sub["end_date"] || (en ? "N/A" : "غير محدد")) + esc(daysLeftHtml) + '</strong>' +
-      (isExpiring || sub["status"] !== "paid" ? '<div style="margin-top:8px"><button class="btn btn-sm" onclick="window[\'open\'](\'https://wa.me/966545716392\',\'_blank\')">' + (en ? "Renew via WhatsApp" : "تجديد الاشتراك عبر واتساب") + '</button></div>' : '');
+      (en ? "Plan: " : "الباقة: ") + '<strong style="color:var(--text)">' + esc(sub.plan_name) + '</strong> | ' + (en ? "Ends: " : "ينتهي: ") + '<strong style="color:var(--gold-bright)">' + esc(sub.end_date || (en ? "N/A" : "غير محدد")) + esc(daysLeftHtml) + '</strong>' +
+      (isExpiring || sub.status !== "paid" ? '<div style="margin-top:8px"><button type="button" class="btn btn-sm pkg-sub-btn" data-watext="مرحبا FILTAR FITNESS أرغب في تجديد اشتراكي">' + (en ? "Renew via WhatsApp" : "تجديد الاشتراك عبر واتساب") + '</button></div>' : '');
   } else {
     document.getElementById("tr-sub-badge").textContent = en ? "None" : "لا يوجد";
     document.getElementById("tr-sub-body").textContent = en ? "Choose a package below or contact Coach to activate your plan." : "اختر إحدى الباقات بالأسفل أو تواصل مع الكابتن لتفعيل اشتراكك.";
   }
 
   const wRes = await sb.from("workout_plans").select("*").eq("client_id", cid).order("created_at", { ascending: true });
-  const wos = wRes["data"] || [];
+  const wos = wRes.data || [];
   const expiredWoIds = [];
   for (const w of wos) {
-    if (w["is_completed"] && w["completed_at"]) {
-      if ((nowMs - new Date(w["completed_at"]).getTime()) >= 7 * 24 * 3600 * 1000) {
-        w["is_completed"] = false;
-        w["completed_at"] = null;
-        expiredWoIds.push(w["id"]);
+    if (w.is_completed && w.completed_at) {
+      if ((nowMs - new Date(w.completed_at).getTime()) >= 7 * 24 * 3600 * 1000) {
+        w.is_completed = false;
+        w.completed_at = null;
+        expiredWoIds.push(w.id);
       }
     }
   }
   if (expiredWoIds.length) {
-    sb.from("workout_plans").update({ is_completed: false, completed_at: null }).in("id", expiredWoIds);
+    sb.from("workout_plans").update({ is_completed: false, completed_at: null }).in("id", expiredWoIds).then(() => {});
   }
 
   const activeWos = wos.filter(x => !isRestItem(x));
-  const pct = activeWos.length ? Math.round((activeWos.filter(x => x["is_completed"]).length / activeWos.length) * 100) : 0;
+  const pct = activeWos.length ? Math.round((activeWos.filter(x => x.is_completed).length / activeWos.length) * 100) : 0;
   document.getElementById("tr-wo-pct-lbl").textContent = pct + "%";
   document.getElementById("tr-wo-prog").style.width = pct + "%";
 
@@ -2635,17 +2889,17 @@ async function loadTraineeAll() {
   let allWeekDone = false;
   if (wos.length) {
     const groups = {};
-    for (const d of WEEK_DAYS) groups[d["ar"]] = [];
+    for (const d of WEEK_DAYS) groups[d.ar] = [];
     for (const w of wos) {
-      const dk = normalizeDayKey(w["day_name"]);
+      const dk = normalizeDayKey(w.day_name);
       if (!groups[dk]) groups[dk] = [];
       groups[dk].push(w);
     }
     for (const d of WEEK_DAYS) {
-      const items = groups[d["ar"]] || [];
+      const items = groups[d.ar] || [];
       const realItems = items.filter(x => !isRestItem(x));
       if (!realItems.length) continue;
-      const allDone = realItems.every(x => !!x["is_completed"]);
+      const allDone = realItems.every(x => !!x.is_completed);
       if (!allDone) {
         activeDayObj = d;
         activeDayItems = realItems;
@@ -2653,8 +2907,8 @@ async function loadTraineeAll() {
       }
       let maxComp = 0;
       for (const x of realItems) {
-        if (x["completed_at"]) {
-          const t = new Date(x["completed_at"]).getTime();
+        if (x.completed_at) {
+          const t = new Date(x.completed_at).getTime();
           if (t > maxComp) maxComp = t;
         }
       }
@@ -2670,29 +2924,30 @@ async function loadTraineeAll() {
   document.getElementById("tr-wo-count").textContent = activeDayItems.length;
   let wHtml = "";
   if (activeDayObj && activeDayItems.length) {
-    const dayTitle = en ? activeDayObj["en"] : activeDayObj["ar"];
-    const dayCompleted = activeDayItems.every(x => !!x["is_completed"]);
+    const dayTitle = en ? activeDayObj.en : activeDayObj.ar;
+    const dayCompleted = activeDayItems.every(x => !!x.is_completed);
     wHtml += '<div class="week-day-card' + (dayCompleted ? " item-completed" : "") + '"><div class="week-day-title"><span>📅 ' + esc(dayTitle) + '</span>' +
       '<span class="badge ' + (dayCompleted ? "badge-green" : "badge-gold") + '">' + (dayCompleted ? (en ? "✓ Day Completed" : "✓ اكتمل اليوم") : (activeDayItems.length + (en ? " exercises" : " تمارين"))) + '</span></div>';
     for (const w of activeDayItems) {
-      const meta = parseWorkoutMeta(w["notes"]);
-      const mGroup = meta["muscle"] || w["muscle_group"] || "";
-      const done = !!w["is_completed"];
+      const meta = parseWorkoutMeta(w.notes);
+      const mGroup = meta.muscle || w.muscle_group || "";
+      const done = !!w.is_completed;
+      const safeMedia = safeUrl(w.media_url);
       wHtml += '<div class="row-item' + (done ? " item-completed" : "") + '" style="align-items:flex-start"><div>' +
         (mGroup ? '<div style="font-size:11px;color:var(--gold);font-weight:800">' + esc(mGroup) + '</div>' : '') +
-        '<strong style="font-size:15px">' + esc(w["exercise_name"]) + '</strong>' +
+        '<strong style="font-size:15px">' + esc(w.exercise_name) + '</strong>' +
         '<div class="wo-specs">' +
-        '<span class="wo-chip">' + (en ? "Sets: " : "المجموعات: ") + esc(w["sets"]) + '</span>' +
-        '<span class="wo-chip">' + (en ? "Reps: " : "التكرار: ") + esc(w["reps"]) + '</span>' +
-        (meta["weight"] ? '<span class="wo-chip">' + (en ? "Weight: " : "الوزن: ") + esc(meta["weight"]) + '</span>' : '') +
-        '<span class="wo-chip">' + (en ? "Rest: " : "الراحة: ") + esc(w["rest_sec"] || 60) + (en ? "s" : " ث") + '</span>' +
+        '<span class="wo-chip">' + (en ? "Sets: " : "المجموعات: ") + esc(w.sets) + '</span>' +
+        '<span class="wo-chip">' + (en ? "Reps: " : "التكرار: ") + esc(w.reps) + '</span>' +
+        (meta.weight ? '<span class="wo-chip">' + (en ? "Weight: " : "الوزن: ") + esc(meta.weight) + '</span>' : '') +
+        '<span class="wo-chip">' + (en ? "Rest: " : "الراحة: ") + esc(w.rest_sec || 60) + (en ? "s" : " ث") + '</span>' +
         '</div>' +
-        (meta["cleanNotes"] ? '<div style="font-size:11px;color:var(--muted);margin-top:4px">📝 ' + esc(meta["cleanNotes"]) + '</div>' : '') +
-        (w["media_url"] ? '<div style="margin-top:6px"><a href="' + esc(w["media_url"]) + '" target="_blank" style="color:var(--gold-bright);font-size:12px">🎥 ' + (en ? "Watch Demo" : "عرض شرح التمرين") + '</a></div>' : '') +
+        (meta.cleanNotes ? '<div style="font-size:11px;color:var(--muted);margin-top:4px">📝 ' + esc(meta.cleanNotes) + '</div>' : '') +
+        (safeMedia ? '<div style="margin-top:6px"><a href="' + esc(safeMedia) + '" target="_blank" rel="noopener noreferrer" style="color:var(--gold-bright);font-size:12px">🎥 ' + (en ? "Watch Demo" : "عرض شرح التمرين") + '</a></div>' : '') +
         '</div>' +
         (done
-          ? '<button class="btn btn-sm btn-success" disabled style="opacity:0.95;cursor:default">' + (en ? "✓ Done" : "✓ تم") + '</button>'
-          : '<button class="btn btn-sm btn-outline" onclick="toggleTraineeWorkout(\'' + w["id"] + '\',true)">' + (en ? "Complete" : "إتمام") + '</button>') +
+          ? '<button type="button" class="btn btn-sm btn-success" disabled style="opacity:0.95;cursor:default">' + (en ? "✓ Done" : "✓ تم") + '</button>'
+          : '<button type="button" class="btn btn-sm btn-outline" data-done-wo="' + esc(w.id) + '">' + (en ? "Complete" : "إتمام") + '</button>') +
         '</div>';
     }
     wHtml += '</div>';
@@ -2703,56 +2958,56 @@ async function loadTraineeAll() {
 
   let prevW = "";
   for (const w of activeDayItems.slice(0, 3)) {
-    const meta = parseWorkoutMeta(w["notes"]);
-    const done = !!w["is_completed"];
-    prevW += '<div class="row-item' + (done ? " item-completed" : "") + '"><div><strong>' + esc(w["exercise_name"]) + '</strong><div style="font-size:11px;color:var(--muted)">' + esc(normalizeDayKey(w["day_name"])) + ' • ' + esc(w["sets"]) + '×' + esc(w["reps"]) + (meta["weight"] ? ' • ' + esc(meta["weight"]) : '') + '</div></div>' +
+    const meta = parseWorkoutMeta(w.notes);
+    const done = !!w.is_completed;
+    prevW += '<div class="row-item' + (done ? " item-completed" : "") + '"><div><strong>' + esc(w.exercise_name) + '</strong><div style="font-size:11px;color:var(--muted)">' + esc(normalizeDayKey(w.day_name)) + ' • ' + esc(w.sets) + '×' + esc(w.reps) + (meta.weight ? ' • ' + esc(meta.weight) : '') + '</div></div>' +
       (done
-        ? '<button class="btn btn-sm btn-success" disabled style="opacity:0.95;cursor:default">✓</button>'
-        : '<button class="btn btn-sm btn-outline" onclick="toggleTraineeWorkout(\'' + w["id"] + '\',true)">' + (en ? "Done" : "إتمام") + '</button>') +
+        ? '<button type="button" class="btn btn-sm btn-success" disabled style="opacity:0.95;cursor:default">✓</button>'
+        : '<button type="button" class="btn btn-sm btn-outline" data-done-wo="' + esc(w.id) + '">' + (en ? "Done" : "إتمام") + '</button>') +
       '</div>';
   }
   document.getElementById("tr-home-wo-preview").innerHTML = prevW || '<div class="empty-state">' + (allWeekDone ? (en ? "Week completed!" : "أتممت تمارين الأسبوع!") : (en ? "No workouts right now" : "لا توجد تمارين حالياً")) + '</div>';
 
   const nRes = await sb.from("nutrition_plans").select("*").eq("client_id", cid).order("created_at", { ascending: true });
-  const allNutRows = nRes["data"] || [];
+  const allNutRows = nRes.data || [];
   const expiredNutIds = [];
   for (const n of allNutRows) {
-    if (n["is_completed"] && n["completed_at"]) {
-      if ((nowMs - new Date(n["completed_at"]).getTime()) >= 24 * 3600 * 1000) {
-        n["is_completed"] = false;
-        n["completed_at"] = null;
-        expiredNutIds.push(n["id"]);
+    if (n.is_completed && n.completed_at) {
+      if ((nowMs - new Date(n.completed_at).getTime()) >= 24 * 3600 * 1000) {
+        n.is_completed = false;
+        n.completed_at = null;
+        expiredNutIds.push(n.id);
       }
     }
   }
   if (expiredNutIds.length) {
-    sb.from("nutrition_plans").update({ is_completed: false, completed_at: null }).in("id", expiredNutIds);
+    sb.from("nutrition_plans").update({ is_completed: false, completed_at: null }).in("id", expiredNutIds).then(() => {});
   }
 
   const nuts = allNutRows.filter(x => !isSuppItem(x));
   const supps = allNutRows.filter(x => isSuppItem(x));
   let sumCal = 0, sumP = 0, sumC = 0, sumF = 0, nutDone = 0, nHtml = "";
   for (const n of nuts) {
-    sumCal += Number(n["calories"] || 0);
-    sumP += Number(n["protein_g"] || 0);
-    sumC += Number(n["carbs_g"] || 0);
-    sumF += Number(n["fats_g"] || 0);
-    const done = !!n["is_completed"];
+    sumCal += Number(n.calories || 0);
+    sumP += Number(n.protein_g || 0);
+    sumC += Number(n.carbs_g || 0);
+    sumF += Number(n.fats_g || 0);
+    const done = !!n.is_completed;
     if (done) nutDone++;
     nHtml += '<div class="week-day-card' + (done ? " item-completed" : "") + '">' +
-      '<div class="week-day-title"><span>🍽️ ' + esc(n["meal_name"]) + '</span>' +
+      '<div class="week-day-title"><span>🍽️ ' + esc(n.meal_name) + '</span>' +
       '<div style="display:flex;align-items:center;gap:6px">' +
-      '<span class="badge badge-gold">' + esc(n["calories"]) + ' kcal</span>' +
+      '<span class="badge badge-gold">' + esc(n.calories) + ' kcal</span>' +
       (done
-        ? '<button class="btn btn-sm btn-success" disabled style="opacity:0.95;cursor:default">' + (en ? "✓ Done" : "✓ تم") + '</button>'
-        : '<button class="btn btn-sm btn-outline" onclick="toggleTraineeNutrition(\'' + n["id"] + '\',true)">' + (en ? "Log" : "التزمت") + '</button>') +
+        ? '<button type="button" class="btn btn-sm btn-success" disabled style="opacity:0.95;cursor:default">' + (en ? "✓ Done" : "✓ تم") + '</button>'
+        : '<button type="button" class="btn btn-sm btn-outline" data-done-nut="' + esc(n.id) + '">' + (en ? "Log" : "التزمت") + '</button>') +
       '</div></div>' +
       '<div class="wo-specs">' +
-      '<span class="wo-chip">' + (en ? "Protein: " : "بروتين: ") + esc(n["protein_g"]) + 'g</span>' +
-      '<span class="wo-chip">' + (en ? "Carbs: " : "كارب: ") + esc(n["carbs_g"]) + 'g</span>' +
-      '<span class="wo-chip">' + (en ? "Fats: " : "دهون: ") + esc(n["fats_g"]) + 'g</span>' +
+      '<span class="wo-chip">' + (en ? "Protein: " : "بروتين: ") + esc(n.protein_g) + 'g</span>' +
+      '<span class="wo-chip">' + (en ? "Carbs: " : "كارب: ") + esc(n.carbs_g) + 'g</span>' +
+      '<span class="wo-chip">' + (en ? "Fats: " : "دهون: ") + esc(n.fats_g) + 'g</span>' +
       '</div>' +
-      (n["details"] ? '<div style="font-size:13px;color:var(--text);margin-top:8px;line-height:1.75">' + esc(n["details"]).replace(/\n/g, "<br>") + '</div>' : '') +
+      (n.details ? '<div style="font-size:13px;color:var(--text);margin-top:8px;line-height:1.75">' + esc(n.details).replace(/\n/g, "<br>") + '</div>' : '') +
       '</div>';
   }
   document.getElementById("tr-kpi-cal").textContent = sumCal;
@@ -2771,177 +3026,392 @@ async function loadTraineeAll() {
   let supHtml = "";
   for (const s of supps) {
     const parsed = parseSuppItem(s);
-    const done = !!s["is_completed"];
+    const done = !!s.is_completed;
     supHtml += '<div class="row-item' + (done ? " item-completed" : "") + '" style="align-items:flex-start"><div>' +
-      (parsed["timing"] ? '<span class="badge badge-gold" style="margin-bottom:4px">⏰ ' + esc(parsed["timing"]) + '</span>' : '') +
-      '<div style="font-weight:800;margin-top:4px">💊 ' + esc(parsed["name"]) + '</div>' +
-      (s["details"] ? '<div style="font-size:12px;color:var(--muted);margin-top:3px">' + esc(s["details"]) + '</div>' : '') +
+      (parsed.timing ? '<span class="badge badge-gold" style="margin-bottom:4px">⏰ ' + esc(parsed.timing) + '</span>' : '') +
+      '<div style="font-weight:800;margin-top:4px">💊 ' + esc(parsed.name) + '</div>' +
+      (s.details ? '<div style="font-size:12px;color:var(--muted);margin-top:3px">' + esc(s.details) + '</div>' : '') +
       '</div>' +
       (done
-        ? '<button class="btn btn-sm btn-success" disabled style="opacity:0.95;cursor:default">' + (en ? "✓ Done" : "✓ تم") + '</button>'
-        : '<button class="btn btn-sm btn-outline" onclick="toggleTraineeNutrition(\'' + s["id"] + '\',true)">' + (en ? "Log" : "التزمت") + '</button>') +
+        ? '<button type="button" class="btn btn-sm btn-success" disabled style="opacity:0.95;cursor:default">' + (en ? "✓ Done" : "✓ تم") + '</button>'
+        : '<button type="button" class="btn btn-sm btn-outline" data-done-nut="' + esc(s.id) + '">' + (en ? "Log" : "التزمت") + '</button>') +
       '</div>';
   }
   document.getElementById("tr-supps-list").innerHTML = supHtml || '<div class="empty-state">' + (en ? "No supplements added yet." : "لم تُضف مكملات أو فيتامينات بعد.") + '</div>';
 
   const mRes = await sb.from("measurements").select("*").eq("client_id", cid).order("measured_at", { ascending: false });
-  const meas = mRes["data"] || [];
-  document.getElementById("tr-kpi-weight").textContent = meas[0] ? meas[0]["weight_kg"] : (prof["start_weight_kg"] || "--");
+  const meas = mRes.data || [];
+  document.getElementById("tr-kpi-weight").textContent = meas[0] ? meas[0].weight_kg : (prof.start_weight_kg || "--");
 
   const chronMeas = meas.slice().reverse().slice(-7);
   let maxW = 1;
-  for (const m of chronMeas) if (Number(m["weight_kg"]) > maxW) maxW = Number(m["weight_kg"]);
+  for (const m of chronMeas) if (Number(m.weight_kg) > maxW) maxW = Number(m.weight_kg);
   let wChartHtml = "";
   for (const m of chronMeas) {
-    const h = Math.max(12, Math.round((Number(m["weight_kg"]) / maxW) * 85));
-    wChartHtml += '<div class="rev-col"><div style="font-size:10px;color:var(--gold-bright)">' + esc(m["weight_kg"]) + '</div><div class="rev-bar" style="height:' + h + 'px"></div><div class="rev-lbl">' + esc((m["measured_at"] || "").slice(5)) + '</div></div>';
+    const h = Math.max(12, Math.round((Number(m.weight_kg) / maxW) * 85));
+    wChartHtml += '<div class="rev-col"><div style="font-size:10px;color:var(--gold-bright)">' + esc(m.weight_kg) + '</div><div class="rev-bar" style="height:' + h + 'px"></div><div class="rev-lbl">' + esc((m.measured_at || "").slice(5)) + '</div></div>';
   }
   document.getElementById("tr-weight-chart").innerHTML = wChartHtml || '<div class="empty-state">' + (en ? "Log measurements to view chart" : "سجّل قياساتك لعرض الرسم البياني") + '</div>';
 
   if (meas.length >= 2) {
     const first = meas[meas.length - 1];
     const last = meas[0];
-    const diff = (Number(last["weight_kg"]) - Number(first["weight_kg"])).toFixed(1);
+    const diff = (Number(last.weight_kg) - Number(first.weight_kg)).toFixed(1);
     document.getElementById("tr-before-after").innerHTML =
-      '<div class="grid-2"><div class="kpi-card"><div class="kpi-val">' + esc(first["weight_kg"]) + ' kg</div><div class="kpi-lbl">' + (en ? "Start" : "البداية") + ' (' + esc(first["measured_at"]) + ')</div></div>' +
-      '<div class="kpi-card"><div class="kpi-val">' + esc(last["weight_kg"]) + ' kg</div><div class="kpi-lbl">' + (en ? "Latest" : "الأحدث") + ' (' + (Number(diff) > 0 ? "+" : "") + diff + ' kg)</div></div></div>';
+      '<div class="grid-2"><div class="kpi-card"><div class="kpi-val">' + esc(first.weight_kg) + ' kg</div><div class="kpi-lbl">' + (en ? "Start" : "البداية") + ' (' + esc(first.measured_at) + ')</div></div>' +
+      '<div class="kpi-card"><div class="kpi-val">' + esc(last.weight_kg) + ' kg</div><div class="kpi-lbl">' + (en ? "Latest" : "الأحدث") + ' (' + (Number(diff) > 0 ? "+" : "") + esc(diff) + ' kg)</div></div></div>';
   } else {
     document.getElementById("tr-before-after").innerHTML = '<div class="empty-state">' + (en ? "Log at least 2 measurements for comparison." : "سجّل قياسين على الأقل لعرض المقارنة.") + '</div>';
   }
 
   let mHtml = "";
   for (const m of meas) {
-    const fUrl = await getSignedPhotoUrl(m["photo_url"]);
-    const bUrl = await getSignedPhotoUrl(m["photo_back_url"]);
-    const sUrl = await getSignedPhotoUrl(m["photo_side_url"]);
+    const fUrl = await getSignedPhotoUrl(m.photo_url);
+    const bUrl = await getSignedPhotoUrl(m.photo_back_url);
+    const sUrl = await getSignedPhotoUrl(m.photo_side_url);
     const renderTrSlot = (url, rawPath, colName, label) => {
       const acts = rawPath
-        ? '<button type="button" class="photo-act-btn" onclick="triggerReplacePhoto(\'' + esc(m["id"]) + '\',\'' + colName + '\',\'' + esc(rawPath) + '\')">🔄 ' + (en ? "Replace" : "استبدال") + '</button>' +
-          '<button type="button" class="photo-act-btn del" onclick="deleteMeasurementPhoto(\'' + esc(m["id"]) + '\',\'' + colName + '\',\'' + esc(rawPath) + '\',false)">🗑️ ' + (en ? "Del" : "حذف") + '</button>'
-        : '<button type="button" class="photo-act-btn" onclick="triggerReplacePhoto(\'' + esc(m["id"]) + '\',\'' + colName + '\',\'\')">➕ ' + (en ? "Add" : "إضافة") + '</button>';
+        ? '<button type="button" class="photo-act-btn js-rep-photo" data-measid="' + esc(m.id) + '" data-col="' + esc(colName) + '" data-rawpath="' + esc(rawPath) + '">🔄 ' + (en ? "Replace" : "استبدال") + '</button>' +
+          '<button type="button" class="photo-act-btn del js-del-photo" data-measid="' + esc(m.id) + '" data-col="' + esc(colName) + '" data-rawpath="' + esc(rawPath) + '" data-coach="0">🗑️ ' + (en ? "Del" : "حذف") + '</button>'
+        : '<button type="button" class="photo-act-btn js-rep-photo" data-measid="' + esc(m.id) + '" data-col="' + esc(colName) + '" data-rawpath="">➕ ' + (en ? "Add" : "إضافة") + '</button>';
       return '<div class="photo-slot">' +
-        (url ? '<img src="' + esc(url) + '" onerror="retryPhotoLoad(this,\'' + esc(rawPath) + '\')" onclick="openPhotoPreview(this.src,\'' + esc(label) + '\')">' : '<div style="height:115px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">--</div>') +
+        (url ? '<img src="' + esc(url) + '" data-rawpath="' + esc(rawPath || "") + '" data-previewtitle="' + esc(label) + '" class="js-meas-img">' : '<div style="height:115px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">--</div>') +
         '<span>' + esc(label) + '</span>' +
         '<div class="photo-actions">' + acts + '</div>' +
         '</div>';
     };
     mHtml += '<div class="card" style="padding:12px;margin-bottom:10px">' +
-      '<div style="display:flex;justify-content:space-between"><strong>' + esc(m["weight_kg"]) + ' kg | ' + (en ? "Fat " : "دهون ") + esc(m["body_fat_pct"] || "--") + '% | ' + (en ? "Waist " : "خصر ") + esc(m["waist_cm"] || "--") + 'cm</strong><span style="font-size:11px;color:var(--muted)">' + esc(m["measured_at"]) + '</span></div>' +
-      (m["notes"] ? '<div style="font-size:11px;color:var(--muted);margin-top:4px">' + esc(m["notes"]) + '</div>' : '') +
+      '<div style="display:flex;justify-content:space-between"><strong>' + esc(m.weight_kg) + ' kg | ' + (en ? "Fat " : "دهون ") + esc(m.body_fat_pct || "--") + '% | ' + (en ? "Waist " : "خصر ") + esc(m.waist_cm || "--") + 'cm</strong><span style="font-size:11px;color:var(--muted)">' + esc(m.measured_at) + '</span></div>' +
+      (m.notes ? '<div style="font-size:11px;color:var(--muted);margin-top:4px">' + esc(m.notes) + '</div>' : '') +
       '<div class="photo-3-grid">' +
-      renderTrSlot(fUrl, m["photo_url"], "photo_url", en ? "Front" : "الأمام") +
-      renderTrSlot(bUrl, m["photo_back_url"], "photo_back_url", en ? "Back" : "الخلف") +
-      renderTrSlot(sUrl, m["photo_side_url"], "photo_side_url", en ? "Side" : "الجنب") +
+      renderTrSlot(fUrl, m.photo_url, "photo_url", en ? "Front" : "الأمام") +
+      renderTrSlot(bUrl, m.photo_back_url, "photo_back_url", en ? "Back" : "الخلف") +
+      renderTrSlot(sUrl, m.photo_side_url, "photo_side_url", en ? "Side" : "الجنب") +
       '</div></div>';
   }
   document.getElementById("tr-measurements-list").innerHTML = mHtml || '<div class="empty-state">' + (en ? "No measurements logged." : "لا توجد قياسات مسجلة.") + '</div>';
+  bindPhotoElements(document.getElementById("tr-measurements-list"));
 
   const apRes = await sb.from("appointments").select("*").eq("client_id", cid).order("appt_date", { ascending: true });
   let apHtml = "";
-  for (const a of (apRes["data"] || [])) {
-    apHtml += '<div class="row-item"><div><strong>' + esc(a["title"]) + '</strong><div style="font-size:12px;color:var(--muted)">' + esc(a["appt_date"]) + ' ' + esc(a["appt_time"] || "") + '</div></div><span class="badge badge-gold">' + esc(a["appt_type"]) + '</span></div>';
+  for (const a of (apRes.data || [])) {
+    apHtml += '<div class="row-item"><div><strong>' + esc(a.title) + '</strong><div style="font-size:12px;color:var(--muted)">' + esc(a.appt_date) + ' ' + esc(a.appt_time || "") + '</div></div><span class="badge badge-gold">' + esc(a.appt_type) + '</span></div>';
   }
   document.getElementById("tr-home-appts").innerHTML = apHtml || '<div class="empty-state">' + (en ? "No upcoming appointments" : "لا توجد مواعيد مجدولة") + '</div>';
 
   const msgRes = await sb.from("messages").select("*").eq("client_id", cid).order("created_at", { ascending: true });
-  renderChatBox("tr-chat-box", msgRes["data"] || []);
+  renderChatBox("tr-chat-box", msgRes.data || []);
 
   const aRes = await sb.from("achievements").select("*").eq("client_id", cid).order("created_at", { ascending: false });
   let aHtml = "";
-  for (const a of (aRes["data"] || [])) {
-    aHtml += '<div class="row-item"><div><strong>🏆 ' + esc(a["title"]) + '</strong><div style="font-size:12px;color:var(--muted)">' + esc(a["description"]) + '</div></div><span class="badge badge-gold">' + esc(a["awarded_at"] || "") + '</span></div>';
+  for (const a of (aRes.data || [])) {
+    aHtml += '<div class="row-item"><div><strong>🏆 ' + esc(a.title) + '</strong><div style="font-size:12px;color:var(--muted)">' + esc(a.description) + '</div></div><span class="badge badge-gold">' + esc(a.awarded_at || "") + '</span></div>';
   }
   document.getElementById("tr-achievements-list").innerHTML = aHtml || '<div class="empty-state">' + (en ? "No certificates yet — keep going!" : "لا توجد شهادات بعد — واصل التزامك!") + '</div>';
 }
 
 async function toggleTraineeWorkout(id, state) {
-  const payload = state ? { is_completed: true, completed_at: new Date().toISOString() } : { is_completed: false, completed_at: null };
-  const res = await sb.from("workout_plans").update(payload).eq("id", id).select();
-  if (res["error"]) return toast(res["error"]["message"], "err");
-  if (!res["data"] || !res["data"].length) return toast("تعذر الحفظ: نفّذ أمر صلاحيات SQL للتحديث أولاً", "err");
-  toast("أحسنت! تم إتمام التمرين", "ok"); loadTraineeAll();
+  if (isSaving || !id) return;
+  isSaving = true;
+  try {
+    const payload = state ? { is_completed: true, completed_at: new Date().toISOString() } : { is_completed: false, completed_at: null };
+    const res = await sb.from("workout_plans").update(payload).eq("id", id).select();
+    if (res.error) return toast(res.error.message, "err");
+    if (!res.data || !res.data.length) return toast("تعذر الحفظ: تحقق من صلاحيات التحديث", "err");
+    toast("أحسنت! تم إتمام التمرين", "ok");
+    await loadTraineeAll();
+  } finally {
+    isSaving = false;
+  }
 }
 
 async function toggleTraineeNutrition(id, state) {
-  const payload = state ? { is_completed: true, completed_at: new Date().toISOString() } : { is_completed: false, completed_at: null };
-  const res = await sb.from("nutrition_plans").update(payload).eq("id", id).select();
-  if (res["error"]) return toast(res["error"]["message"], "err");
-  if (!res["data"] || !res["data"].length) return toast("تعذر الحفظ: نفّذ أمر صلاحيات SQL للتحديث أولاً", "err");
-  toast("ممتاز! تم تسجيل الالتزام", "ok"); loadTraineeAll();
+  if (isSaving || !id) return;
+  isSaving = true;
+  try {
+    const payload = state ? { is_completed: true, completed_at: new Date().toISOString() } : { is_completed: false, completed_at: null };
+    const res = await sb.from("nutrition_plans").update(payload).eq("id", id).select();
+    if (res.error) return toast(res.error.message, "err");
+    if (!res.data || !res.data.length) return toast("تعذر الحفظ: تحقق من صلاحيات التحديث", "err");
+    toast("ممتاز! تم تسجيل الالتزام", "ok");
+    await loadTraineeAll();
+  } finally {
+    isSaving = false;
+  }
 }
 
 async function saveTraineeMeasurement() {
-  if (isSaving) return;
+  if (isSaving || !currentClient) return;
   const w = Number(document.getElementById("tp-weight").value);
   if (!w) return toast("أدخل الوزن الحالي", "err");
   isSaving = true;
   const btn = document.getElementById("btn-save-meas");
-  btn.disabled = true; btn.textContent = "جاري الرفع والحفظ...";
+  btn.disabled = true;
+  btn.textContent = "جاري الرفع والحفظ...";
   try {
-    const cid = currentClient["id"];
-    const pFront = await uploadProgressPhoto(document.getElementById("tp-file-front")["files"][0], cid, "front");
-    const pBack = await uploadProgressPhoto(document.getElementById("tp-file-back")["files"][0], cid, "back");
-    const pSide = await uploadProgressPhoto(document.getElementById("tp-file-side")["files"][0], cid, "side");
+    const cid = currentClient.id;
+    const fInp = document.getElementById("tp-file-front");
+    const bInp = document.getElementById("tp-file-back");
+    const sInp = document.getElementById("tp-file-side");
+    const pFront = await uploadProgressPhoto(fInp.files ? fInp.files[0] : null, cid, "front");
+    const pBack = await uploadProgressPhoto(bInp.files ? bInp.files[0] : null, cid, "back");
+    const pSide = await uploadProgressPhoto(sInp.files ? sInp.files[0] : null, cid, "side");
     const res = await sb.from("measurements").insert({
-      client_id: cid, measured_at: new Date().toISOString().slice(0, 10),
-      weight_kg: w, body_fat_pct: Number(document.getElementById("tp-fat").value) || null,
+      client_id: cid,
+      measured_at: new Date().toISOString().slice(0, 10),
+      weight_kg: w,
+      body_fat_pct: Number(document.getElementById("tp-fat").value) || null,
       waist_cm: Number(document.getElementById("tp-waist").value) || null,
       arm_cm: Number(document.getElementById("tp-arm").value) || null,
-      photo_url: pFront, photo_back_url: pBack, photo_side_url: pSide,
+      photo_url: pFront,
+      photo_back_url: pBack,
+      photo_side_url: pSide,
       notes: document.getElementById("tp-notes").value.trim()
     });
-    if (res["error"]) throw new Error(res["error"]["message"]);
+    if (res.error) throw new Error(res.error.message);
     toast("تم حفظ القياس والصور بنجاح", "ok");
-    document.getElementById("tp-file-front").value = "";
-    document.getElementById("tp-file-back").value = "";
-    document.getElementById("tp-file-side").value = "";
+    fInp.value = "";
+    bInp.value = "";
+    sInp.value = "";
     await loadTraineeAll();
   } catch (err) {
-    toast("فشل الحفظ: " + err["message"], "err");
+    toast("فشل الحفظ: " + err.message, "err");
   } finally {
-    isSaving = false; btn.disabled = false; applyLang();
+    isSaving = false;
+    btn.disabled = false;
+    applyLang();
   }
 }
 
 async function sendTraineeMessage() {
+  if (!currentClient || isSaving) return;
   const inp = document.getElementById("tr-chat-input");
   const body = inp.value.trim();
   if (!body) return;
-  const res = await sb.from("messages").insert({ client_id: currentClient["id"], sender_role: "client", body: body });
-  if (res["error"]) return toast(res["error"]["message"], "err");
-  inp.value = ""; loadTraineeAll();
+  isSaving = true;
+  try {
+    const res = await sb.from("messages").insert({ client_id: currentClient.id, sender_role: "client", body: body });
+    if (res.error) return toast(res.error.message, "err");
+    inp.value = "";
+    await loadTraineeAll();
+  } finally {
+    isSaving = false;
+  }
 }
 
 function renderChatBox(elId, msgs) {
   const box = document.getElementById(elId);
+  if (!box) return;
   const en = currentLang === "en";
   let html = "";
   for (const m of msgs) {
-    const isCoach = m["sender_role"] === "coach";
-    html += '<div class="msg ' + (isCoach ? "msg-coach" : "msg-client") + '"><div>' + esc(m["body"]) + '</div>' +
-      '<div class="msg-meta">' + (isCoach ? (en ? "Coach" : "الكابتن") : (en ? "Trainee" : "المتدرب")) + ' • ' + esc((m["created_at"] || "").slice(0, 16).replace("T", " ")) + '</div></div>';
+    const isCoach = m.sender_role === "coach";
+    html += '<div class="msg ' + (isCoach ? "msg-coach" : "msg-client") + '"><div>' + esc(m.body) + '</div>' +
+      '<div class="msg-meta">' + (isCoach ? (en ? "Coach" : "الكابتن") : (en ? "Trainee" : "المتدرب")) + ' • ' + esc((m.created_at || "").slice(0, 16).replace("T", " ")) + '</div></div>';
   }
   box.innerHTML = html || '<div class="empty-state">' + (en ? "Start the conversation now" : "ابدأ المحادثة الآن") + '</div>';
   box.scrollTop = box.scrollHeight;
 }
 
+function bindStaticEvents() {
+  document.getElementById("hidden-replace-photo").addEventListener("change", handleReplacePhotoSelected);
+  document.getElementById("btn-open-drawer").addEventListener("click", openDrawer);
+  document.getElementById("btn-close-drawer").addEventListener("click", closeDrawer);
+  document.getElementById("drawer-backdrop").addEventListener("click", closeDrawer);
+  document.getElementById("modal-bg").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeModal(); });
+  document.getElementById("btn-close-modal").addEventListener("click", closeModal);
+
+  document.getElementById("drawer-personal-btn").addEventListener("click", () => { closeDrawer(); openPersonalInfoModal(); });
+  document.getElementById("drawer-terms-btn").addEventListener("click", () => { closeDrawer(); openTermsModal(); });
+  document.getElementById("drawer-privacy-btn").addEventListener("click", () => { closeDrawer(); openPrivacyModal(); });
+  document.getElementById("drawer-share-btn").addEventListener("click", () => { closeDrawer(); shareApp(); });
+
+  document.getElementById("drawer-lang-btn").addEventListener("click", toggleLang);
+  document.getElementById("rail-lang-btn").addEventListener("click", toggleLang);
+  document.getElementById("drawer-theme-btn").addEventListener("click", toggleTheme);
+  document.getElementById("rail-theme-btn").addEventListener("click", toggleTheme);
+  document.getElementById("drawer-wa-btn").addEventListener("click", () => openExternalUrl(getWaUrl()));
+  document.getElementById("drawer-logout-btn").addEventListener("click", logoutUser);
+  document.getElementById("rail-logout-btn").addEventListener("click", logoutUser);
+
+  document.getElementById("drawer-shortcuts").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-drawer-tab]");
+    if (!btn) return;
+    closeDrawer();
+    coachNav(btn.getAttribute("data-drawer-tab"));
+  });
+
+  document.getElementById("tab-login-btn").addEventListener("click", () => switchAuthTab("login"));
+  document.getElementById("tab-reg-btn").addEventListener("click", () => switchAuthTab("register"));
+  document.getElementById("btn-login").addEventListener("click", handleLogin);
+  document.getElementById("btn-reg").addEventListener("click", handleRegister);
+  document.getElementById("login-pass").addEventListener("keydown", (e) => { if (e.key === "Enter") handleLogin(); });
+  document.getElementById("reg-pass").addEventListener("keydown", (e) => { if (e.key === "Enter") handleRegister(); });
+
+  document.getElementById("lbl-pend-wa").addEventListener("click", () => openExternalUrl(getWaUrl()));
+  document.getElementById("lbl-pend-ref").addEventListener("click", initSession);
+
+  document.getElementById("lbl-cq-sub").addEventListener("click", () => coachNav("subs"));
+  document.getElementById("lbl-cq-cal").addEventListener("click", () => coachNav("cal"));
+  document.getElementById("lbl-cq-alt").addEventListener("click", openCoachAlerts);
+  document.getElementById("lbl-cq-ref").addEventListener("click", loadCoachDashboard);
+  document.getElementById("coach-search").addEventListener("input", renderCoachClients);
+
+  document.getElementById("coach-pending-list").addEventListener("click", (e) => {
+    const appBtn = e.target.closest("[data-approve-id]");
+    if (appBtn) return approveClient(appBtn.getAttribute("data-approve-id"));
+    const rejBtn = e.target.closest("[data-reject-id]");
+    if (rejBtn) return rejectClient(rejBtn.getAttribute("data-reject-id"));
+  });
+
+  document.getElementById("coach-clients-list").addEventListener("click", (e) => {
+    const mBtn = e.target.closest("[data-manage-id]");
+    if (mBtn) openCoachClient(mBtn.getAttribute("data-manage-id"));
+  });
+
+  document.getElementById("lbl-cm-pdf").addEventListener("click", () => window.print());
+  document.getElementById("lbl-cm-back").addEventListener("click", () => coachNav("home"));
+  document.getElementById("cm-tabs-bar").addEventListener("click", (e) => {
+    const tBtn = e.target.closest("[data-cmtab]");
+    if (tBtn) switchCmTab(tBtn.getAttribute("data-cmtab"), tBtn);
+  });
+
+  document.getElementById("btn-save-cm-profile").addEventListener("click", saveCoachClientProfile);
+  document.getElementById("cw-muscle-chips").addEventListener("click", (e) => {
+    const chip = e.target.closest("[data-musclechip]");
+    if (chip) selectMuscleChip(chip.getAttribute("data-musclechip"));
+  });
+  document.getElementById("cw-preset").addEventListener("change", applyWorkoutPreset);
+  document.getElementById("btn-add-cw").addEventListener("click", addCoachWorkout);
+  document.getElementById("btn-add-rest").addEventListener("click", addCoachRestDay);
+
+  document.getElementById("cn-meal-chips").addEventListener("click", (e) => {
+    if (e.target.closest("#btn-add-mealslot")) return addMealSlot();
+    const chip = e.target.closest("[data-mealslot]");
+    if (chip) selectMealSlot(chip.getAttribute("data-mealslot"));
+  });
+  document.getElementById("cn-cat-chips").addEventListener("click", (e) => {
+    const chip = e.target.closest("[data-nutcat]");
+    if (chip) selectNutCat(chip.getAttribute("data-nutcat"));
+  });
+  document.getElementById("cn-preset").addEventListener("change", applyNutritionPreset);
+  document.getElementById("btn-add-cn").addEventListener("click", addCoachNutrition);
+  document.getElementById("btn-clear-cn").addEventListener("click", clearNutritionFields);
+
+  document.getElementById("csup-cat-chips").addEventListener("click", (e) => {
+    const chip = e.target.closest("[data-suppcat]");
+    if (chip) selectSuppCat(chip.getAttribute("data-suppcat"));
+  });
+  document.getElementById("csup-preset").addEventListener("change", applySuppPreset);
+  document.getElementById("csup-time-chips").addEventListener("click", (e) => {
+    const chip = e.target.closest("[data-supptime]");
+    if (chip) selectSuppTime(chip.getAttribute("data-supptime"));
+  });
+  document.getElementById("btn-add-csup").addEventListener("click", addCoachSupp);
+
+  document.getElementById("view-coach-manage").addEventListener("click", (e) => {
+    const delBtn = e.target.closest("[data-del-tbl][data-del-id]");
+    if (delBtn) return delCoachItem(delBtn.getAttribute("data-del-tbl"), delBtn.getAttribute("data-del-id"));
+    const pDel = e.target.closest(".js-del-photo");
+    if (pDel) {
+      deleteMeasurementPhoto(
+        pDel.getAttribute("data-measid"),
+        pDel.getAttribute("data-col"),
+        pDel.getAttribute("data-rawpath"),
+        pDel.getAttribute("data-coach") === "1"
+      );
+    }
+  });
+
+  document.getElementById("btn-send-cm-chat").addEventListener("click", sendCoachMessage);
+  document.getElementById("cm-chat-input").addEventListener("keydown", (e) => { if (e.key === "Enter") sendCoachMessage(); });
+  document.getElementById("btn-award-ach").addEventListener("click", awardAchievement);
+
+  document.getElementById("cs-preset").addEventListener("change", applySubPreset);
+  document.getElementById("btn-save-cs").addEventListener("click", addCoachSubscription);
+  document.getElementById("btn-save-cal").addEventListener("click", addCoachAppointment);
+
+  document.getElementById("lbl-q-prog").addEventListener("click", () => trNav("progress"));
+  document.getElementById("lbl-q-chat").addEventListener("click", () => trNav("chat"));
+  document.getElementById("lbl-btn-all-wo").addEventListener("click", () => trNav("workouts"));
+  document.getElementById("lbl-btn-meals").addEventListener("click", () => trNav("nutrition"));
+  document.getElementById("lbl-btn-chat").addEventListener("click", () => trNav("chat"));
+  document.getElementById("btn-save-meas").addEventListener("click", saveTraineeMeasurement);
+  document.getElementById("btn-ref-tr-chat").addEventListener("click", loadTraineeAll);
+  document.getElementById("lbl-btn-send").addEventListener("click", sendTraineeMessage);
+  document.getElementById("tr-chat-input").addEventListener("keydown", (e) => { if (e.key === "Enter") sendTraineeMessage(); });
+
+  document.body.addEventListener("click", (e) => {
+    const subBtn = e.target.closest(".pkg-sub-btn");
+    if (subBtn) {
+      openExternalUrl(getWaUrl(subBtn.getAttribute("data-watext") || ""));
+      return;
+    }
+    const woDone = e.target.closest("[data-done-wo]");
+    if (woDone) {
+      toggleTraineeWorkout(woDone.getAttribute("data-done-wo"), true);
+      return;
+    }
+    const nutDone = e.target.closest("[data-done-nut]");
+    if (nutDone) {
+      toggleTraineeNutrition(nutDone.getAttribute("data-done-nut"), true);
+      return;
+    }
+    const repBtn = e.target.closest(".js-rep-photo");
+    if (repBtn) {
+      triggerReplacePhoto(repBtn.getAttribute("data-measid"), repBtn.getAttribute("data-col"), repBtn.getAttribute("data-rawpath"));
+      return;
+    }
+    const trDelPhoto = e.target.closest("#view-tr-progress .js-del-photo");
+    if (trDelPhoto) {
+      deleteMeasurementPhoto(
+        trDelPhoto.getAttribute("data-measid"),
+        trDelPhoto.getAttribute("data-col"),
+        trDelPhoto.getAttribute("data-rawpath"),
+        false
+      );
+    }
+  });
+
+  document.getElementById("nav-coach").addEventListener("click", (e) => {
+    const item = e.target.closest(".nav-item[data-tab]");
+    if (item) coachNav(item.getAttribute("data-tab"));
+  });
+
+  document.getElementById("nav-trainee").addEventListener("click", (e) => {
+    const item = e.target.closest(".nav-item[data-tab]");
+    if (item) trNav(item.getAttribute("data-tab"));
+  });
+
+  document.getElementById("rail-links").addEventListener("click", (e) => {
+    const item = e.target.closest(".rail-item[data-tab]");
+    if (!item || !currentClient) return;
+    const tab = item.getAttribute("data-tab");
+    if (currentClient.role === "coach") coachNav(tab);
+    else trNav(tab);
+  });
+}
+
 window.addEventListener("DOMContentLoaded", async () => {
   if (localStorage.getItem("filtar_theme") === "light") document.body.classList.add("light-mode");
   if ("serviceWorker" in navigator) {
-    navigator["serviceWorker"].register("./sw.js").catch(() => {});
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
+  bindStaticEvents();
   renderMuscleChips();
   renderMealSlotChips();
   renderNutritionCats();
   renderSuppCats();
   renderSuppTimingChips();
   applyLang();
-  setTimeout(() => {
-    const sp = document.getElementById("splash");
-    sp.style.opacity = "0";
-    setTimeout(() => sp.classList.add("hidden"), 350);
-  }, 650);
-  await initSession();
+
+  const splashFallback = setTimeout(hideSplash, 2200);
+  try {
+    await initSession();
+  } finally {
+    clearTimeout(splashFallback);
+    hideSplash();
+  }
 });
 </script>
 </body>
