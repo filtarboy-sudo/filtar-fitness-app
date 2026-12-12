@@ -53,7 +53,7 @@ body {
   transition: background 0.25s, color 0.25s;
 }
 .hidden { display: none !important; }
-.app-shell { max-width: 1180px; margin: 0 auto; padding-bottom: 104px; transition: padding 0.25s; }
+.app-shell { max-width: 1180px; margin: 0 auto; padding-bottom: 108px; transition: padding 0.25s; }
 
 body.protect-content {
   -webkit-user-select: none;
@@ -111,10 +111,11 @@ body.light-mode .topbar { background: rgba(255, 255, 255, 0.92); }
   transition: border-color 0.2s, transform 0.15s, background 0.15s;
 }
 .icon-btn:hover { border-color: var(--gold); background: rgba(213, 173, 99, 0.22); }
+.icon-btn:active { transform: scale(0.96); }
 
 .wa-fab {
   position: fixed;
-  bottom: 84px;
+  bottom: 86px;
   inset-inline-end: 16px;
   z-index: 65;
   display: inline-flex;
@@ -136,6 +137,7 @@ body.light-mode .topbar { background: rgba(255, 255, 255, 0.92); }
   transform: translateY(-2px);
   box-shadow: 0 14px 28px rgba(213, 173, 99, 0.28);
 }
+.wa-fab:active { transform: scale(0.97); }
 @media (min-width: 960px) {
   .wa-fab { bottom: 24px; inset-inline-end: 24px; }
 }
@@ -170,7 +172,7 @@ body.light-mode .topbar { background: rgba(255, 255, 255, 0.92); }
   background: var(--card); border: 1px solid var(--border);
   border-radius: var(--radius); padding: 18px; margin-bottom: 14px;
   box-shadow: var(--shadow);
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, transform 0.2s;
 }
 .card:hover { border-color: rgba(213, 173, 99, 0.36); }
 .card-title {
@@ -210,7 +212,9 @@ body.light-mode .pkg-card.featured { background: linear-gradient(155deg, rgba(21
   background: linear-gradient(155deg, rgba(213,173,99,0.07) 0%, rgba(12,11,9,0.92) 100%);
   border: 1px solid var(--border);
   border-radius: 16px; padding: 14px 12px; text-align: center;
+  transition: border-color 0.18s;
 }
+.kpi-card:hover { border-color: rgba(213,173,99,0.38); }
 body.light-mode .kpi-card { background: var(--card); }
 .kpi-val { font-size: 20px; font-weight: 900; color: var(--gold-bright); line-height: 1.2; }
 .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 700; }
@@ -255,15 +259,17 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); backgroun
 }
 .badge-gold { background: var(--gold-dim); color: var(--gold-bright); border: 1px solid var(--border); }
 .badge-green { background: rgba(56,184,124,0.18); color: #67e0a3; border: 1px solid rgba(56,184,124,0.4); }
-.badge-red { background: rgba(224,82,82,0.16); color: #ff8080; }
-.badge-warn { background: rgba(229,169,60,0.18); color: #f6c76b; }
+.badge-red { background: rgba(224,82,82,0.16); color: #ff8080; border: 1px solid rgba(224,82,82,0.35); }
+.badge-warn { background: rgba(229,169,60,0.18); color: #f6c76b; border: 1px solid rgba(229,169,60,0.35); }
 
 .row-item {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 12px 13px; border-radius: 14px;
   background: rgba(255,255,255,0.025); border: 1px solid rgba(213,173,99,0.15);
   margin-bottom: 8px;
+  transition: border-color 0.15s;
 }
+.row-item:hover { border-color: rgba(213,173,99,0.28); }
 body.light-mode .row-item { background: #fbf9f4; }
 .item-completed {
   background: rgba(56, 184, 124, 0.16) !important;
@@ -370,7 +376,9 @@ body.light-mode .bottom-nav { background: rgba(255, 255, 255, 0.96); }
   background: none; border: none; color: var(--muted); cursor: pointer;
   font-family: 'Cairo', sans-serif; font-size: 11px; font-weight: 700;
   display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 8px;
+  transition: color 0.15s, transform 0.15s;
 }
+.nav-item:active { transform: scale(0.95); }
 .nav-item.active { color: var(--gold-bright); }
 .nav-item span.ico { font-size: 19px; line-height: 1; }
 
@@ -543,7 +551,8 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
 
   <section id="view-pending" class="page-pad hidden" style="max-width:960px;margin:20px auto">
     <div class="card" style="text-align:center">
-      <div style="font-size:46px">⏳</div>
+      <div style="font-size:46px" id="pend-status-ico">⏳</div>
+      <div style="margin-top:6px"><span class="badge badge-warn" id="pend-status-badge">قيد المراجعة</span></div>
       <h2 id="lbl-pend-title" style="color:var(--gold-bright);margin:8px 0">طلبك قيد المراجعة</h2>
       <p id="lbl-pend-desc" style="color:var(--muted);font-size:14px">شكراً لانضمامك إلى FILTAR FITNESS. سيقوم الكابتن محمد عبدالقادر بتفعيل حسابك قريباً.</p>
       <button class="btn" id="lbl-pend-wa" style="margin-top:12px" onclick="window['open']('https://wa.me/966545716392','_blank')">تواصل مع الكابتن عبر واتساب</button>
@@ -803,12 +812,16 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
             <div id="tr-hero-name" style="font-size:20px;font-weight:900">المتدرب</div>
             <div id="tr-hero-goal" style="font-size:12px;color:var(--muted)">الهدف: تحسين اللياقة وبناء العضل</div>
           </div>
-          <span class="badge badge-green" id="lbl-tr-active">نشط</span>
+          <span class="badge badge-green" id="lbl-tr-active">مقبول • نشط</span>
         </div>
         <div class="grid-3" style="margin-top:14px">
           <div class="kpi-card"><div class="kpi-val" id="tr-kpi-weight">--</div><div class="kpi-lbl" id="lbl-k-weight">الوزن الحالي</div></div>
           <div class="kpi-card"><div class="kpi-val" id="tr-kpi-target">--</div><div class="kpi-lbl" id="lbl-k-target">الهدف</div></div>
           <div class="kpi-card"><div class="kpi-val" id="tr-kpi-cal">0</div><div class="kpi-lbl" id="lbl-k-cal">سعرات اليوم</div></div>
+        </div>
+        <div class="grid-2" style="margin-top:10px">
+          <button class="btn btn-outline btn-sm" id="lbl-q-prog" onclick="trNav('progress')">📸 القياسات وصور التقدم</button>
+          <button class="btn btn-outline btn-sm" id="lbl-q-chat" onclick="trNav('chat')">💬 التحديث الأسبوعي والمحادثة</button>
         </div>
       </div>
 
@@ -838,7 +851,7 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
       </div>
 
       <div class="card">
-        <div class="card-title"><span id="lbl-tr-appts">📅 مواعيدك القادمة</span><button class="btn btn-outline btn-sm" onclick="trNav('chat')" id="lbl-btn-chat">المحادثة</button></div>
+        <div class="card-title"><span id="lbl-tr-appts">📅 مواعيدك القادمة والتحديثات</span><button class="btn btn-outline btn-sm" onclick="trNav('chat')" id="lbl-btn-chat">المحادثة</button></div>
         <div id="tr-home-appts"></div>
       </div>
 
@@ -1506,6 +1519,33 @@ function applySubPreset() {
   document.getElementById("cs-end").value = end.toISOString().slice(0, 10);
 }
 
+function syncPendingStatusUI(statusVal) {
+  const en = currentLang === "en";
+  const icoEl = document.getElementById("pend-status-ico");
+  const badgeEl = document.getElementById("pend-status-badge");
+  const titleEl = document.getElementById("lbl-pend-title");
+  const descEl = document.getElementById("lbl-pend-desc");
+  if (!icoEl || !badgeEl || !titleEl || !descEl) return;
+
+  if (statusVal === "rejected") {
+    icoEl.textContent = "⛔";
+    badgeEl.textContent = en ? "Rejected" : "مرفوض";
+    badgeEl.className = "badge badge-red";
+    titleEl.textContent = en ? "Application Not Approved" : "حالة الطلب: مرفوض";
+    descEl.textContent = en
+      ? "Your registration request was not approved. Please contact Coach Mohammed via WhatsApp for assistance."
+      : "لم يتم اعتماد طلب الانضمام حالياً. يمكنك التواصل مع الكابتن محمد عبدالقادر عبر واتساب للاستفسار.";
+  } else {
+    icoEl.textContent = "⏳";
+    badgeEl.textContent = en ? "Pending Approval" : "قيد الانتظار";
+    badgeEl.className = "badge badge-warn";
+    titleEl.textContent = en ? "Application Under Review" : "طلبك قيد المراجعة";
+    descEl.textContent = en
+      ? "Thanks for joining FILTAR FITNESS. Coach Mohammed will activate your account soon."
+      : "شكراً لانضمامك إلى FILTAR FITNESS. سيقوم الكابتن محمد عبدالقادر بتفعيل حسابك قريباً.";
+  }
+}
+
 function applyLang() {
   const en = currentLang === "en";
   document.documentElement.lang = en ? "en" : "ar";
@@ -1531,8 +1571,6 @@ function applyLang() {
     ["lbl-reg-pass", en ? "Password (min 6 chars)" : "كلمة المرور (6 أحرف على الأقل)"],
     ["btn-reg", en ? "Create Account & Join" : "إنشاء الحساب وإرسال طلب الانضمام"],
     ["lbl-wa-fab", en ? "WhatsApp" : "واتساب"],
-    ["lbl-pend-title", en ? "Application Under Review" : "طلبك قيد المراجعة"],
-    ["lbl-pend-desc", en ? "Thanks for joining FILTAR FITNESS. Coach Mohammed will activate your account soon." : "شكراً لانضمامك إلى FILTAR FITNESS. سيقوم الكابتن محمد عبدالقادر بتفعيل حسابك قريباً."],
     ["lbl-pend-wa", en ? "Contact Coach on WhatsApp" : "تواصل مع الكابتن عبر واتساب"],
     ["lbl-pend-ref", en ? "Refresh Status" : "تحديث الحالة"],
     ["lbl-pend-pkgs", en ? "💳 Available Packages" : "💳 باقات الاشتراك المتاحة"],
@@ -1581,7 +1619,9 @@ function applyLang() {
     ["nav-c-subs", en ? "Subs" : "الاشتراكات"],
     ["nav-c-cal", en ? "Calendar" : "التقويم"],
     ["lbl-tr-welcome", en ? "Welcome Back 💪" : "مرحباً بعودتك 💪"],
-    ["lbl-tr-active", en ? "Active" : "نشط"],
+    ["lbl-tr-active", en ? "Approved • Active" : "مقبول • نشط"],
+    ["lbl-q-prog", en ? "📸 Progress & Photos" : "📸 القياسات وصور التقدم"],
+    ["lbl-q-chat", en ? "💬 Weekly Check-in & Chat" : "💬 التحديث الأسبوعي والمحادثة"],
     ["lbl-k-weight", en ? "Weight (kg)" : "الوزن الحالي"],
     ["lbl-k-target", en ? "Target (kg)" : "الهدف"],
     ["lbl-k-cal", en ? "Today kcal" : "سعرات اليوم"],
@@ -1594,7 +1634,7 @@ function applyLang() {
     ["lbl-m-p", en ? "Protein" : "بروتين"],
     ["lbl-m-c", en ? "Carbs" : "كارب"],
     ["lbl-m-f", en ? "Fats" : "دهون"],
-    ["lbl-tr-appts", en ? "📅 Upcoming Appointments" : "📅 مواعيدك القادمة"],
+    ["lbl-tr-appts", en ? "📅 Upcoming & Updates" : "📅 مواعيدك القادمة والتحديثات"],
     ["lbl-btn-chat", en ? "Chat" : "المحادثة"],
     ["lbl-tr-pkgs", en ? "💎 Subscription Packages" : "💎 باقات الاشتراك والتجديد"],
     ["lbl-tr-offer", en ? "Up to -50% Off" : "عروض تصل إلى -50%"],
@@ -1627,6 +1667,9 @@ function applyLang() {
   for (const p of pairs) {
     const el = document.getElementById(p[0]);
     if (el) el.textContent = p[1];
+  }
+  if (currentClient && currentClient["role"] !== "coach" && currentClient["status"] !== "approved") {
+    syncPendingStatusUI(currentClient["status"]);
   }
   const sInp = document.getElementById("coach-search");
   if (sInp) sInp.placeholder = en ? "Search by name..." : "ابحث بالاسم...";
@@ -1847,6 +1890,7 @@ async function initSession() {
     syncRail(null);
     document.getElementById("nav-coach").classList.add("hidden");
     document.getElementById("nav-trainee").classList.add("hidden");
+    syncPendingStatusUI(currentClient["status"]);
     document.getElementById("view-pending").classList.remove("hidden");
   } else {
     document.getElementById("nav-coach").classList.add("hidden");
