@@ -1,4 +1,4 @@
-const CACHE_NAME = "filtar-fitness-v2";
+const CACHE_NAME = "filtar-fitness-v3";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -39,5 +39,86 @@ self.addEventListener("fetch", (event) => {
         return res;
       })
       .catch(() => caches.match(req))
+  );
+});
+
+self.addEventListener("push", (event) => {
+  let payload = {
+    title: "FILTAR FITNESS",
+    body: "لديك إشعار جديد في التطبيق",
+    category: "general",
+    notificationId: null,
+    targetTab: null,
+    targetSubtab: null,
+    targetClientId: null,
+    soundEnabled: true,
+    vibrationEnabled: true
+  };
+
+  if (event.data) {
+    try {
+      const parsed = event.data.json();
+      payload = { ...payload, ...parsed };
+    } catch (e) {
+      payload.body = event.data.text() || payload.body;
+    }
+  }
+
+  const options = {
+    body: payload.body,
+    icon: "https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png",
+    badge: "https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png",
+    dir: "rtl",
+    lang: "ar",
+    tag: payload.notificationId || ("filtar-" + (payload.category || "general")),
+    renotify: true,
+    silent: payload.soundEnabled === false,
+    data: {
+      notificationId: payload.notificationId || null,
+      targetTab: payload.targetTab || null,
+      targetSubtab: payload.targetSubtab || null,
+      targetClientId: payload.targetClientId || null
+    }
+  };
+
+  if (payload.vibrationEnabled !== false) {
+    options.vibrate = [180, 90, 180];
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(payload.title, options)
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const data = event.notification.data || {};
+  const targetUrl = new URL("./", self.location.origin + "/filtar-fitness-app/").toString();
+
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ("focus" in client) {
+          client.postMessage({
+            type: "FILTAR_NOTIFICATION_CLICK",
+            payload: data
+          });
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl).then((winClient) => {
+          if (winClient && "postMessage" in winClient) {
+            setTimeout(() => {
+              winClient.postMessage({
+                type: "FILTAR_NOTIFICATION_CLICK",
+                payload: data
+              });
+            }, 900);
+          }
+          return winClient;
+        });
+      }
+    })
   );
 });
