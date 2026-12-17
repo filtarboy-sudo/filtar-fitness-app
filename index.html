@@ -182,7 +182,7 @@ body.light-mode .topbar { background: rgba(255, 255, 255, 0.92); }
 .card:hover { border-color: rgba(213, 173, 99, 0.36); }
 .card-title {
   font-size: 16px; font-weight: 800; color: var(--gold-bright);
-  margin: 0 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 0 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
 }
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -223,6 +223,11 @@ body.light-mode .pkg-card.featured { background: linear-gradient(155deg, rgba(21
 body.light-mode .kpi-card { background: var(--card); }
 .kpi-val { font-size: 20px; font-weight: 900; color: var(--gold-bright); line-height: 1.2; }
 .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 700; }
+.delta-pill { display: inline-block; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px; margin-top: 4px; }
+.delta-up { background: rgba(56,184,124,0.18); color: #67e0a3; }
+.delta-down { background: rgba(224,82,82,0.16); color: #ff8080; }
+.delta-flat { background: rgba(213,173,99,0.14); color: var(--gold-bright); }
+
 .empty-state {
   padding: 18px 12px; text-align: center; border-radius: 14px;
   border: 1px dashed var(--border); color: var(--muted); font-size: 13px;
@@ -417,7 +422,7 @@ body.light-mode .drawer-item { background: #f8f5ee; }
 }
 .modal-bg.open { display: flex; }
 .modal-box {
-  width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto;
+  width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto;
   background: var(--bg-elev); border: 1px solid var(--border-strong);
   border-radius: 20px; padding: 18px; box-shadow: var(--shadow);
 }
@@ -437,12 +442,19 @@ body.light-mode .drawer-item { background: #f8f5ee; }
 body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08); }
 .msg-meta { font-size: 10px; color: var(--muted); margin-top: 4px; }
 
+.inbody-table-wrap { overflow-x: auto; margin-top: 10px; border-radius: 12px; border: 1px solid var(--border); }
+.inbody-table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: center; }
+.inbody-table th, .inbody-table td { padding: 8px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.inbody-table th { background: var(--gold-dim); color: var(--gold-bright); font-weight: 800; }
+.inbody-table tr:last-child td { border-bottom: none; }
+
 @media print {
   .topbar, .bottom-nav, .drawer, .drawer-backdrop, .desktop-rail, .wa-fab, .no-print { display: none !important; }
   body.protect-content .app-shell { display: none !important; }
   body.has-rail .app-shell { padding-inline-start: 0 !important; }
   body { background: #fff !important; color: #000 !important; }
-  .card { border: 1px solid #ccc !important; box-shadow: none !important; background: #fff !important; }
+  .card { border: 1px solid #ccc !important; box-shadow: none !important; background: #fff !important; display: block !important; page-break-inside: avoid; }
+  #cm-tab-profile { display: block !important; }
 }
 </style>
 </head>
@@ -639,11 +651,15 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
     </div>
 
     <div id="cm-tab-profile" class="card">
-      <div class="card-title">📋 البيانات الأساسية و InBody</div>
+      <div class="card-title">
+        <span>📋 البيانات الأساسية وفحص InBody</span>
+        <span class="badge badge-gold" id="cm-inbody-latest-badge">تاريخ الفحص: --</span>
+      </div>
       <div class="grid-2">
+        <div><label for="cm-inbody-date">📅 تاريخ الفحص</label><input id="cm-inbody-date" type="date"></div>
         <div><label for="cm-goal">الهدف</label><input id="cm-goal" type="text"></div>
         <div><label for="cm-height">الطول (سم)</label><input id="cm-height" type="number"></div>
-        <div><label for="cm-start-w">الوزن الابتدائي (كجم)</label><input id="cm-start-w" type="number" step="0.1"></div>
+        <div><label for="cm-start-w">الوزن الحالي / المسجل (كجم)</label><input id="cm-start-w" type="number" step="0.1"></div>
         <div><label for="cm-target-w">الوزن المستهدف (كجم)</label><input id="cm-target-w" type="number" step="0.1"></div>
         <div><label for="cm-muscle">الكتلة العضلية (كجم)</label><input id="cm-muscle" type="number" step="0.1"></div>
         <div><label for="cm-water">نسبة الماء (%)</label><input id="cm-water" type="number" step="0.1"></div>
@@ -652,43 +668,66 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
       </div>
       <label for="cm-notes">ملاحظات المدرب</label>
       <textarea id="cm-notes" rows="2"></textarea>
-      <button class="btn" id="btn-save-cm-profile" style="margin-top:12px">حفظ الملف الشخصي</button>
+      <div class="grid-2 no-print" style="margin-top:12px">
+        <button class="btn" id="btn-save-cm-profile">💾 حفظ ملف وفحص InBody</button>
+        <button class="btn btn-outline" id="btn-new-inbody-entry">➕ تفريغ لإدخال فحص جديد</button>
+      </div>
+
+      <hr style="border-color:var(--border);margin:18px 0">
+      <div class="card-title">
+        <span>📊 سجل ومقارنة فحوصات InBody السابقة والحالية</span>
+        <span class="badge badge-gold" id="cm-inbody-count-badge">0 فحوصات</span>
+      </div>
+      <div id="cm-inbody-compare-box"></div>
+      <div id="cm-inbody-history-list" style="margin-top:10px"></div>
     </div>
 
     <div id="cm-tab-workout" class="card hidden">
-      <div class="card-title">🏋️ الجدول الأسبوعي للتمارين</div>
-      <label>اختر العضلة (تُصفّى التمارين تلقائياً)</label>
-      <div class="muscle-chips" id="cw-muscle-chips"></div>
-      <label for="cw-preset">اختيار سريع من مكتبة التمارين</label>
-      <select id="cw-preset"></select>
-      <div class="grid-2">
-        <div>
-          <label for="cw-day">اليوم</label>
-          <select id="cw-day">
-            <option value="السبت">السبت</option>
-            <option value="الأحد">الأحد</option>
-            <option value="الإثنين">الإثنين</option>
-            <option value="الثلاثاء">الثلاثاء</option>
-            <option value="الأربعاء">الأربعاء</option>
-            <option value="الخميس">الخميس</option>
-            <option value="الجمعة">الجمعة</option>
-          </select>
-        </div>
-        <div><label for="cw-muscle">العضلة</label><input id="cw-muscle" placeholder="صدر / ظهر / أرجل"></div>
-        <div><label for="cw-name">اسم التمرين</label><input id="cw-name" placeholder="بنش برس"></div>
-        <div><label for="cw-weight">الوزن (اختياري)</label><input id="cw-weight" placeholder="مثال: 60 كجم"></div>
-        <div><label for="cw-sets">المجموعات</label><input id="cw-sets" type="number" value="4"></div>
-        <div><label for="cw-reps">التكرارات</label><input id="cw-reps" value="10-12"></div>
-        <div><label for="cw-rest">الراحة (ثانية)</label><input id="cw-rest" type="number" value="60"></div>
-        <div><label for="cw-media">رابط صورة أو فيديو (اختياري)</label><input id="cw-media" placeholder="https://..."></div>
+      <div class="card-title">
+        <span>🏋️ الجدول الأسبوعي للتمارين</span>
+        <span class="badge badge-gold" id="cm-wo-updated-badge">آخر تحديث: --</span>
       </div>
-      <label for="cw-notes">ملاحظات</label>
-      <input id="cw-notes" placeholder="تركيز على النزول البطيء">
-      <div class="grid-2" style="margin-top:10px">
-        <button class="btn" id="btn-add-cw">➕ إضافة التمرين</button>
-        <button class="btn btn-outline" id="btn-add-rest">🛌 تعيين اليوم راحة</button>
+      <div class="no-print">
+        <label>اختر العضلة (تُصفّى التمارين تلقائياً)</label>
+        <div class="muscle-chips" id="cw-muscle-chips"></div>
+        <label for="cw-preset">اختيار سريع من مكتبة التمارين</label>
+        <select id="cw-preset"></select>
+        <div class="grid-2">
+          <div>
+            <label for="cw-day">اليوم</label>
+            <select id="cw-day">
+              <option value="السبت">السبت</option>
+              <option value="الأحد">الأحد</option>
+              <option value="الإثنين">الإثنين</option>
+              <option value="الثلاثاء">الثلاثاء</option>
+              <option value="الأربعاء">الأربعاء</option>
+              <option value="الخميس">الخميس</option>
+              <option value="الجمعة">الجمعة</option>
+            </select>
+          </div>
+          <div><label for="cw-muscle">العضلة</label><input id="cw-muscle" placeholder="صدر / ظهر / أرجل"></div>
+          <div><label for="cw-name">اسم التمرين</label><input id="cw-name" placeholder="بنش برس"></div>
+          <div><label for="cw-weight">الوزن (اختياري)</label><input id="cw-weight" placeholder="مثال: 60 كجم"></div>
+          <div><label for="cw-sets">المجموعات</label><input id="cw-sets" type="number" value="4"></div>
+          <div><label for="cw-reps">التكرارات</label><input id="cw-reps" value="10-12"></div>
+          <div><label for="cw-rest">الراحة (ثانية)</label><input id="cw-rest" type="number" value="60"></div>
+          <div><label for="cw-media">رابط صورة أو فيديو (اختياري)</label><input id="cw-media" placeholder="https://..."></div>
+        </div>
+        <label for="cw-notes">ملاحظات وتعليمات التمرين</label>
+        <input id="cw-notes" placeholder="تركيز على النزول البطيء">
+        <div class="grid-2" style="margin-top:10px">
+          <button class="btn" id="btn-add-cw">➕ إضافة التمرين</button>
+          <button class="btn btn-outline" id="btn-add-rest">🛌 تعيين اليوم راحة</button>
+        </div>
       </div>
       <div id="cm-workouts-list" style="margin-top:14px"></div>
+
+      <hr style="border-color:var(--border);margin:18px 0">
+      <div class="card-title">
+        <span>🕘 سجل تعديلات البرنامج التدريبي</span>
+        <span class="badge badge-gold" id="cm-wo-log-badge">0</span>
+      </div>
+      <div id="cm-workout-history-list"></div>
     </div>
 
     <div id="cm-tab-nutrition" class="card hidden">
@@ -868,7 +907,13 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
 
   <section id="view-tr-workouts" class="page-pad hidden">
     <div class="card">
-      <div class="card-title"><span id="lbl-wo-page">🏋️ تمرينك الحالي</span><span class="badge badge-gold" id="tr-wo-count">0</span></div>
+      <div class="card-title">
+        <span id="lbl-wo-page">🏋️ تمرينك الحالي</span>
+        <div style="display:flex;gap:6px;align-items:center">
+          <span class="badge badge-gold" id="tr-wo-updated-badge">آخر تحديث: --</span>
+          <span class="badge badge-gold" id="tr-wo-count">0</span>
+        </div>
+      </div>
       <div id="tr-workouts-list"></div>
     </div>
   </section>
@@ -888,9 +933,13 @@ body.light-mode .msg-client { background: #efeae0; border-color: rgba(0,0,0,0.08
   <section id="view-tr-progress" class="page-pad hidden">
     <div class="desktop-grid-2">
       <div class="card span-full">
-        <div class="card-title" id="lbl-inbody-page">🧬 نتائج InBody والبيانات</div>
+        <div class="card-title">
+          <span id="lbl-inbody-page">🧬 نتائج InBody والبيانات</span>
+          <span class="badge badge-gold" id="tr-inbody-date-badge">تاريخ الفحص: --</span>
+        </div>
         <div class="grid-4" id="tr-inbody-grid"></div>
         <div id="tr-coach-note-box" style="margin-top:10px;font-size:13px;color:var(--muted)"></div>
+        <div id="tr-inbody-history-box" style="margin-top:12px"></div>
       </div>
 
       <div class="card">
@@ -982,6 +1031,7 @@ let currentUser = null;
 let currentClient = null;
 let coachClients = [];
 let selectedClient = null;
+let cachedCoachWorkouts = [];
 let isSaving = false;
 let isLoadingSession = false;
 let replaceTarget = null;
@@ -1166,6 +1216,10 @@ const WEEK_DAYS = [
   { ar: "الجمعة", en: "Friday" }
 ];
 
+function todayIso() {
+  return new Date().toISOString().slice(0, 10);
+}
+
 function esc(s) {
   if (s === null || s === undefined) return "";
   return String(s)
@@ -1248,6 +1302,135 @@ function updateWaFab() {
   const isCoach = currentClient && currentClient.role === "coach";
   fab.classList.toggle("hidden", !!isCoach);
   fab.href = getWaUrl();
+}
+
+/* ==================== INBODY HELPERS (DATE, HISTORY & COMPARISON) ==================== */
+function parseProfileNotesMeta(rawNotes) {
+  let txt = String(rawNotes || "");
+  let inbodyDate = "";
+  const m = txt.match(/\[INBODY_DATE:(.*?)\]/);
+  if (m) {
+    inbodyDate = (m[1] || "").trim();
+    txt = txt.replace(/\[INBODY_DATE:.*?\]/, "").trim();
+  }
+  return { inbodyDate: inbodyDate, cleanNotes: txt };
+}
+
+function buildProfileNotesMeta(inbodyDate, cleanNotes) {
+  const d = String(inbodyDate || "").trim();
+  const n = String(cleanNotes || "").trim();
+  return ((d ? "[INBODY_DATE:" + d + "] " : "") + n).trim();
+}
+
+function isInbodyMeasurementRow(m) {
+  return String(m && m.notes || "").startsWith("[INBODY|");
+}
+
+function parseInbodyMeasurementRow(m) {
+  const raw = String(m && m.notes || "");
+  const match = raw.match(/^\[INBODY\|(.*?)\]\s*(.*)$/);
+  if (!match) return null;
+  let data = {};
+  try { data = JSON.parse(match[1]); } catch (e) {}
+  return {
+    id: m.id,
+    exam_date: data.exam_date || m.measured_at || "",
+    weight_kg: m.weight_kg != null ? Number(m.weight_kg) : (data.weight_kg != null ? Number(data.weight_kg) : null),
+    height_cm: data.height_cm != null ? Number(data.height_cm) : null,
+    target_weight_kg: data.target_weight_kg != null ? Number(data.target_weight_kg) : null,
+    muscle_mass_kg: data.muscle_mass_kg != null ? Number(data.muscle_mass_kg) : null,
+    water_pct: data.water_pct != null ? Number(data.water_pct) : null,
+    visceral_fat: data.visceral_fat != null ? Number(data.visceral_fat) : null,
+    bmr_kcal: data.bmr_kcal != null ? Number(data.bmr_kcal) : null,
+    goal: data.goal || "",
+    notes: (match[2] || "").trim(),
+    created_at: m.created_at || ""
+  };
+}
+
+function formatDeltaBadge(curr, prev, unit, lowerIsBetter) {
+  if (curr == null || prev == null || isNaN(curr) || isNaN(prev)) return "";
+  const diff = Number((Number(curr) - Number(prev)).toFixed(1));
+  if (diff === 0) return '<span class="delta-pill delta-flat">0' + esc(unit || "") + '</span>';
+  const sign = diff > 0 ? "+" : "";
+  const isGood = lowerIsBetter ? (diff < 0) : (diff > 0);
+  return '<span class="delta-pill ' + (isGood ? "delta-up" : "delta-down") + '">' + sign + diff + esc(unit || "") + '</span>';
+}
+
+function renderInbodyComparisonHTML(records, en) {
+  if (!records || !records.length) {
+    return '<div class="empty-state">' + (en ? "No saved InBody exams yet. Save an exam above to build history." : "لا توجد فحوصات InBody محفوظة في السجل بعد. احفظ الفحص أعلاه لبدء السجل.") + '</div>';
+  }
+  const latest = records[0];
+  const prev = records.length >= 2 ? records[1] : null;
+  let compHtml = "";
+  if (prev) {
+    compHtml =
+      '<div style="font-size:12px;color:var(--gold-bright);font-weight:800;margin-bottom:8px">' +
+      (en ? ("Comparison: " + latest.exam_date + " vs " + prev.exam_date) : ("مقارنة الفحص الأحدث (" + latest.exam_date + ") بالفحص السابق (" + prev.exam_date + ")")) +
+      '</div>' +
+      '<div class="grid-5" style="margin-bottom:10px">' +
+      '<div class="kpi-card"><div class="kpi-val">' + esc(latest.weight_kg ?? "--") + '</div><div class="kpi-lbl">' + (en ? "Weight (kg)" : "الوزن (كجم)") + '</div>' + formatDeltaBadge(latest.weight_kg, prev.weight_kg, "kg", false) + '</div>' +
+      '<div class="kpi-card"><div class="kpi-val">' + esc(latest.muscle_mass_kg ?? "--") + '</div><div class="kpi-lbl">' + (en ? "Muscle (kg)" : "العضلات (كجم)") + '</div>' + formatDeltaBadge(latest.muscle_mass_kg, prev.muscle_mass_kg, "kg", false) + '</div>' +
+      '<div class="kpi-card"><div class="kpi-val">' + esc(latest.water_pct ?? "--") + '%</div><div class="kpi-lbl">' + (en ? "Water %" : "نسبة الماء") + '</div>' + formatDeltaBadge(latest.water_pct, prev.water_pct, "%", false) + '</div>' +
+      '<div class="kpi-card"><div class="kpi-val">' + esc(latest.visceral_fat ?? "--") + '</div><div class="kpi-lbl">' + (en ? "Visceral Fat" : "الدهون الحشوية") + '</div>' + formatDeltaBadge(latest.visceral_fat, prev.visceral_fat, "", true) + '</div>' +
+      '<div class="kpi-card"><div class="kpi-val">' + esc(latest.bmr_kcal ?? "--") + '</div><div class="kpi-lbl">BMR</div>' + formatDeltaBadge(latest.bmr_kcal, prev.bmr_kcal, "", false) + '</div>' +
+      '</div>';
+  }
+
+  let rows = "";
+  for (let i = 0; i < records.length; i++) {
+    const r = records[i];
+    const older = records[i + 1] || null;
+    rows += '<tr>' +
+      '<td><strong>' + esc(r.exam_date || "--") + '</strong>' + (i === 0 ? ' <span class="badge badge-green">' + (en ? "Latest" : "الأحدث") + '</span>' : '') + '</td>' +
+      '<td>' + esc(r.weight_kg ?? "--") + (older ? '<div>' + formatDeltaBadge(r.weight_kg, older.weight_kg, "", false) + '</div>' : '') + '</td>' +
+      '<td>' + esc(r.muscle_mass_kg ?? "--") + (older ? '<div>' + formatDeltaBadge(r.muscle_mass_kg, older.muscle_mass_kg, "", false) + '</div>' : '') + '</td>' +
+      '<td>' + esc(r.water_pct != null ? r.water_pct + "%" : "--") + (older ? '<div>' + formatDeltaBadge(r.water_pct, older.water_pct, "%", false) + '</div>' : '') + '</td>' +
+      '<td>' + esc(r.visceral_fat ?? "--") + (older ? '<div>' + formatDeltaBadge(r.visceral_fat, older.visceral_fat, "", true) + '</div>' : '') + '</td>' +
+      '<td>' + esc(r.bmr_kcal ?? "--") + '</td>' +
+      '<td style="max-width:160px;white-space:normal">' + esc(r.notes || "-") + '</td>' +
+      '</tr>';
+  }
+
+  const tableHtml = '<div class="inbody-table-wrap"><table class="inbody-table"><thead><tr>' +
+    '<th>' + (en ? "Exam Date" : "تاريخ الفحص") + '</th>' +
+    '<th>' + (en ? "Weight" : "الوزن") + '</th>' +
+    '<th>' + (en ? "Muscle" : "العضلات") + '</th>' +
+    '<th>' + (en ? "Water" : "الماء") + '</th>' +
+    '<th>' + (en ? "Visceral" : "الحشوية") + '</th>' +
+    '<th>BMR</th>' +
+    '<th>' + (en ? "Notes" : "ملاحظات") + '</th>' +
+    '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+
+  return compHtml + tableHtml;
+}
+
+/* ==================== WORKOUT AUDIT LOG HELPERS ==================== */
+function isWorkoutAuditLogMsg(m) {
+  return String(m && m.body || "").startsWith("[WO_LOG|");
+}
+
+function parseWorkoutAuditLogMsg(m) {
+  const raw = String(m && m.body || "");
+  const match = raw.match(/^\[WO_LOG\|(.*?)\]\s*(.*)$/);
+  if (!match) return null;
+  return {
+    id: m.id,
+    ts: (match[1] || "").trim(),
+    summary: (match[2] || "").trim(),
+    created_at: m.created_at || ""
+  };
+}
+
+async function logWorkoutChange(clientId, summaryText) {
+  if (!clientId || !summaryText) return;
+  const stamp = new Date().toISOString().slice(0, 16).replace("T", " ");
+  await sb.from("messages").insert({
+    client_id: clientId,
+    sender_role: "coach",
+    body: "[WO_LOG|" + stamp + "] " + summaryText
+  });
 }
 
 function openPersonalInfoModal() {
@@ -2369,12 +2552,122 @@ function applyWorkoutPreset() {
   document.getElementById("cw-rest").value = parts[4] || "60";
 }
 
+function prepareNewInbodyEntry() {
+  document.getElementById("cm-inbody-date").value = todayIso();
+  document.getElementById("cm-start-w").value = "";
+  document.getElementById("cm-muscle").value = "";
+  document.getElementById("cm-water").value = "";
+  document.getElementById("cm-visceral").value = "";
+  document.getElementById("cm-bmr").value = "";
+  document.getElementById("cm-notes").value = "";
+  toast("تم تجهيز الحقول لتسجيل فحص InBody جديد بتاريخ اليوم", "ok");
+}
+
+function openEditWorkoutModal(woId) {
+  const w = cachedCoachWorkouts.find(x => String(x.id) === String(woId));
+  if (!w) return;
+  const meta = parseWorkoutMeta(w.notes);
+  const currentDay = normalizeDayKey(w.day_name);
+  let dayOpts = "";
+  for (const d of WEEK_DAYS) {
+    dayOpts += '<option value="' + esc(d.ar) + '"' + (currentDay === d.ar ? " selected" : "") + '>' + esc(d.ar) + '</option>';
+  }
+  let libOpts = '<option value="">-- استبدال سريع من مكتبة التمارين (اختياري) --</option>';
+  for (const row of EXERCISE_LIBRARY) {
+    const p = row.split("|");
+    libOpts += '<option value="' + esc(row) + '">' + esc(p[0]) + ' — ' + esc(p[1]) + '</option>';
+  }
+
+  openModal(
+    "✏️ تعديل أو استبدال التمرين",
+    '<label for="ew-preset">🔄 استبدال سريع من المكتبة</label>' +
+    '<select id="ew-preset">' + libOpts + '</select>' +
+    '<div class="grid-2">' +
+    '<div><label for="ew-day">اليوم</label><select id="ew-day">' + dayOpts + '</select></div>' +
+    '<div><label for="ew-muscle">العضلة</label><input id="ew-muscle" value="' + esc(meta.muscle || w.muscle_group || "") + '"></div>' +
+    '<div><label for="ew-name">اسم التمرين</label><input id="ew-name" value="' + esc(w.exercise_name) + '"></div>' +
+    '<div><label for="ew-weight">الوزن (اختياري)</label><input id="ew-weight" value="' + esc(meta.weight) + '" placeholder="مثال: 60 كجم"></div>' +
+    '<div><label for="ew-sets">المجموعات</label><input id="ew-sets" type="number" value="' + esc(w.sets || 3) + '"></div>' +
+    '<div><label for="ew-reps">التكرارات</label><input id="ew-reps" value="' + esc(w.reps || "10-12") + '"></div>' +
+    '<div><label for="ew-rest">الراحة (ثانية)</label><input id="ew-rest" type="number" value="' + esc(w.rest_sec || 60) + '"></div>' +
+    '<div><label for="ew-media">رابط صورة أو فيديو</label><input id="ew-media" value="' + esc(w.media_url || "") + '"></div>' +
+    '</div>' +
+    '<label for="ew-notes">ملاحظات وتعليمات التمرين</label>' +
+    '<input id="ew-notes" value="' + esc(meta.cleanNotes) + '">' +
+    '<div class="grid-2" style="margin-top:14px">' +
+    '<button type="button" class="btn" id="btn-save-ew">💾 حفظ التعديلات</button>' +
+    '<button type="button" class="btn btn-outline" id="btn-cancel-ew">إلغاء</button>' +
+    '</div>'
+  );
+
+  document.getElementById("ew-preset").addEventListener("change", () => {
+    const v = document.getElementById("ew-preset").value;
+    if (!v) return;
+    const parts = v.split("|");
+    document.getElementById("ew-muscle").value = parts[0] || "";
+    document.getElementById("ew-name").value = parts[1] || "";
+    document.getElementById("ew-sets").value = parts[2] || "4";
+    document.getElementById("ew-reps").value = parts[3] || "10-12";
+    document.getElementById("ew-rest").value = parts[4] || "60";
+  });
+  document.getElementById("btn-cancel-ew").addEventListener("click", closeModal);
+  document.getElementById("btn-save-ew").addEventListener("click", () => saveEditedWorkout(w));
+}
+
+async function saveEditedWorkout(origWorkout) {
+  if (!selectedClient || isSaving || !origWorkout) return;
+  const newDay = document.getElementById("ew-day").value || "السبت";
+  const newMuscle = document.getElementById("ew-muscle").value.trim();
+  const newName = document.getElementById("ew-name").value.trim();
+  const newWeight = document.getElementById("ew-weight").value.trim();
+  const newSets = Number(document.getElementById("ew-sets").value) || 3;
+  const newReps = document.getElementById("ew-reps").value.trim() || "12";
+  const newRest = Number(document.getElementById("ew-rest").value) || 60;
+  const newMedia = document.getElementById("ew-media").value.trim();
+  const rawNotes = document.getElementById("ew-notes").value.trim();
+  if (!newName) return toast("يرجى كتابة اسم التمرين", "err");
+
+  const combinedNotes = ((newMuscle ? "[M:" + newMuscle + "] " : "") + (newWeight ? "[W:" + newWeight + "] " : "") + rawNotes).trim();
+  isSaving = true;
+  const btn = document.getElementById("btn-save-ew");
+  if (btn) btn.disabled = true;
+  try {
+    const res = await sb.from("workout_plans").update({
+      day_name: newDay,
+      exercise_name: newName,
+      sets: newSets,
+      reps: newReps,
+      rest_sec: newRest,
+      media_url: newMedia,
+      notes: combinedNotes
+    }).eq("id", origWorkout.id);
+    if (res.error) return toast(res.error.message, "err");
+
+    const logDesc = origWorkout.exercise_name !== newName
+      ? ("استبدال تمرين (" + origWorkout.exercise_name + ") بـ (" + newName + ") • " + newDay + " • " + newSets + "×" + newReps)
+      : ("تعديل تمرين (" + newName + ") • " + newDay + " • " + newSets + "×" + newReps + (newWeight ? " • وزن " + newWeight : "") + " • راحة " + newRest + "ث");
+    await logWorkoutChange(selectedClient.id, logDesc);
+
+    closeModal();
+    toast("تم حفظ تعديلات التمرين وتحديث البرنامج", "ok");
+    await loadCoachClientDetails();
+  } finally {
+    isSaving = false;
+    if (btn) btn.disabled = false;
+  }
+}
+
 async function loadCoachClientDetails() {
   if (!selectedClient) return;
   const cid = selectedClient.id;
   const nowMs = Date.now();
   const pRes = await sb.from("client_profiles").select("*").eq("client_id", cid).maybeSingle();
   const p = pRes.data || {};
+  const profMeta = parseProfileNotesMeta(p.notes);
+  const effectiveInbodyDate = profMeta.inbodyDate || (p.updated_at ? p.updated_at.slice(0, 10) : todayIso());
+
+  document.getElementById("cm-inbody-date").value = effectiveInbodyDate;
+  document.getElementById("cm-inbody-latest-badge").textContent = "تاريخ الفحص: " + (profMeta.inbodyDate || (p.updated_at ? p.updated_at.slice(0, 10) : "غير محدد"));
   document.getElementById("cm-goal").value = p.goal || "";
   document.getElementById("cm-height").value = p.height_cm || "";
   document.getElementById("cm-start-w").value = p.start_weight_kg || "";
@@ -2383,10 +2676,19 @@ async function loadCoachClientDetails() {
   document.getElementById("cm-water").value = p.water_pct || "";
   document.getElementById("cm-visceral").value = p.visceral_fat || "";
   document.getElementById("cm-bmr").value = p.bmr_kcal || "";
-  document.getElementById("cm-notes").value = p.notes || "";
+  document.getElementById("cm-notes").value = profMeta.cleanNotes;
 
   const wRes = await sb.from("workout_plans").select("*").eq("client_id", cid).order("created_at", { ascending: true });
   const wos = wRes.data || [];
+  cachedCoachWorkouts = wos;
+
+  let latestWoTs = "";
+  for (const w of wos) {
+    const t = String(w.updated_at || w.created_at || "");
+    if (t > latestWoTs) latestWoTs = t;
+  }
+  document.getElementById("cm-wo-updated-badge").textContent = "آخر تحديث: " + (latestWoTs ? latestWoTs.slice(0, 16).replace("T", " ") : "--");
+
   let wHtml = "";
   if (wos.length) {
     const groups = {};
@@ -2409,12 +2711,12 @@ async function loadCoachClientDetails() {
       } else {
         for (const w of items) {
           if (isRestItem(w)) {
-            wHtml += '<div class="row-item"><div><strong>🛌 يوم راحة واستشفاء</strong></div><button type="button" class="btn btn-danger btn-sm" data-del-tbl="workout_plans" data-del-id="' + esc(w.id) + '">حذف</button></div>';
+            wHtml += '<div class="row-item"><div><strong>🛌 يوم راحة واستشفاء</strong></div><button type="button" class="btn btn-danger btn-sm no-print" data-del-tbl="workout_plans" data-del-id="' + esc(w.id) + '" data-del-name="يوم راحة (' + esc(d.ar) + ')">حذف</button></div>';
           } else {
             const meta = parseWorkoutMeta(w.notes);
             const mGroup = meta.muscle || w.muscle_group || "";
             const isValidDone = !!w.is_completed && (!w.completed_at || (nowMs - new Date(w.completed_at).getTime()) < 7 * 24 * 3600 * 1000);
-            wHtml += '<div class="row-item' + (isValidDone ? " item-completed" : "") + '" style="align-items:flex-start"><div>' +
+            wHtml += '<div class="row-item' + (isValidDone ? " item-completed" : "") + '" style="align-items:flex-start"><div style="flex:1">' +
               '<strong>' + esc(w.exercise_name) + '</strong>' +
               (mGroup ? ' <span class="badge badge-gold">' + esc(mGroup) + '</span>' : '') +
               ' <span class="badge ' + (isValidDone ? "badge-green" : "badge-warn") + '">' + (isValidDone ? "✓ مكتمل" : "قيد التنفيذ") + '</span>' +
@@ -2424,7 +2726,10 @@ async function loadCoachClientDetails() {
               '<span class="wo-chip">راحة ' + esc(w.rest_sec || 60) + ' ث</span>' +
               '</div>' +
               (meta.cleanNotes ? '<div style="font-size:11px;color:var(--muted);margin-top:4px">📝 ' + esc(meta.cleanNotes) + '</div>' : '') +
-              '</div><button type="button" class="btn btn-danger btn-sm" data-del-tbl="workout_plans" data-del-id="' + esc(w.id) + '">حذف</button></div>';
+              '</div><div class="no-print" style="display:flex;gap:6px;flex-shrink:0">' +
+              '<button type="button" class="btn btn-outline btn-sm" data-edit-wo="' + esc(w.id) + '">✏️ تعديل</button>' +
+              '<button type="button" class="btn btn-danger btn-sm" data-del-tbl="workout_plans" data-del-id="' + esc(w.id) + '" data-del-name="' + esc(w.exercise_name) + '">حذف</button>' +
+              '</div></div>';
           }
         }
       }
@@ -2483,9 +2788,23 @@ async function loadCoachClientDetails() {
   }
   document.getElementById("cm-supps-list").innerHTML = supHtml || '<div class="empty-state">لا توجد مكملات أو فيتامينات مضافة</div>';
 
-  const mRes = await sb.from("measurements").select("*").eq("client_id", cid).order("measured_at", { ascending: false });
+  const mRes = await sb.from("measurements").select("*").eq("client_id", cid).order("measured_at", { ascending: false }).order("created_at", { ascending: false });
+  const allMeasRows = mRes.data || [];
+  const inbodyRecords = [];
+  const regularMeasRows = [];
+  for (const m of allMeasRows) {
+    if (isInbodyMeasurementRow(m)) {
+      const parsedIb = parseInbodyMeasurementRow(m);
+      if (parsedIb) inbodyRecords.push(parsedIb);
+    } else {
+      regularMeasRows.push(m);
+    }
+  }
+  document.getElementById("cm-inbody-count-badge").textContent = inbodyRecords.length + " فحوصات";
+  document.getElementById("cm-inbody-compare-box").innerHTML = renderInbodyComparisonHTML(inbodyRecords, false);
+
   let mHtml = "";
-  for (const m of (mRes.data || [])) {
+  for (const m of regularMeasRows) {
     const fUrl = await getSignedPhotoUrl(m.photo_url);
     const bUrl = await getSignedPhotoUrl(m.photo_back_url);
     const sUrl = await getSignedPhotoUrl(m.photo_side_url);
@@ -2508,7 +2827,27 @@ async function loadCoachClientDetails() {
   bindPhotoElements(document.getElementById("cm-measurements-list"));
 
   const msgRes = await sb.from("messages").select("*").eq("client_id", cid).order("created_at", { ascending: true });
-  renderChatBox("cm-chat-box", msgRes.data || []);
+  const allMsgs = msgRes.data || [];
+  const chatMsgs = [];
+  const woLogs = [];
+  for (const msg of allMsgs) {
+    if (isWorkoutAuditLogMsg(msg)) {
+      const parsedLog = parseWorkoutAuditLogMsg(msg);
+      if (parsedLog) woLogs.push(parsedLog);
+    } else {
+      chatMsgs.push(msg);
+    }
+  }
+  renderChatBox("cm-chat-box", chatMsgs);
+
+  const revLogs = woLogs.slice().reverse();
+  document.getElementById("cm-wo-log-badge").textContent = revLogs.length;
+  let logHtml = "";
+  for (const lg of revLogs.slice(0, 12)) {
+    logHtml += '<div class="row-item" style="padding:9px 12px"><div style="font-size:12px"><strong>' + esc(lg.summary) + '</strong></div>' +
+      '<span class="badge badge-gold" style="flex-shrink:0">' + esc(lg.ts) + '</span></div>';
+  }
+  document.getElementById("cm-workout-history-list").innerHTML = logHtml || '<div class="empty-state">لا توجد تعديلات مسجلة بعد</div>';
 
   const aRes = await sb.from("achievements").select("*").eq("client_id", cid).order("created_at", { ascending: false });
   let aHtml = "";
@@ -2536,21 +2875,55 @@ async function saveCoachClientProfile() {
   const btn = document.getElementById("btn-save-cm-profile");
   if (btn) btn.disabled = true;
   try {
+    const examDate = document.getElementById("cm-inbody-date").value || todayIso();
+    const goalVal = document.getElementById("cm-goal").value.trim();
+    const heightVal = Number(document.getElementById("cm-height").value) || null;
+    const weightVal = Number(document.getElementById("cm-start-w").value) || null;
+    const targetVal = Number(document.getElementById("cm-target-w").value) || null;
+    const muscleVal = Number(document.getElementById("cm-muscle").value) || null;
+    const waterVal = Number(document.getElementById("cm-water").value) || null;
+    const visceralVal = Number(document.getElementById("cm-visceral").value) || null;
+    const bmrVal = Number(document.getElementById("cm-bmr").value) || null;
+    const rawNotes = document.getElementById("cm-notes").value.trim();
+
     const payload = {
       client_id: selectedClient.id,
-      goal: document.getElementById("cm-goal").value.trim(),
-      height_cm: Number(document.getElementById("cm-height").value) || null,
-      start_weight_kg: Number(document.getElementById("cm-start-w").value) || null,
-      target_weight_kg: Number(document.getElementById("cm-target-w").value) || null,
-      muscle_mass_kg: Number(document.getElementById("cm-muscle").value) || null,
-      water_pct: Number(document.getElementById("cm-water").value) || null,
-      visceral_fat: Number(document.getElementById("cm-visceral").value) || null,
-      bmr_kcal: Number(document.getElementById("cm-bmr").value) || null,
-      notes: document.getElementById("cm-notes").value.trim()
+      goal: goalVal,
+      height_cm: heightVal,
+      start_weight_kg: weightVal,
+      target_weight_kg: targetVal,
+      muscle_mass_kg: muscleVal,
+      water_pct: waterVal,
+      visceral_fat: visceralVal,
+      bmr_kcal: bmrVal,
+      notes: buildProfileNotesMeta(examDate, rawNotes)
     };
     const res = await sb.from("client_profiles").upsert(payload, { onConflict: "client_id" });
     if (res.error) return toast(res.error.message, "err");
-    toast("تم حفظ الملف الشخصي بنجاح", "ok");
+
+    // حفظ نسخة مستقلة مؤرخة في سجل فحوصات InBody لتمكين المقارنة المستقبلية
+    if (weightVal || muscleVal || waterVal || visceralVal || bmrVal) {
+      const ibJson = JSON.stringify({
+        exam_date: examDate,
+        weight_kg: weightVal,
+        height_cm: heightVal,
+        target_weight_kg: targetVal,
+        muscle_mass_kg: muscleVal,
+        water_pct: waterVal,
+        visceral_fat: visceralVal,
+        bmr_kcal: bmrVal,
+        goal: goalVal
+      });
+      await sb.from("measurements").insert({
+        client_id: selectedClient.id,
+        measured_at: examDate,
+        weight_kg: weightVal || 0,
+        notes: ("[INBODY|" + ibJson + "] " + rawNotes).trim()
+      });
+    }
+
+    toast("تم حفظ ملف وفحص InBody بتاريخ " + examDate, "ok");
+    await loadCoachClientDetails();
   } finally {
     isSaving = false;
     if (btn) btn.disabled = false;
@@ -2578,6 +2951,7 @@ async function addCoachWorkout() {
   try {
     const res = await sb.from("workout_plans").insert(payload);
     if (res.error) return toast(res.error.message, "err");
+    await logWorkoutChange(selectedClient.id, "إضافة تمرين (" + payload.exercise_name + ") • " + payload.day_name + " • " + payload.sets + "×" + payload.reps);
     document.getElementById("cw-preset").value = "";
     document.getElementById("cw-name").value = "";
     document.getElementById("cw-weight").value = "";
@@ -2607,6 +2981,7 @@ async function addCoachRestDay() {
   try {
     const res = await sb.from("workout_plans").insert(payload);
     if (res.error) return toast(res.error.message, "err");
+    await logWorkoutChange(selectedClient.id, "تعيين " + day + " كيوم راحة");
     toast("تم تعيين " + day + " كيوم راحة", "ok");
     await loadCoachClientDetails();
   } finally {
@@ -2667,13 +3042,16 @@ async function addCoachSupp() {
   }
 }
 
-async function delCoachItem(tbl, id) {
+async function delCoachItem(tbl, id, itemName) {
   if (isSaving || !tbl || !id) return;
   if (tbl !== "workout_plans" && tbl !== "nutrition_plans") return;
   isSaving = true;
   try {
     const res = await sb.from(tbl).delete().eq("id", id);
     if (res.error) return toast(res.error.message, "err");
+    if (tbl === "workout_plans" && selectedClient) {
+      await logWorkoutChange(selectedClient.id, "حذف تمرين (" + (itemName || "تمرين") + ")");
+    }
     toast("تم الحذف", "ok");
     await loadCoachClientDetails();
   } finally {
@@ -2708,7 +3086,7 @@ async function awardAchievement() {
       client_id: selectedClient.id,
       title: title,
       description: desc,
-      awarded_at: new Date().toISOString().slice(0, 10)
+      awarded_at: todayIso()
     });
     if (res.error) return toast(res.error.message, "err");
     document.getElementById("ca-title").value = "";
@@ -2833,6 +3211,10 @@ async function loadTraineeAll() {
 
   const pRes = await sb.from("client_profiles").select("*").eq("client_id", cid).maybeSingle();
   const prof = pRes.data || {};
+  const profMeta = parseProfileNotesMeta(prof.notes);
+  const inbodyDateStr = profMeta.inbodyDate || (prof.updated_at ? prof.updated_at.slice(0, 10) : "--");
+
+  document.getElementById("tr-inbody-date-badge").textContent = (en ? "Exam Date: " : "تاريخ الفحص: ") + inbodyDateStr;
   document.getElementById("tr-hero-goal").textContent = (en ? "Goal: " : "الهدف: ") + (prof.goal || (en ? "Fitness & Muscle Building" : "تحسين اللياقة البدنية"));
   document.getElementById("tr-kpi-target").textContent = prof.target_weight_kg || "--";
   document.getElementById("tr-inbody-grid").innerHTML =
@@ -2840,7 +3222,7 @@ async function loadTraineeAll() {
     '<div class="kpi-card"><div class="kpi-val">' + esc(prof.water_pct || "--") + '%</div><div class="kpi-lbl">' + (en ? "Water %" : "نسبة الماء") + '</div></div>' +
     '<div class="kpi-card"><div class="kpi-val">' + esc(prof.visceral_fat || "--") + '</div><div class="kpi-lbl">' + (en ? "Visceral Fat" : "الدهون الحشوية") + '</div></div>' +
     '<div class="kpi-card"><div class="kpi-val">' + esc(prof.bmr_kcal || "--") + '</div><div class="kpi-lbl">BMR</div></div>';
-  document.getElementById("tr-coach-note-box").innerHTML = prof.notes ? ('<strong>' + (en ? "Coach Note:" : "ملاحظة الكابتن:") + '</strong> ' + esc(prof.notes)) : "";
+  document.getElementById("tr-coach-note-box").innerHTML = profMeta.cleanNotes ? ('<strong>' + (en ? "Coach Note:" : "ملاحظة الكابتن:") + '</strong> ' + esc(profMeta.cleanNotes)) : "";
 
   const sRes = await sb.from("subscriptions").select("*").eq("client_id", cid).order("created_at", { ascending: false }).limit(1);
   const sub = (sRes.data && sRes.data[0]) ? sRes.data[0] : null;
@@ -2865,6 +3247,13 @@ async function loadTraineeAll() {
 
   const wRes = await sb.from("workout_plans").select("*").eq("client_id", cid).order("created_at", { ascending: true });
   const wos = wRes.data || [];
+  let latestWoTs = "";
+  for (const w of wos) {
+    const t = String(w.updated_at || w.created_at || "");
+    if (t > latestWoTs) latestWoTs = t;
+  }
+  document.getElementById("tr-wo-updated-badge").textContent = (en ? "Updated: " : "آخر تحديث: ") + (latestWoTs ? latestWoTs.slice(0, 10) : "--");
+
   const expiredWoIds = [];
   for (const w of wos) {
     if (w.is_completed && w.completed_at) {
@@ -3039,8 +3428,22 @@ async function loadTraineeAll() {
   }
   document.getElementById("tr-supps-list").innerHTML = supHtml || '<div class="empty-state">' + (en ? "No supplements added yet." : "لم تُضف مكملات أو فيتامينات بعد.") + '</div>';
 
-  const mRes = await sb.from("measurements").select("*").eq("client_id", cid).order("measured_at", { ascending: false });
-  const meas = mRes.data || [];
+  const mRes = await sb.from("measurements").select("*").eq("client_id", cid).order("measured_at", { ascending: false }).order("created_at", { ascending: false });
+  const allMeasRows = mRes.data || [];
+  const inbodyRecords = [];
+  const meas = [];
+  for (const m of allMeasRows) {
+    if (isInbodyMeasurementRow(m)) {
+      const parsedIb = parseInbodyMeasurementRow(m);
+      if (parsedIb) inbodyRecords.push(parsedIb);
+    } else {
+      meas.push(m);
+    }
+  }
+  document.getElementById("tr-inbody-history-box").innerHTML = inbodyRecords.length
+    ? ('<div style="font-size:13px;font-weight:800;color:var(--gold-bright);margin-bottom:6px">' + (en ? "📊 InBody Exams History & Comparison" : "📊 سجل ومقارنة فحوصات InBody") + '</div>' + renderInbodyComparisonHTML(inbodyRecords, en))
+    : "";
+
   document.getElementById("tr-kpi-weight").textContent = meas[0] ? meas[0].weight_kg : (prof.start_weight_kg || "--");
 
   const chronMeas = meas.slice().reverse().slice(-7);
@@ -3100,7 +3503,8 @@ async function loadTraineeAll() {
   document.getElementById("tr-home-appts").innerHTML = apHtml || '<div class="empty-state">' + (en ? "No upcoming appointments" : "لا توجد مواعيد مجدولة") + '</div>';
 
   const msgRes = await sb.from("messages").select("*").eq("client_id", cid).order("created_at", { ascending: true });
-  renderChatBox("tr-chat-box", msgRes.data || []);
+  const chatMsgs = (msgRes.data || []).filter(m => !isWorkoutAuditLogMsg(m));
+  renderChatBox("tr-chat-box", chatMsgs);
 
   const aRes = await sb.from("achievements").select("*").eq("client_id", cid).order("created_at", { ascending: false });
   let aHtml = "";
@@ -3158,7 +3562,7 @@ async function saveTraineeMeasurement() {
     const pSide = await uploadProgressPhoto(sInp.files ? sInp.files[0] : null, cid, "side");
     const res = await sb.from("measurements").insert({
       client_id: cid,
-      measured_at: new Date().toISOString().slice(0, 10),
+      measured_at: todayIso(),
       weight_kg: w,
       body_fat_pct: Number(document.getElementById("tp-fat").value) || null,
       waist_cm: Number(document.getElementById("tp-waist").value) || null,
@@ -3236,9 +3640,10 @@ function bindStaticEvents() {
 
   document.getElementById("drawer-shortcuts").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-drawer-tab]");
-    if (!btn) return;
-    closeDrawer();
-    coachNav(btn.getAttribute("data-drawer-tab"));
+    if (btn) {
+      closeDrawer();
+      coachNav(btn.getAttribute("data-drawer-tab"));
+    }
   });
 
   document.getElementById("tab-login-btn").addEventListener("click", () => switchAuthTab("login"));
@@ -3246,7 +3651,6 @@ function bindStaticEvents() {
   document.getElementById("btn-login").addEventListener("click", handleLogin);
   document.getElementById("btn-reg").addEventListener("click", handleRegister);
   document.getElementById("login-pass").addEventListener("keydown", (e) => { if (e.key === "Enter") handleLogin(); });
-  document.getElementById("reg-pass").addEventListener("keydown", (e) => { if (e.key === "Enter") handleRegister(); });
 
   document.getElementById("lbl-pend-wa").addEventListener("click", () => openExternalUrl(getWaUrl()));
   document.getElementById("lbl-pend-ref").addEventListener("click", initSession);
@@ -3257,71 +3661,25 @@ function bindStaticEvents() {
   document.getElementById("lbl-cq-ref").addEventListener("click", loadCoachDashboard);
   document.getElementById("coach-search").addEventListener("input", renderCoachClients);
 
-  document.getElementById("coach-pending-list").addEventListener("click", (e) => {
-    const appBtn = e.target.closest("[data-approve-id]");
-    if (appBtn) return approveClient(appBtn.getAttribute("data-approve-id"));
-    const rejBtn = e.target.closest("[data-reject-id]");
-    if (rejBtn) return rejectClient(rejBtn.getAttribute("data-reject-id"));
-  });
-
-  document.getElementById("coach-clients-list").addEventListener("click", (e) => {
-    const mBtn = e.target.closest("[data-manage-id]");
-    if (mBtn) openCoachClient(mBtn.getAttribute("data-manage-id"));
-  });
-
   document.getElementById("lbl-cm-pdf").addEventListener("click", () => window.print());
   document.getElementById("lbl-cm-back").addEventListener("click", () => coachNav("home"));
   document.getElementById("cm-tabs-bar").addEventListener("click", (e) => {
-    const tBtn = e.target.closest("[data-cmtab]");
-    if (tBtn) switchCmTab(tBtn.getAttribute("data-cmtab"), tBtn);
+    const btn = e.target.closest("[data-cmtab]");
+    if (btn) switchCmTab(btn.getAttribute("data-cmtab"), btn);
   });
 
   document.getElementById("btn-save-cm-profile").addEventListener("click", saveCoachClientProfile);
-  document.getElementById("cw-muscle-chips").addEventListener("click", (e) => {
-    const chip = e.target.closest("[data-musclechip]");
-    if (chip) selectMuscleChip(chip.getAttribute("data-musclechip"));
-  });
+  document.getElementById("btn-new-inbody-entry").addEventListener("click", prepareNewInbodyEntry);
   document.getElementById("cw-preset").addEventListener("change", applyWorkoutPreset);
   document.getElementById("btn-add-cw").addEventListener("click", addCoachWorkout);
   document.getElementById("btn-add-rest").addEventListener("click", addCoachRestDay);
 
-  document.getElementById("cn-meal-chips").addEventListener("click", (e) => {
-    if (e.target.closest("#btn-add-mealslot")) return addMealSlot();
-    const chip = e.target.closest("[data-mealslot]");
-    if (chip) selectMealSlot(chip.getAttribute("data-mealslot"));
-  });
-  document.getElementById("cn-cat-chips").addEventListener("click", (e) => {
-    const chip = e.target.closest("[data-nutcat]");
-    if (chip) selectNutCat(chip.getAttribute("data-nutcat"));
-  });
   document.getElementById("cn-preset").addEventListener("change", applyNutritionPreset);
   document.getElementById("btn-add-cn").addEventListener("click", addCoachNutrition);
   document.getElementById("btn-clear-cn").addEventListener("click", clearNutritionFields);
 
-  document.getElementById("csup-cat-chips").addEventListener("click", (e) => {
-    const chip = e.target.closest("[data-suppcat]");
-    if (chip) selectSuppCat(chip.getAttribute("data-suppcat"));
-  });
   document.getElementById("csup-preset").addEventListener("change", applySuppPreset);
-  document.getElementById("csup-time-chips").addEventListener("click", (e) => {
-    const chip = e.target.closest("[data-supptime]");
-    if (chip) selectSuppTime(chip.getAttribute("data-supptime"));
-  });
   document.getElementById("btn-add-csup").addEventListener("click", addCoachSupp);
-
-  document.getElementById("view-coach-manage").addEventListener("click", (e) => {
-    const delBtn = e.target.closest("[data-del-tbl][data-del-id]");
-    if (delBtn) return delCoachItem(delBtn.getAttribute("data-del-tbl"), delBtn.getAttribute("data-del-id"));
-    const pDel = e.target.closest(".js-del-photo");
-    if (pDel) {
-      deleteMeasurementPhoto(
-        pDel.getAttribute("data-measid"),
-        pDel.getAttribute("data-col"),
-        pDel.getAttribute("data-rawpath"),
-        pDel.getAttribute("data-coach") === "1"
-      );
-    }
-  });
 
   document.getElementById("btn-send-cm-chat").addEventListener("click", sendCoachMessage);
   document.getElementById("cm-chat-input").addEventListener("keydown", (e) => { if (e.key === "Enter") sendCoachMessage(); });
@@ -3341,77 +3699,137 @@ function bindStaticEvents() {
   document.getElementById("lbl-btn-send").addEventListener("click", sendTraineeMessage);
   document.getElementById("tr-chat-input").addEventListener("keydown", (e) => { if (e.key === "Enter") sendTraineeMessage(); });
 
-  document.body.addEventListener("click", (e) => {
-    const subBtn = e.target.closest(".pkg-sub-btn");
-    if (subBtn) {
-      openExternalUrl(getWaUrl(subBtn.getAttribute("data-watext") || ""));
+  document.getElementById("nav-coach").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-tab]");
+    if (btn) coachNav(btn.getAttribute("data-tab"));
+  });
+  document.getElementById("nav-trainee").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-tab]");
+    if (btn) trNav(btn.getAttribute("data-tab"));
+  });
+  document.getElementById("rail-links").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-tab]");
+    if (!btn || !currentClient) return;
+    if (currentClient.role === "coach") coachNav(btn.getAttribute("data-tab"));
+    else trNav(btn.getAttribute("data-tab"));
+  });
+
+  document.addEventListener("click", (e) => {
+    const pkgBtn = e.target.closest(".pkg-sub-btn");
+    if (pkgBtn) {
+      openExternalUrl(getWaUrl(pkgBtn.getAttribute("data-watext") || ""));
       return;
     }
-    const woDone = e.target.closest("[data-done-wo]");
-    if (woDone) {
-      toggleTraineeWorkout(woDone.getAttribute("data-done-wo"), true);
+    const appBtn = e.target.closest("[data-approve-id]");
+    if (appBtn) {
+      approveClient(appBtn.getAttribute("data-approve-id"));
       return;
     }
-    const nutDone = e.target.closest("[data-done-nut]");
-    if (nutDone) {
-      toggleTraineeNutrition(nutDone.getAttribute("data-done-nut"), true);
+    const rejBtn = e.target.closest("[data-reject-id]");
+    if (rejBtn) {
+      rejectClient(rejBtn.getAttribute("data-reject-id"));
       return;
     }
-    const repBtn = e.target.closest(".js-rep-photo");
-    if (repBtn) {
-      triggerReplacePhoto(repBtn.getAttribute("data-measid"), repBtn.getAttribute("data-col"), repBtn.getAttribute("data-rawpath"));
+    const manBtn = e.target.closest("[data-manage-id]");
+    if (manBtn) {
+      openCoachClient(manBtn.getAttribute("data-manage-id"));
       return;
     }
-    const trDelPhoto = e.target.closest("#view-tr-progress .js-del-photo");
-    if (trDelPhoto) {
+    const editWoBtn = e.target.closest("[data-edit-wo]");
+    if (editWoBtn) {
+      openEditWorkoutModal(editWoBtn.getAttribute("data-edit-wo"));
+      return;
+    }
+    const delBtn = e.target.closest("[data-del-tbl]");
+    if (delBtn) {
+      delCoachItem(
+        delBtn.getAttribute("data-del-tbl"),
+        delBtn.getAttribute("data-del-id"),
+        delBtn.getAttribute("data-del-name") || ""
+      );
+      return;
+    }
+    const mChip = e.target.closest("[data-musclechip]");
+    if (mChip) {
+      selectMuscleChip(mChip.getAttribute("data-musclechip"));
+      return;
+    }
+    const slotChip = e.target.closest("[data-mealslot]");
+    if (slotChip) {
+      selectMealSlot(slotChip.getAttribute("data-mealslot"));
+      return;
+    }
+    if (e.target.closest("#btn-add-mealslot")) {
+      addMealSlot();
+      return;
+    }
+    const nutCatChip = e.target.closest("[data-nutcat]");
+    if (nutCatChip) {
+      selectNutCat(nutCatChip.getAttribute("data-nutcat"));
+      return;
+    }
+    const suppCatChip = e.target.closest("[data-suppcat]");
+    if (suppCatChip) {
+      selectSuppCat(suppCatChip.getAttribute("data-suppcat"));
+      return;
+    }
+    const suppTimeChip = e.target.closest("[data-supptime]");
+    if (suppTimeChip) {
+      selectSuppTime(suppTimeChip.getAttribute("data-supptime"));
+      return;
+    }
+    const woDoneBtn = e.target.closest("[data-done-wo]");
+    if (woDoneBtn) {
+      toggleTraineeWorkout(woDoneBtn.getAttribute("data-done-wo"), true);
+      return;
+    }
+    const nutDoneBtn = e.target.closest("[data-done-nut]");
+    if (nutDoneBtn) {
+      toggleTraineeNutrition(nutDoneBtn.getAttribute("data-done-nut"), true);
+      return;
+    }
+    const repPhotoBtn = e.target.closest(".js-rep-photo");
+    if (repPhotoBtn) {
+      triggerReplacePhoto(
+        repPhotoBtn.getAttribute("data-measid"),
+        repPhotoBtn.getAttribute("data-col"),
+        repPhotoBtn.getAttribute("data-rawpath")
+      );
+      return;
+    }
+    const delPhotoBtn = e.target.closest(".js-del-photo");
+    if (delPhotoBtn) {
       deleteMeasurementPhoto(
-        trDelPhoto.getAttribute("data-measid"),
-        trDelPhoto.getAttribute("data-col"),
-        trDelPhoto.getAttribute("data-rawpath"),
-        false
+        delPhotoBtn.getAttribute("data-measid"),
+        delPhotoBtn.getAttribute("data-col"),
+        delPhotoBtn.getAttribute("data-rawpath"),
+        delPhotoBtn.getAttribute("data-coach") === "1"
       );
     }
   });
-
-  document.getElementById("nav-coach").addEventListener("click", (e) => {
-    const item = e.target.closest(".nav-item[data-tab]");
-    if (item) coachNav(item.getAttribute("data-tab"));
-  });
-
-  document.getElementById("nav-trainee").addEventListener("click", (e) => {
-    const item = e.target.closest(".nav-item[data-tab]");
-    if (item) trNav(item.getAttribute("data-tab"));
-  });
-
-  document.getElementById("rail-links").addEventListener("click", (e) => {
-    const item = e.target.closest(".rail-item[data-tab]");
-    if (!item || !currentClient) return;
-    const tab = item.getAttribute("data-tab");
-    if (currentClient.role === "coach") coachNav(tab);
-    else trNav(tab);
-  });
 }
 
-window.addEventListener("DOMContentLoaded", async () => {
-  if (localStorage.getItem("filtar_theme") === "light") document.body.classList.add("light-mode");
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
-  }
-  bindStaticEvents();
-  renderMuscleChips();
-  renderMealSlotChips();
-  renderNutritionCats();
-  renderSuppCats();
-  renderSuppTimingChips();
-  applyLang();
+document.addEventListener("contextmenu", (e) => {
+  if (!document.body.classList.contains("protect-content")) return;
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+  e.preventDefault();
+});
 
-  const splashFallback = setTimeout(hideSplash, 2200);
-  try {
-    await initSession();
-  } finally {
-    clearTimeout(splashFallback);
-    hideSplash();
+document.addEventListener("keydown", (e) => {
+  if (!document.body.classList.contains("protect-content")) return;
+  if ((e.ctrlKey || e.metaKey) && ["p", "s", "u"].includes((e.key || "").toLowerCase())) {
+    e.preventDefault();
   }
+});
+
+window.addEventListener("DOMContentLoaded", () => {
+  if (localStorage.getItem("filtar_theme") === "light") document.body.classList.add("light-mode");
+  const ibDateEl = document.getElementById("cm-inbody-date");
+  if (ibDateEl && !ibDateEl.value) ibDateEl.value = todayIso();
+  bindStaticEvents();
+  applyLang();
+  initSession().catch(() => hideSplash());
+  setTimeout(hideSplash, 2600);
 });
 </script>
 </body>
