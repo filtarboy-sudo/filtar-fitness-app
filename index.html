@@ -14,7 +14,7 @@ const OFFICIAL_PHONE = "0545716392";
 const WHATSAPP_NUMBER = "966545716392";
 const APP_SHARE_URL = "https://filtarboy-sudo.github.io/filtar-fitness-app/";
 // أضف هنا فقط المفتاح العام (VAPID Public Key) بعد توليده؛ لا تضع المفتاح الخاص هنا أبداً!
-const VAPID_PUBLIC_KEY = "";
+const VAPID_PUBLIC_KEY = "BE5dn45lYP1SZ-bYixG8LecQTcQwSW0s4Uy827E_Z8BD8sBLbwRB7ptMl6bYh70AG-dw1J4uElsQvDoPBt1vIOM";
 </script>
 <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 <link rel="manifest" href="manifest.json">
@@ -1976,7 +1976,7 @@ async function pushNotificationEvent({ clientId, recipientRole, category, title,
         notifTableAvailable = false;
       } else if (!res.error) {
         // Trigger Edge Function asynchronously if deployed (non-blocking)
-        try { sb.functions.invoke("send-push", { body: row }).catch(() => {}); } catch (e) {}
+        try { sb.functions.invoke("send-push-", { body: row }).catch(() => {}); } catch (e) {}
         return;
       }
     } catch (e) {}
