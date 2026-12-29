@@ -1,64 +1,27 @@
-const CACHE_NAME = "filtar-fitness-v3";
-const STATIC_ASSETS = [
-  "./",
-  "./index.html",
-  "./manifest.json"
-];
-
+// FILTAR FITNESS APP — Service Worker (Web Push + Deep Links)
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)).catch(() => {})
-  );
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
-      )
-    ).then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener("fetch", (event) => {
-  const req = event.request;
-  if (req.method !== "GET") return;
-
-  const url = new URL(req.url);
-  if (url.hostname.includes("supabase.co")) return;
-
-  event.respondWith(
-    fetch(req)
-      .then((res) => {
-        if (res && res.status === 200 && url.origin === self.location.origin) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
-        }
-        return res;
-      })
-      .catch(() => caches.match(req))
-  );
+  event.waitUntil(self.clients.claim());
 });
 
 self.addEventListener("push", (event) => {
   let payload = {
     title: "FILTAR FITNESS",
-    body: "لديك إشعار جديد في التطبيق",
+    body: "لديك إشعار جديد",
+    target_view: "",
+    target_id: "",
     category: "general",
-    notificationId: null,
-    targetTab: null,
-    targetSubtab: null,
-    targetClientId: null,
-    soundEnabled: true,
-    vibrationEnabled: true
+    tag: "filtar-notif",
+    vibrate: true
   };
 
   if (event.data) {
     try {
       const parsed = event.data.json();
-      payload = { ...payload, ...parsed };
+      payload = Object.assign({}, payload, parsed || {});
     } catch (e) {
       payload.body = event.data.text() || payload.body;
     }
@@ -70,54 +33,41 @@ self.addEventListener("push", (event) => {
     badge: "https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png",
     dir: "rtl",
     lang: "ar",
-    tag: payload.notificationId || ("filtar-" + (payload.category || "general")),
-    renotify: true,
-    silent: payload.soundEnabled === false,
+    tag: payload.dedupe_key || payload.tag || ("filtar-" + Date.now()),
+    renotify: false,
+    vibrate: payload.vibrate === false ? [] : [140, 80, 140],
     data: {
-      notificationId: payload.notificationId || null,
-      targetTab: payload.targetTab || null,
-      targetSubtab: payload.targetSubtab || null,
-      targetClientId: payload.targetClientId || null
+      target_view: payload.target_view || "",
+      target_id: payload.target_id || "",
+      url: payload.url || "./"
     }
   };
 
-  if (payload.vibrationEnabled !== false) {
-    options.vibrate = [180, 90, 180];
-  }
-
-  event.waitUntil(
-    self.registration.showNotification(payload.title, options)
-  );
+  event.waitUntil(self.registration.showNotification(payload.title, options));
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const data = event.notification.data || {};
-  const targetUrl = new URL("./", self.location.origin + "/filtar-fitness-app/").toString();
+  const targetView = data.target_view || "";
+  const targetId = data.target_id || "";
 
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
         if ("focus" in client) {
+          client.focus();
           client.postMessage({
-            type: "FILTAR_NOTIFICATION_CLICK",
-            payload: data
+            type: "FILTAR_NOTIF_CLICK",
+            target_view: targetView,
+            target_id: targetId
           });
-          return client.focus();
+          return;
         }
       }
       if (self.clients.openWindow) {
-        return self.clients.openWindow(targetUrl).then((winClient) => {
-          if (winClient && "postMessage" in winClient) {
-            setTimeout(() => {
-              winClient.postMessage({
-                type: "FILTAR_NOTIFICATION_CLICK",
-                payload: data
-              });
-            }, 900);
-          }
-          return winClient;
-        });
+        const hash = targetView ? ("#notif=" + encodeURIComponent(targetView) + (targetId ? ":" + encodeURIComponent(targetId) : "")) : "";
+        return self.clients.openWindow("./" + hash);
       }
     })
   );
