@@ -3715,7 +3715,15 @@ document.getElementById("btn-forgot-pass")?.addEventListener("click", () => {
         body: { client_id: selectedClient.id, new_password: newPass }
       });
       if (error || !data?.ok) {
-        const msg = data?.error || error?.message || "تعذر التحديث. تأكد من نشر دالة reset-trainee-password في Supabase.";
+        let msg = data?.error || error?.message || "تعذر التحديث. تأكد من نشر دالة reset-trainee-password في Supabase.";
+        if (error && error.context && typeof error.context.json === "function") {
+          try {
+            const errBody = await error.context.json();
+            if (errBody?.error) msg = errBody.error + (error.context.status ? " (HTTP " + error.context.status + ")" : "");
+          } catch (_) {
+            if (error.context.status) msg += " (HTTP " + error.context.status + ")";
+          }
+        }
         throw new Error(msg);
       }
       statusEl.style.color = "var(--success)";
