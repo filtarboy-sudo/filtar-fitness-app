@@ -1322,6 +1322,23 @@ body.light-mode .wo-perf-tile { background: #fbf8f1; }
   background: linear-gradient(135deg, #f3d796, #c1923f); color: #130f07;
 }
 
+
+/* ==================== PHASE 8 (GOLD MUSCLE FOCUS MAP) ==================== */
+.muscle-map-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 14px; margin-bottom: 12px; border-radius: 14px;
+  background: linear-gradient(155deg, rgba(213,173,99,0.08), rgba(0,0,0,0.28));
+  border: 1px solid rgba(213,173,99,0.24);
+}
+body.light-mode .muscle-map-card { background: #fbf8f1; }
+.mm-svgs { display: flex; gap: 10px; align-items: center; flex-shrink: 0; }
+.mm-svgs svg { width: 58px; height: 112px; display: block; }
+.mm-part { fill: rgba(255,255,255,0.10); stroke: rgba(213,173,99,0.28); stroke-width: 1.2; transition: fill 0.3s ease, filter 0.3s ease; }
+body.light-mode .mm-part { fill: rgba(0,0,0,0.08); }
+.mm-part.active { fill: #d5ad63; stroke: #f3d796; filter: drop-shadow(0 0 6px rgba(243,215,150,0.65)); }
+.mm-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.mm-chip { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(213,173,99,0.16); color: var(--gold-bright); border: 1px solid rgba(213,173,99,0.35); }
+
 </style>
 </head>
 <body>
@@ -1688,7 +1705,8 @@ body.light-mode .wo-perf-tile { background: #fbf8f1; }
       <label>تصنيف الأكلات الجاهزة</label>
       <div class="muscle-chips" id="cn-cat-chips"></div>
       <label for="cn-preset">اختيار سريع من مكتبة الأكلات والوجبات (يُجمع تلقائياً عند إضافة أكثر من صنف)</label>
-      <select id="cn-preset"></select>
+      <input id="cn-lib-search" type="search" placeholder="🔎 ابحث في مكتبة الأكلات (مثال: دجاج، أرز، بيض)..." style="margin-bottom:8px;font-size:12.5px">
+          <select id="cn-preset"></select>
       <div class="grid-2">
         <div><label for="cn-meal">اسم الوجبة</label><input id="cn-meal" value="الوجبة 1 — فطور" placeholder="فطور / غداء / سناك"></div>
         <div><label for="cn-cal">السعرات (kcal)</label><input id="cn-cal" type="number" placeholder="450"></div>
@@ -1908,6 +1926,53 @@ body.light-mode .wo-perf-tile { background: #fbf8f1; }
         <div style="display:flex;gap:6px;align-items:center">
           <span class="badge badge-gold" id="tr-wo-updated-badge">آخر تحديث: --</span>
           <span class="badge badge-gold" id="tr-wo-count">0</span>
+        </div>
+      </div>
+      <div class="muscle-map-card" id="tr-muscle-map-card">
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:900;color:var(--gold-bright)">🎯 العضلات المستهدفة اليوم</div>
+          <div id="mm-subtitle" style="font-size:11.5px;color:var(--muted);margin-top:2px">تُلوّن تلقائياً باللون الذهبي حسب تمرينك</div>
+          <div class="mm-chips" id="mm-active-chips"></div>
+        </div>
+        <div class="mm-svgs" aria-hidden="true">
+          <!-- Front Silhouette -->
+          <svg viewBox="0 0 60 120">
+            <circle cx="30" cy="12" r="7" class="mm-part"/>
+            <rect x="25" y="20" width="10" height="5" rx="2" class="mm-part"/>
+            <!-- Shoulders -->
+            <ellipse cx="14" cy="30" rx="5.5" ry="6" class="mm-part" data-muscle="أكتاف"/>
+            <ellipse cx="46" cy="30" rx="5.5" ry="6" class="mm-part" data-muscle="أكتاف"/>
+            <!-- Chest -->
+            <rect x="19" y="25" width="22" height="14" rx="4" class="mm-part" data-muscle="صدر"/>
+            <!-- Biceps -->
+            <rect x="10" y="37" width="6.5" height="18" rx="3" class="mm-part" data-muscle="بايسبس"/>
+            <rect x="43.5" y="37" width="6.5" height="18" rx="3" class="mm-part" data-muscle="بايسبس"/>
+            <!-- Abs -->
+            <rect x="21" y="40" width="18" height="20" rx="3" class="mm-part" data-muscle="بطن"/>
+            <!-- Quads / Legs -->
+            <rect x="19" y="62" width="10" height="28" rx="4" class="mm-part" data-muscle="أرجل"/>
+            <rect x="31" y="62" width="10" height="28" rx="4" class="mm-part" data-muscle="أرجل"/>
+            <rect x="20" y="92" width="8" height="22" rx="3" class="mm-part" data-muscle="أرجل"/>
+            <rect x="32" y="92" width="8" height="22" rx="3" class="mm-part" data-muscle="أرجل"/>
+          </svg>
+          <!-- Back Silhouette -->
+          <svg viewBox="0 0 60 120">
+            <circle cx="30" cy="12" r="7" class="mm-part"/>
+            <rect x="25" y="20" width="10" height="5" rx="2" class="mm-part"/>
+            <!-- Shoulders -->
+            <ellipse cx="14" cy="30" rx="5.5" ry="6" class="mm-part" data-muscle="أكتاف"/>
+            <ellipse cx="46" cy="30" rx="5.5" ry="6" class="mm-part" data-muscle="أكتاف"/>
+            <!-- Back -->
+            <path d="M18,25 L42,25 L38,57 L22,57 Z" class="mm-part" data-muscle="ظهر"/>
+            <!-- Triceps -->
+            <rect x="10" y="37" width="6.5" height="18" rx="3" class="mm-part" data-muscle="ترايسبس"/>
+            <rect x="43.5" y="37" width="6.5" height="18" rx="3" class="mm-part" data-muscle="ترايسبس"/>
+            <!-- Legs back -->
+            <rect x="19" y="60" width="10" height="30" rx="4" class="mm-part" data-muscle="أرجل"/>
+            <rect x="31" y="60" width="10" height="30" rx="4" class="mm-part" data-muscle="أرجل"/>
+            <rect x="20" y="92" width="8" height="22" rx="3" class="mm-part" data-muscle="أرجل"/>
+            <rect x="32" y="92" width="8" height="22" rx="3" class="mm-part" data-muscle="أرجل"/>
+          </svg>
         </div>
       </div>
       <div class="wo-perf-strip" id="tr-wo-perf-strip">
@@ -5505,6 +5570,67 @@ function syncQuietHoursUI() {
       const source = cachedOpts.length ? cachedOpts : Array.from(libSelect.options).map(o => ({ value: o.value, text: o.textContent || "" }));
       const filtered = q ? source.filter((o, idx) => idx === 0 || o.text.toLowerCase().includes(q) || o.value.toLowerCase().includes(q)) : source;
       libSelect.innerHTML = filtered.map(o => '<option value="' + esc(o.value) + '">' + esc(o.text) + '</option>').join("");
+    });
+  }
+})();
+
+
+/* ==================== PHASE 8 (GOLD MUSCLE MAP SYNC & NUTRITION LIBRARY SEARCH) ==================== */
+(function initPhase8Features() {
+  const listEl = document.getElementById("tr-workouts-list");
+  const mapCard = document.getElementById("tr-muscle-map-card");
+  const KNOWN_MUSCLES = ["صدر", "ظهر", "أرجل", "أكتاف", "بايسبس", "ترايسبس", "بطن", "كارديو"];
+
+  function syncMuscleMap() {
+    if (!listEl || !mapCard) return;
+    const text = listEl.textContent || "";
+    const active = new Set();
+    for (const m of KNOWN_MUSCLES) {
+      if (text.includes(m)) active.add(m);
+    }
+    // Check common aliases
+    if (/بنش|تفتيح|فلاي|انكلاين|ديكلاين/i.test(text)) active.add("صدر");
+    if (/سحب|تجديف|ديدليفت|عقلة|row/i.test(text)) active.add("ظهر");
+    if (/سكوات|أرجل|لانجز|سمانة|leg press|leg curl|leg extension/i.test(text)) active.add("أرجل");
+    if (/باي|curl/i.test(text) && !/leg curl/i.test(text)) active.add("بايسبس");
+    if (/تراي|tricep|ديبس/i.test(text)) active.add("ترايسبس");
+    if (/كتف|أكتاف|رفرفة جانبي|shoulder/i.test(text)) active.add("أكتاف");
+    if (/بطن|abs|بلانك|كرانش/i.test(text)) active.add("بطن");
+
+    for (const part of mapCard.querySelectorAll(".mm-part[data-muscle]")) {
+      const mName = part.getAttribute("data-muscle");
+      part.classList.toggle("active", active.has(mName));
+    }
+    const chipsEl = document.getElementById("mm-active-chips");
+    if (chipsEl) {
+      chipsEl.innerHTML = active.size
+        ? Array.from(active).map(m => '<span class="mm-chip">' + esc(m) + '</span>').join("")
+        : '<span style="font-size:11px;color:var(--muted)">لم تُحدد عضلات بعد</span>';
+    }
+  }
+
+  if (listEl && window.MutationObserver) {
+    new MutationObserver(() => setTimeout(syncMuscleMap, 50)).observe(listEl, { childList: true });
+  }
+  syncMuscleMap();
+
+  // Instant Search filter for Coach Nutrition Library dropdown (#cn-preset)
+  const nutSearch = document.getElementById("cn-lib-search");
+  const nutSelect = document.getElementById("cn-preset");
+  if (nutSearch && nutSelect) {
+    let cachedOpts = [];
+    function captureOpts() {
+      if (nutSelect.options.length > cachedOpts.length) {
+        cachedOpts = Array.from(nutSelect.options).map(o => ({ value: o.value, text: o.textContent || "" }));
+      }
+    }
+    nutSearch.addEventListener("focus", captureOpts);
+    nutSearch.addEventListener("input", () => {
+      captureOpts();
+      const q = nutSearch.value.trim().toLowerCase();
+      const source = cachedOpts.length ? cachedOpts : Array.from(nutSelect.options).map(o => ({ value: o.value, text: o.textContent || "" }));
+      const filtered = q ? source.filter((o, idx) => idx === 0 || o.text.toLowerCase().includes(q) || o.value.toLowerCase().includes(q)) : source;
+      nutSelect.innerHTML = filtered.map(o => '<option value="' + esc(o.value) + '">' + esc(o.text) + '</option>').join("");
     });
   }
 })();
