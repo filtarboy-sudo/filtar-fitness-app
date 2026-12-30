@@ -2658,6 +2658,116 @@ img[src=""], img:not([src]) { display: none !important; }
 }
 </style>
 
+
+<style id="v8-upgrade-css">
+/* WCAG 2.2 AA visible focus ring */
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+  outline: 2px solid #e5c27a !important;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* V8 Interactive Per-Day Sections */
+.v8-sec-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.v8-sec-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #0d0d10;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 9px;
+}
+.v8-sec-item-main {
+  flex: 1;
+  min-width: 0;
+}
+.v8-sec-item-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f4f4f6;
+}
+.v8-sec-item-meta {
+  font-size: 11.5px;
+  color: #b9b9c4;
+  margin-top: 2px;
+}
+.v8-sec-del {
+  border: 1px solid rgba(255,100,100,0.35);
+  background: rgba(255,90,90,0.10);
+  color: #ff9c9c;
+  border-radius: 7px;
+  padding: 5px 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 32px;
+  flex-shrink: 0;
+}
+.v8-sec-add-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 6px;
+}
+.v8-sec-add-row input {
+  min-height: 36px;
+  font-size: 12.5px !important;
+  padding: 6px 9px !important;
+}
+.v8-sec-add-note {
+  margin-top: 6px;
+  width: 100%;
+  min-height: 36px;
+  font-size: 12.5px !important;
+  padding: 6px 9px !important;
+}
+.v8-sec-add-btn {
+  margin-top: 7px;
+  width: 100%;
+  min-height: 36px;
+}
+.v8-coach-day-notes {
+  width: 100%;
+  min-height: 76px;
+  background: #0d0d10;
+  border: 1px solid rgba(229,194,122,0.28);
+  border-radius: 9px;
+  color: #f4f4f6;
+  padding: 9px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  resize: vertical;
+}
+.v8-sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(229,194,122,0.3);
+  background: #141418;
+  color: #e5c27a;
+  cursor: pointer;
+}
+.v8-sec-empty {
+  font-size: 12px;
+  color: #8f8f9c;
+  padding: 4px 2px 8px;
+}
+</style>
+
 </head>
 <body>
 <div id="net-status-bar" class="hidden">⚠️ لا يوجد اتصال بالإنترنت — قد لا تُحفظ التغييرات حتى يعود الاتصال</div>
@@ -4238,10 +4348,16 @@ async function pushNotificationEvent({ clientId, recipientRole, category, title,
 
   if (notifTableAvailable) {
     try {
-      const res = await sb.from("notifications").insert(row);
-      if (res.error && (res.error.code === "42P01" || String(res.error.message || "").includes("does not exist"))) {
+      let res = await sb.from("notifications").insert(row);
+      if (res.error && String(res.error.message || "").includes("recipient_role")) {
+        const rowNoRole = Object.assign({}, row);
+        delete rowNoRole.recipient_role;
+        res = await sb.from("notifications").insert(rowNoRole);
+      }
+      if (res.error && (res.error.code === "42P01" || (String(res.error.message || "").includes("relation") && String(res.error.message || "").includes("does not exist")))) {
         notifTableAvailable = false;
       } else if (!res.error) {
+        try { if (typeof window.playFiltarNotifSound === "function") window.playFiltarNotifSound(); } catch (e) {}
         // Trigger Edge Function asynchronously if deployed (non-blocking)
         try { sb.functions.invoke("send-push-", { body: row }).catch(() => {}); } catch (e) {}
         return;
@@ -4267,7 +4383,7 @@ async function loadNotifications() {
     }
     if (res.error) {
       lastNotifErrMsg = res.error.message || String(res.error.code || "خطأ غير معروف");
-      if (res.error.code === "42P01" || String(res.error.message || "").includes("does not exist")) {
+      if (res.error.code === "42P01" || (String(res.error.message || "").includes("relation") && String(res.error.message || "").includes("does not exist"))) {
         notifTableAvailable = false;
       }
     } else {
@@ -9249,6 +9365,196 @@ setTimeout(() => { try { loadExercisesLibrary(false); } catch (_) {} }, 800);
   } else {
     initV7();
   }
+})();
+</script>
+
+
+<script id="v8-upgrade-js">
+(function() {
+  const SEC_KEY = "filtar_v8_day_sections_v1";
+  const SOUND_KEY = "filtar_v8_notif_sound";
+  const SECTIONS = [
+    { id: "warmup", label: "🔥 الإحماء", placeholderName: "مثال: مشي سريع / تدوير مفاصل", placeholderDur: "5-10 دقائق" },
+    { id: "cardio", label: "🏃 الكارديو", placeholderName: "مثال: سير بميل خفيف / دراجة", placeholderDur: "20 دقيقة" },
+    { id: "abs",    label: "🧱 تمارين البطن", placeholderName: "مثال: بلانك / كرانش", placeholderDur: "3×15 أو 45ث" },
+    { id: "stretch",label: "🧘 الإطالات", placeholderName: "مثال: إطالة خلفية / صدر", placeholderDur: "5 دقائق" },
+    { id: "notes",  label: "📝 ملاحظات المدرب", isNote: true }
+  ];
+
+  // Lightweight Web Audio API double-chime (no external audio files needed)
+  window.playFiltarNotifSound = function() {
+    try {
+      if (localStorage.getItem(SOUND_KEY) === "off") return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const now = ctx.currentTime;
+      [660, 880].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + i * 0.12);
+        gain.gain.setValueAtTime(0.0001, now + i * 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.09, now + i * 0.12 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.12 + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.12);
+        osc.stop(now + i * 0.12 + 0.25);
+      });
+    } catch (_) {}
+  };
+
+  function getCid() {
+    return (typeof selectedClient !== "undefined" && selectedClient && selectedClient.id)
+      ? selectedClient.id : "default";
+  }
+  function getActiveDay() {
+    const activeBtn = document.querySelector("#v7-day-strip .v7-day-btn.active");
+    if (activeBtn) return activeBtn.getAttribute("data-v7-day") || "السبت";
+    const sel = document.getElementById("cw-day");
+    return (sel && sel.value) || "السبت";
+  }
+  function loadAll() {
+    try { return JSON.parse(localStorage.getItem(SEC_KEY) || "{}"); } catch (_) { return {}; }
+  }
+  function saveAll(data) {
+    try { localStorage.setItem(SEC_KEY, JSON.stringify(data)); } catch (_) {}
+  }
+  function getDayBucket(cid, day) {
+    const all = loadAll();
+    if (!all[cid]) all[cid] = {};
+    if (!all[cid][day]) all[cid][day] = { warmup: [], cardio: [], abs: [], stretch: [], notes: "" };
+    return { all, bucket: all[cid][day] };
+  }
+  function escHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+
+  function renderV8Sections() {
+    const wrap = document.getElementById("v7-eod-accordions");
+    if (!wrap) return;
+    const cid = getCid();
+    const day = getActiveDay();
+    const { bucket } = getDayBucket(cid, day);
+
+    // Remember which <details> are currently open
+    const openIds = new Set();
+    wrap.querySelectorAll("details[data-v8-sec][open]").forEach(d => openIds.add(d.getAttribute("data-v8-sec")));
+
+    wrap.innerHTML = SECTIONS.map(sec => {
+      if (sec.isNote) {
+        const hasNote = !!(bucket.notes && bucket.notes.trim());
+        return '<details class="v7-eod-acc" data-v8-sec="notes"' + (openIds.has("notes") ? " open" : "") + '>' +
+          '<summary><span>' + sec.label + ' — ' + escHtml(day) + '</span>' +
+            '<span class="v7-acc-count">' + (hasNote ? "محفوظة" : "فارغة") + '</span>' +
+          '</summary>' +
+          '<div class="v7-eod-acc-body">' +
+            '<textarea class="v8-coach-day-notes" data-v8-notes-day="' + escHtml(day) + '" placeholder="اكتب توجيهات أو ملاحظات هذا اليوم...">' + escHtml(bucket.notes || "") + '</textarea>' +
+          '</div>' +
+        '</details>';
+      }
+      const items = Array.isArray(bucket[sec.id]) ? bucket[sec.id] : [];
+      const listHtml = items.length
+        ? '<div class="v8-sec-list">' + items.map((it, idx) =>
+            '<div class="v8-sec-item">' +
+              '<div class="v8-sec-item-main">' +
+                '<div class="v8-sec-item-name">' + escHtml(it.name) + '</div>' +
+                '<div class="v8-sec-item-meta">' + escHtml(it.dur || "") + (it.note ? (" • " + escHtml(it.note)) : "") + '</div>' +
+              '</div>' +
+              '<button type="button" class="v8-sec-del" data-v8-del-sec="' + sec.id + '" data-v8-del-idx="' + idx + '" aria-label="حذف">حذف</button>' +
+            '</div>'
+          ).join("") + '</div>'
+        : '<div class="v8-sec-empty">لا توجد عناصر مضافة لهذا اليوم بعد.</div>';
+
+      return '<details class="v7-eod-acc" data-v8-sec="' + sec.id + '"' + (openIds.has(sec.id) ? " open" : "") + '>' +
+        '<summary><span>' + sec.label + ' — ' + escHtml(day) + '</span>' +
+          '<span class="v7-acc-count">' + (items.length ? (items.length + " عنصر") : "إضافة") + '</span>' +
+        '</summary>' +
+        '<div class="v7-eod-acc-body">' +
+          listHtml +
+          '<div class="v8-sec-add-row">' +
+            '<input type="text" data-v8-in-name="' + sec.id + '" placeholder="' + sec.placeholderName + '">' +
+            '<input type="text" data-v8-in-dur="' + sec.id + '" placeholder="' + sec.placeholderDur + '">' +
+          '</div>' +
+          '<input type="text" class="v8-sec-add-note" data-v8-in-note="' + sec.id + '" placeholder="ملاحظة قصيرة (اختياري)">' +
+          '<button type="button" class="btn btn-sm v8-sec-add-btn" data-v8-add-btn="' + sec.id + '">➕ إضافة إلى ' + sec.label.replace(/^[^ ]+\s/, "") + '</button>' +
+        '</div>' +
+      '</details>';
+    }).join("");
+  }
+
+  // Event delegation for add/delete/notes
+  document.addEventListener("click", (e) => {
+    const addBtn = e.target && e.target.closest && e.target.closest("[data-v8-add-btn]");
+    if (addBtn) {
+      const secId = addBtn.getAttribute("data-v8-add-btn");
+      const wrap = document.getElementById("v7-eod-accordions");
+      if (!wrap) return;
+      const nameEl = wrap.querySelector('[data-v8-in-name="' + secId + '"]');
+      const durEl  = wrap.querySelector('[data-v8-in-dur="' + secId + '"]');
+      const noteEl = wrap.querySelector('[data-v8-in-note="' + secId + '"]');
+      const name = (nameEl && nameEl.value || "").trim();
+      if (!name) {
+        if (typeof showToast === "function") showToast("اكتب اسم التمرين أو الإحماء أولًا", "err");
+        if (nameEl) nameEl.focus();
+        return;
+      }
+      const { all, bucket } = getDayBucket(getCid(), getActiveDay());
+      bucket[secId].push({
+        name: name,
+        dur: (durEl && durEl.value || "").trim(),
+        note: (noteEl && noteEl.value || "").trim()
+      });
+      saveAll(all);
+      renderV8Sections();
+      if (typeof showToast === "function") showToast("تم الحفظ لهذا اليوم", "ok");
+      return;
+    }
+
+    const delBtn = e.target && e.target.closest && e.target.closest("[data-v8-del-sec]");
+    if (delBtn) {
+      const secId = delBtn.getAttribute("data-v8-del-sec");
+      const idx = parseInt(delBtn.getAttribute("data-v8-del-idx"), 10);
+      const { all, bucket } = getDayBucket(getCid(), getActiveDay());
+      if (Array.isArray(bucket[secId]) && idx >= 0 && idx < bucket[secId].length) {
+        bucket[secId].splice(idx, 1);
+        saveAll(all);
+        renderV8Sections();
+      }
+      return;
+    }
+
+    // Re-render V8 sections whenever the active day tab changes
+    if (e.target && e.target.closest && e.target.closest("#v7-day-strip .v7-day-btn")) {
+      setTimeout(renderV8Sections, 30);
+    }
+  });
+
+  document.addEventListener("input", (e) => {
+    const ta = e.target;
+    if (ta && ta.classList && ta.classList.contains("v8-coach-day-notes")) {
+      const { all, bucket } = getDayBucket(getCid(), getActiveDay());
+      bucket.notes = ta.value || "";
+      saveAll(all);
+    }
+  });
+
+  function initV8() {
+    setTimeout(renderV8Sections, 120);
+    // Keep synced when switching clients
+    let lastCid = getCid();
+    setInterval(() => {
+      const c = getCid();
+      if (c !== lastCid) {
+        lastCid = c;
+        renderV8Sections();
+      }
+    }, 800);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initV8);
+  else initV8();
 })();
 </script>
 
