@@ -3323,26 +3323,45 @@ async function deleteMeasurementPhoto(measId, colName, oldPath, isCoachView) {
     toast("تم حذف الصورة", "ok");
     if (isCoachView) await loadCoachClientDetails(); else await loadTraineeAll();
   } catch (err) { toast("فشل الحذف: " + err.message, "err"); } finally { isSaving = false; }
+}
+function openDeleteMeasConfirm(measId, pathsCsv, isCoachView) {
+  if (!measId) return;
+  const body =
+    '<p style="font-size:13.5px;line-height:1.7;margin:0 0 14px;color:var(--text)">هل أنت متأكد من حذف <strong>بطاقة القياس كاملة</strong> مع جميع الصور المرتبطة بها؟ لا يمكن التراجع عن هذا الإجراء.</p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<button type="button" class="btn btn-sm" id="btn-confirm-del-meas" style="flex:1;background:linear-gradient(135deg,#e05252,#b53232);color:#fff;border:none">🗑️ نعم، احذف نهائياً</button>' +
+      '<button type="button" class="btn btn-outline btn-sm" id="btn-cancel-del-meas" style="flex:1">إلغاء</button>' +
+    '</div>';
+  openModal("تأكيد حذف القياس", body);
+  const okBtn = document.getElementById("btn-confirm-del-meas");
+  const cancelBtn = document.getElementById("btn-cancel-del-meas");
+  if (cancelBtn) cancelBtn.onclick = () => closeModal();
+  if (okBtn) okBtn.onclick = async () => {
+    okBtn.disabled = true;
+    okBtn.textContent = "جاري الحذف...";
+    await deleteMeasurementRow(measId, pathsCsv, isCoachView);
+    closeModal();
+  };
+}
 async function deleteMeasurementRow(measId, pathsCsv, isCoachView) {
-  if (isSaving || !measId) return;
-  if (!confirm("هل تريد حذف هذا القياس بالكامل مع جميع صوره؟ لا يمكن التراجع عن ذلك.")) return;
+  if (!measId) return;
   isSaving = true;
+  toast("جاري حذف القياس...", "ok");
   try {
     const res = await sb.from("measurements").delete().eq("id", measId).select();
     if (res.error) throw new Error(res.error.message);
-    if (!res.data || !res.data.length) throw new Error("تعذر حذف القياس (تحقق من صلاحية الحذف RLS)");
+    if (!res.data || !res.data.length) throw new Error("لم يتم حذف السجل — تحقق من صلاحية الحذف (DELETE RLS) على جدول measurements");
     const rawPaths = String(pathsCsv || "").split("|").map(s => cleanStoragePath(s)).filter(s => s && !/^(https?:\/\/|blob:)/i.test(s));
     if (rawPaths.length) {
       await sb.storage.from("progress-photos").remove(rawPaths).catch(() => {});
     }
-    toast("تم حذف القياس والصور بالكامل", "ok");
+    toast("تم حذف القياس والصور بالكامل ✅", "ok");
     if (isCoachView) await loadCoachClientDetails(); else await loadTraineeAll();
   } catch (err) {
-    toast("فشل حذف القياس: " + err.message, "err");
+    toast("فشل حذف القياس: " + (err && err.message ? err.message : "خطأ غير معروف"), "err");
   } finally {
     isSaving = false;
   }
-}
 }
 async function fetchMeasurements(cid) {
   let res = await sb.from("measurements").select("*").eq("client_id", cid).order("measured_at", { ascending: false }).order("created_at", { ascending: false });
@@ -3666,7 +3685,7 @@ async function loadCoachClientDetails() {
     const fUrl = await getSignedPhotoUrl(m.photo_url), bUrl = await getSignedPhotoUrl(m.photo_back_url), sUrl = await getSignedPhotoUrl(m.photo_side_url);
     const slot = (url, rawPath, col, lbl) => '<div class="photo-slot">' + (url ? '<img src="' + esc(url) + '" data-rawpath="' + esc(rawPath || "") + '" data-previewtitle="' + esc(lbl) + '" class="js-meas-img" loading="lazy">' : (rawPath ? '<div style="height:115px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--gold);font-size:11px;padding:6px;line-height:1.4">⚠️ تم حفظ الصورة<br>تعذر عرضها</div>' : '<div style="height:115px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">لا توجد</div>')) + '<span>' + esc(lbl) + '</span>' + (rawPath ? '<div class="photo-actions"><button type="button" class="photo-act-btn del js-del-photo" data-measid="' + esc(m.id) + '" data-col="' + esc(col) + '" data-rawpath="' + esc(rawPath) + '" data-coach="1">🗑️ حذف</button></div>' : '') + '</div>';
     const cmAllPaths = [m.photo_url, m.photo_back_url, m.photo_side_url].filter(Boolean).join("|");
-    mHtml += '<div class="card" style="padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong>' + esc(m.weight_kg) + ' kg | دهون ' + esc(m.body_fat_pct || "--") + '% | خصر ' + esc(m.waist_cm || "--") + 'cm</strong><div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;color:var(--muted)">' + esc(m.measured_at) + '</span><button type="button" class="photo-act-btn del js-del-meas" style="padding:4px 8px;width:auto" data-measid="' + esc(m.id) + '" data-paths="' + esc(cmAllPaths) + '" data-coach="1">🗑️ حذف القياس</button></div></div><div class="photo-3-grid">' + slot(fUrl, m.photo_url, "photo_url", "الأمام") + slot(bUrl, m.photo_back_url, "photo_back_url", "الخلف") + slot(sUrl, m.photo_side_url, "photo_side_url", "الجنب") + '</div></div>';
+    mHtml += '<div class="card" style="padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong>' + esc(m.weight_kg) + ' kg | دهون ' + esc(m.body_fat_pct || "--") + '% | خصر ' + esc(m.waist_cm || "--") + 'cm</strong><div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;color:var(--muted)">' + esc(m.measured_at) + '</span><button type="button" class="photo-act-btn del js-del-meas" style="padding:7px 12px;width:auto;font-size:12px;cursor:pointer;position:relative;z-index:5;touch-action:manipulation" data-measid="' + esc(m.id) + '" data-paths="' + esc(cmAllPaths) + '" data-coach="1">🗑️ حذف القياس</button></div></div><div class="photo-3-grid">' + slot(fUrl, m.photo_url, "photo_url", "الأمام") + slot(bUrl, m.photo_back_url, "photo_back_url", "الخلف") + slot(sUrl, m.photo_side_url, "photo_side_url", "الجنب") + '</div></div>';
   }
   document.getElementById("cm-measurements-list").innerHTML = mRes.error ? ('<div class="empty-state" style="color:var(--danger)">⚠️ خطأ جلب القياسات: ' + esc(mRes.error.message) + '</div>') : (mHtml || '<div class="empty-state">لا توجد قياسات</div>');
   bindPhotoElements(document.getElementById("cm-measurements-list"));
@@ -3992,7 +4011,7 @@ async function loadTraineeAll() {
     const fUrl = await getSignedPhotoUrl(m.photo_url), bUrl = await getSignedPhotoUrl(m.photo_back_url), sUrl = await getSignedPhotoUrl(m.photo_side_url);
     const slot = (url, rawPath, col, lbl) => '<div class="photo-slot">' + (url ? '<img src="' + esc(url) + '" data-rawpath="' + esc(rawPath || "") + '" data-previewtitle="' + esc(lbl) + '" class="js-meas-img" loading="lazy">' : (rawPath ? '<div style="height:115px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--gold);font-size:11px;padding:6px;line-height:1.4">⚠️ تم حفظ الصورة<br>تعذر عرضها</div>' : '<div style="height:115px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">--</div>')) + '<span>' + esc(lbl) + '</span><div class="photo-actions">' + (rawPath ? '<button type="button" class="photo-act-btn js-rep-photo" data-measid="' + esc(m.id) + '" data-col="' + esc(col) + '" data-rawpath="' + esc(rawPath) + '">🔄 استبدال</button><button type="button" class="photo-act-btn del js-del-photo" data-measid="' + esc(m.id) + '" data-col="' + esc(col) + '" data-rawpath="' + esc(rawPath) + '" data-coach="0">🗑️ حذف</button>' : '<button type="button" class="photo-act-btn js-rep-photo" data-measid="' + esc(m.id) + '" data-col="' + esc(col) + '" data-rawpath="">➕ إضافة</button>') + '</div></div>';
     const trAllPaths = [m.photo_url, m.photo_back_url, m.photo_side_url].filter(Boolean).join("|");
-    mHtml += '<div class="card" style="padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong>' + esc(m.weight_kg) + ' kg | دهون ' + esc(m.body_fat_pct || "--") + '% | خصر ' + esc(m.waist_cm || "--") + 'cm</strong><div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;color:var(--muted)">' + esc(m.measured_at) + '</span><button type="button" class="photo-act-btn del js-del-meas" style="padding:4px 8px;width:auto" data-measid="' + esc(m.id) + '" data-paths="' + esc(trAllPaths) + '" data-coach="0">🗑️ حذف القياس</button></div></div>' + (m.notes ? '<div style="font-size:11px;color:var(--muted);margin-top:4px">' + esc(m.notes) + '</div>' : '') + '<div class="photo-3-grid">' + slot(fUrl, m.photo_url, "photo_url", "الأمام") + slot(bUrl, m.photo_back_url, "photo_back_url", "الخلف") + slot(sUrl, m.photo_side_url, "photo_side_url", "الجنب") + '</div></div>';
+    mHtml += '<div class="card" style="padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong>' + esc(m.weight_kg) + ' kg | دهون ' + esc(m.body_fat_pct || "--") + '% | خصر ' + esc(m.waist_cm || "--") + 'cm</strong><div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;color:var(--muted)">' + esc(m.measured_at) + '</span><button type="button" class="photo-act-btn del js-del-meas" style="padding:7px 12px;width:auto;font-size:12px;cursor:pointer;position:relative;z-index:5;touch-action:manipulation" data-measid="' + esc(m.id) + '" data-paths="' + esc(trAllPaths) + '" data-coach="0">🗑️ حذف القياس</button></div></div>' + (m.notes ? '<div style="font-size:11px;color:var(--muted);margin-top:4px">' + esc(m.notes) + '</div>' : '') + '<div class="photo-3-grid">' + slot(fUrl, m.photo_url, "photo_url", "الأمام") + slot(bUrl, m.photo_back_url, "photo_back_url", "الخلف") + slot(sUrl, m.photo_side_url, "photo_side_url", "الجنب") + '</div></div>';
   }
   document.getElementById("tr-measurements-list").innerHTML = mRes.error ? ('<div class="empty-state" style="color:var(--danger)">⚠️ خطأ جلب القياسات: ' + esc(mRes.error.message) + '</div>') : (mHtml || '<div class="empty-state">لا توجد قياسات مسجلة.</div>');
   bindPhotoElements(document.getElementById("tr-measurements-list"));
@@ -4357,7 +4376,7 @@ document.getElementById("btn-forgot-pass")?.addEventListener("click", () => {
     const nutDoneBtn = e.target.closest("[data-done-nut]"); if (nutDoneBtn) { toggleTraineeNutrition(nutDoneBtn.getAttribute("data-done-nut"), true); return; }
     const repPhotoBtn = e.target.closest(".js-rep-photo"); if (repPhotoBtn) { triggerReplacePhoto(repPhotoBtn.getAttribute("data-measid"), repPhotoBtn.getAttribute("data-col"), repPhotoBtn.getAttribute("data-rawpath")); return; }
     const delPhotoBtn = e.target.closest(".js-del-photo"); if (delPhotoBtn) { deleteMeasurementPhoto(delPhotoBtn.getAttribute("data-measid"), delPhotoBtn.getAttribute("data-col"), delPhotoBtn.getAttribute("data-rawpath"), delPhotoBtn.getAttribute("data-coach") === "1"); }
-    const delMeasBtn = e.target.closest(".js-del-meas"); if (delMeasBtn) { deleteMeasurementRow(delMeasBtn.getAttribute("data-measid"), delMeasBtn.getAttribute("data-paths"), delMeasBtn.getAttribute("data-coach") === "1"); }
+    const delMeasBtn = e.target.closest(".js-del-meas"); if (delMeasBtn) { e.preventDefault(); openDeleteMeasConfirm(delMeasBtn.getAttribute("data-measid"), delMeasBtn.getAttribute("data-paths"), delMeasBtn.getAttribute("data-coach") === "1"); return; }
   });
 }
 
