@@ -1267,6 +1267,33 @@ body.light-mode .ba-col { background: #f5f1e6; }
   .inbody-chart-box, .ba-wrap { background: #fff !important; border-color: #d5ad63 !important; page-break-inside: avoid; }
 }
 
+
+/* ==================== PHASE 5 (SLEEP, STRESS & RECOVERY TRACKER) ==================== */
+.recovery-card {
+  border-color: rgba(213,173,99,0.28);
+  background: linear-gradient(160deg, rgba(213,173,99,0.06), rgba(0,0,0,0.22));
+}
+body.light-mode .recovery-card { background: linear-gradient(160deg, rgba(213,173,99,0.12), #fff); }
+.rec-score-box {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 14px; border-radius: 14px; margin-bottom: 12px;
+  background: rgba(0,0,0,0.28); border: 1px solid rgba(213,173,99,0.22);
+}
+body.light-mode .rec-score-box { background: #f8f4ea; }
+.rec-score-val { font-size: 28px; font-weight: 900; color: var(--gold-bright); line-height: 1; }
+.rec-range-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.rec-range-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--text); }
+.rec-range-row input[type="range"] { width: 100%; accent-color: #d5ad63; margin: 0; padding: 0; }
+.rec-bars {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+  align-items: end; height: 86px; padding: 10px 6px 4px;
+  background: rgba(0,0,0,0.2); border-radius: 12px; margin-top: 10px;
+}
+body.light-mode .rec-bars { background: #f3efe4; }
+.rec-bar-col { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+.rec-bar-fill { width: 100%; max-width: 24px; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, #f3d796, #a87b28); min-height: 6px; transition: height 0.3s ease; }
+.rec-bar-lbl { font-size: 9.5px; color: var(--muted); }
+
 </style>
 </head>
 <body>
@@ -1961,7 +1988,52 @@ body.light-mode .ba-col { background: #f5f1e6; }
         </div>
       </div>
       <div class="card">
-        <div class="card-title" id="lbl-ach-page">🏆 الإنجازات والشهادات</div>
+              <div class="card span-full recovery-card" id="tr-recovery-card">
+        <div class="card-title" style="margin-bottom:10px">
+          <span>🌙 النوم والاستشفاء والنشاط اليومي</span>
+          <span class="badge badge-gold" id="rec-date-badge">اليوم</span>
+        </div>
+        <div class="rec-score-box">
+          <div>
+            <div style="font-size:12px;color:var(--muted);font-weight:700">مؤشر الاستشفاء التقديري</div>
+            <div id="rec-status-lbl" style="font-size:12.5px;font-weight:800;margin-top:4px;color:var(--text)">سجّل بيانات يومك لعرض التقييم</div>
+          </div>
+          <div style="text-align:center">
+            <div class="rec-score-val" id="rec-score-val">--</div>
+            <div style="font-size:10px;color:var(--muted)">من 100</div>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px">
+          <div>
+            <label for="rec-sleep-hrs">ساعات النوم</label>
+            <input id="rec-sleep-hrs" type="number" min="0" max="16" step="0.5" placeholder="مثال: 7.5">
+          </div>
+          <div>
+            <label for="rec-steps">الخطوات اليومية (يدوياً)</label>
+            <input id="rec-steps" type="number" min="0" max="100000" step="100" placeholder="مثال: 8500">
+          </div>
+        </div>
+        <div class="rec-range-row">
+          <div class="rec-range-head"><span>جودة النوم</span><span id="rec-lbl-sleepq">3 / 5</span></div>
+          <input id="rec-sleep-q" type="range" min="1" max="5" step="1" value="3">
+        </div>
+        <div class="rec-range-row">
+          <div class="rec-range-head"><span>مستوى الطاقة</span><span id="rec-lbl-energy">3 / 5</span></div>
+          <input id="rec-energy" type="range" min="1" max="5" step="1" value="3">
+        </div>
+        <div class="rec-range-row">
+          <div class="rec-range-head"><span>مستوى الإجهاد / الضغط</span><span id="rec-lbl-stress">2 / 5</span></div>
+          <input id="rec-stress" type="range" min="1" max="5" step="1" value="2">
+        </div>
+        <div class="rec-range-row">
+          <div class="rec-range-head"><span>الألم العضلي</span><span id="rec-lbl-sore">2 / 5</span></div>
+          <input id="rec-soreness" type="range" min="1" max="5" step="1" value="2">
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-save-recovery" style="width:100%;margin-top:6px">💾 حفظ سجل الاستشفاء اليومي</button>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:12px;font-weight:700">تقييم الاستشفاء لآخر 7 أيام</div>
+        <div class="rec-bars" id="rec-week-bars"></div>
+      </div>
+<div class="card-title" id="lbl-ach-page">🏆 الإنجازات والشهادات</div>
         <div id="tr-achievements-list"></div>
       </div>
     </div>
@@ -5089,6 +5161,123 @@ function syncQuietHoursUI() {
     }
   }
   setInterval(checkSmartReminders, 60000);
+})();
+
+
+/* ==================== PHASE 5 (SLEEP, ENERGY, STRESS & RECOVERY TRACKER) ==================== */
+(function initPhase5Recovery() {
+  const card = document.getElementById("tr-recovery-card");
+  if (!card) return;
+  const STORE_KEY = "filtar_recovery_logs_v1";
+
+  const hrsEl = document.getElementById("rec-sleep-hrs");
+  const stepsEl = document.getElementById("rec-steps");
+  const sqEl = document.getElementById("rec-sleep-q");
+  const enEl = document.getElementById("rec-energy");
+  const stEl = document.getElementById("rec-stress");
+  const soEl = document.getElementById("rec-soreness");
+  const saveBtn = document.getElementById("btn-save-recovery");
+
+  const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+
+  function loadAll() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; } catch (_) { return {}; }
+  }
+  function saveAll(obj) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(obj)); } catch (_) {}
+  }
+
+  function calcScore(d) {
+    const hrs = Math.max(0, Math.min(12, Number(d.sleepHrs || 0)));
+    const sleepPts = Math.min(35, (hrs / 8) * 35); // max 35 pts at 8h+
+    const sqPts = (Number(d.sleepQ || 3) / 5) * 20; // max 20 pts
+    const enPts = (Number(d.energy || 3) / 5) * 20; // max 20 pts
+    const stressPts = ((6 - Number(d.stress || 3)) / 5) * 15; // lower stress = higher pts (max 15)
+    const sorePts = ((6 - Number(d.soreness || 3)) / 5) * 10; // lower soreness = higher pts (max 10)
+    return Math.round(Math.max(0, Math.min(100, sleepPts + sqPts + enPts + stressPts + sorePts)));
+  }
+
+  function statusForScore(score) {
+    if (score >= 80) return "استشفاء ممتاز — يوم مثالي للتمرين القوي 💪";
+    if (score >= 60) return "استشفاء جيد — تمرن بخطة اليوم مع إحماء جيد";
+    if (score >= 40) return "إجهاد متوسط — ركّز على التقنية وتجنب الفشل التام";
+    return "استشفاء منخفض — يفضّل راحة نشطة أو تخفيف الشدة اليوم 🌙";
+  }
+
+  function syncLabels() {
+    setTxt("rec-lbl-sleepq", (sqEl?.value || 3) + " / 5");
+    setTxt("rec-lbl-energy", (enEl?.value || 3) + " / 5");
+    setTxt("rec-lbl-stress", (stEl?.value || 2) + " / 5");
+    setTxt("rec-lbl-sore", (soEl?.value || 2) + " / 5");
+  }
+
+  function renderWeekBars(logs) {
+    const host = document.getElementById("rec-week-bars");
+    if (!host) return;
+    const cols = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(Date.now() - i * 86400000);
+      const iso = d.toISOString().slice(0, 10);
+      const entry = logs[iso];
+      const sc = entry ? Number(entry.score || 0) : 0;
+      const h = entry ? Math.max(10, Math.round((sc / 100) * 62)) : 6;
+      const op = entry ? "1" : "0.22";
+      cols.push(
+        '<div class="rec-bar-col">' +
+          '<div style="font-size:9px;color:var(--gold-bright);font-weight:800">' + (entry ? sc : "") + '</div>' +
+          '<div class="rec-bar-fill" style="height:' + h + 'px;opacity:' + op + '"></div>' +
+          '<div class="rec-bar-lbl">' + iso.slice(8) + '</div>' +
+        '</div>'
+      );
+    }
+    host.innerHTML = cols.join("");
+  }
+
+  function loadToday() {
+    const iso = todayIso();
+    setTxt("rec-date-badge", iso);
+    const logs = loadAll();
+    const cur = logs[iso];
+    if (cur) {
+      if (hrsEl) hrsEl.value = cur.sleepHrs ?? "";
+      if (stepsEl) stepsEl.value = cur.steps ?? "";
+      if (sqEl) sqEl.value = cur.sleepQ ?? 3;
+      if (enEl) enEl.value = cur.energy ?? 3;
+      if (stEl) stEl.value = cur.stress ?? 2;
+      if (soEl) soEl.value = cur.soreness ?? 2;
+      setTxt("rec-score-val", String(cur.score));
+      setTxt("rec-status-lbl", statusForScore(cur.score));
+    }
+    syncLabels();
+    renderWeekBars(logs);
+  }
+
+  [sqEl, enEl, stEl, soEl].forEach(el => el?.addEventListener("input", syncLabels));
+  saveBtn?.addEventListener("click", () => {
+    const sleepHrs = Number(hrsEl?.value || 0);
+    if (!sleepHrs || sleepHrs < 0 || sleepHrs > 16) {
+      if (typeof toast === "function") toast("أدخل عدد ساعات النوم (مثال: 7.5)", "err");
+      return;
+    }
+    const entry = {
+      sleepHrs,
+      steps: Number(stepsEl?.value || 0) || 0,
+      sleepQ: Number(sqEl?.value || 3),
+      energy: Number(enEl?.value || 3),
+      stress: Number(stEl?.value || 2),
+      soreness: Number(soEl?.value || 2)
+    };
+    entry.score = calcScore(entry);
+    const logs = loadAll();
+    logs[todayIso()] = entry;
+    saveAll(logs);
+    setTxt("rec-score-val", String(entry.score));
+    setTxt("rec-status-lbl", statusForScore(entry.score));
+    renderWeekBars(logs);
+    if (typeof toast === "function") toast("تم حفظ سجل الاستشفاء اليومي ✅ (التقييم: " + entry.score + "/100)", "ok");
+  });
+
+  loadToday();
 })();
 
 </script>
