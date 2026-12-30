@@ -1339,6 +1339,55 @@ body.light-mode .mm-part { fill: rgba(0,0,0,0.08); }
 .mm-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .mm-chip { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(213,173,99,0.16); color: var(--gold-bright); border: 1px solid rgba(213,173,99,0.35); }
 
+
+/* ==================== FINAL BUNDLE (PHASES 9-10: STREAK, REMAINING MACROS, TDEE CALC, AI READY) ==================== */
+.streak-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 900;
+  background: linear-gradient(135deg, rgba(243,215,150,0.20), rgba(193,146,63,0.14));
+  border: 1px solid rgba(243,215,150,0.45); color: var(--gold-bright);
+  margin-top: 6px;
+}
+.home-snap-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+  margin-top: 10px;
+}
+@media (max-width: 480px) { .home-snap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.snap-tile {
+  background: rgba(0,0,0,0.28); border: 1px solid rgba(213,173,99,0.22);
+  border-radius: 12px; padding: 9px 8px; text-align: center;
+}
+body.light-mode .snap-tile { background: #fbf8f1; }
+.snap-tile strong { display: block; font-size: 15px; font-weight: 900; color: var(--gold-bright); }
+.snap-tile span { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+
+.rem-macros-bar {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 9px 12px; margin-bottom: 10px; border-radius: 12px;
+  background: rgba(213,173,99,0.08); border: 1px solid rgba(213,173,99,0.26);
+  font-size: 12px; font-weight: 800; color: var(--text);
+}
+.rem-macros-bar b { color: var(--gold-bright); }
+
+.coach-quick-strip {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 10px 12px; margin-bottom: 12px; border-radius: 14px;
+  background: linear-gradient(135deg, rgba(213,173,99,0.10), rgba(0,0,0,0.24));
+  border: 1px solid rgba(213,173,99,0.28);
+}
+body.light-mode .coach-quick-strip { background: #fbf8f1; }
+
+.tdee-out-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px;
+}
+@media (max-width: 480px) { .tdee-out-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ai-ready-card {
+  margin-top: 12px; padding: 12px 14px; border-radius: 14px;
+  border: 1px dashed rgba(213,173,99,0.38);
+  background: linear-gradient(145deg, rgba(213,173,99,0.06), rgba(0,0,0,0.22));
+}
+body.light-mode .ai-ready-card { background: #faf6ec; }
+
 </style>
 </head>
 <body>
@@ -1582,7 +1631,14 @@ body.light-mode .mm-part { fill: rgba(0,0,0,0.08); }
 
       <div class="card span-full">
         <div class="card-title" id="lbl-c-clients">👥 المتدربون النشطون</div>
-                <div class="filter-chips" id="coach-filter-chips">
+                <div class="coach-quick-strip" id="coach-quick-strip">
+        <div style="font-size:12px;font-weight:800;color:var(--text)">
+          🚀 رابط التطبيق للمشتركين الجدد
+          <div style="font-size:11px;color:var(--muted);font-weight:600">انسخ الرابط وأرسله للمشترك للدخول مباشرة</div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-coach-copy-link">📋 نسخ الرابط</button>
+      </div>
+      <div class="filter-chips" id="coach-filter-chips">
           <button type="button" class="filter-chip active" data-cfilter="all">الكل</button>
           <button type="button" class="filter-chip" data-cfilter="active">✅ نشط ومدفوع</button>
           <button type="button" class="filter-chip" data-cfilter="attention">⚠️ يحتاج متابعة</button>
@@ -1839,6 +1895,13 @@ body.light-mode .mm-part { fill: rgba(0,0,0,0.08); }
           <button type="button" class="tr-sc-btn" data-trsc="progress"><span>📊</span><span>التطور</span></button>
           <button type="button" class="tr-sc-btn" data-trsc="chat"><span>💬</span><span>المحادثة</span></button>
         </div>
+      <div style="text-align:center"><span class="streak-pill" id="tr-streak-pill">🔥 سلسلة الالتزام: 0 أيام</span></div>
+      <div class="home-snap-grid" id="tr-home-snap-grid">
+        <div class="snap-tile"><strong id="snap-water">0/8</strong><span>💧 الماء اليوم</span></div>
+        <div class="snap-tile"><strong id="snap-rec">--</strong><span>🌙 الاستشفاء</span></div>
+        <div class="snap-tile"><strong id="snap-prs">0</strong><span>🏆 أرقام قياسية</span></div>
+        <div class="snap-tile"><strong id="snap-rem-cal">--</strong><span>🔥 المتبقي (kcal)</span></div>
+      </div>
         <div class="grid-2" style="margin-top:10px">
           <button class="btn btn-outline btn-sm" id="lbl-q-prog">📸 القياسات وصور التقدم</button>
           <button class="btn btn-outline btn-sm" id="lbl-q-chat">💬 التحديث الأسبوعي والمحادثة</button>
@@ -1982,6 +2045,18 @@ body.light-mode .mm-part { fill: rgba(0,0,0,0.08); }
       </div>
       <div id="tr-workouts-list"></div>
       <button type="button" class="btn" id="btn-wo-summary" style="width:100%;margin-top:12px">🏁 إنهاء وعرض ملخص التمرين</button>
+      <div class="ai-ready-card" id="tr-ai-form-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong style="font-size:13px;color:var(--gold-bright)">🤖 تحليل أداء التمارين بالذكاء الاصطناعي</strong>
+          <span class="badge badge-gold">قريباً</span>
+        </div>
+        <p style="font-size:11.5px;color:var(--muted);margin:6px 0 8px;line-height:1.6">التطبيق مهيّأ لإضافة تحليل زاوية الحركة والمدى الحركي بالكاميرا لاحقاً. للحصول على أفضل فحص فيديو للمدرب حالياً:</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--text)">
+          <span class="wo-chip">📐 زاوية جانبية واضحة</span>
+          <span class="wo-chip">💡 إضاءة جيدة</span>
+          <span class="wo-chip">📱 ثبّت الجوال</span>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -2022,6 +2097,7 @@ body.light-mode .mm-part { fill: rgba(0,0,0,0.08); }
           <button type="button" class="btn btn-outline btn-sm" id="btn-water-reset" style="min-width:68px">تصفير</button>
         </div>
       </div>
+      <div class="rem-macros-bar" id="tr-rem-macros-bar"><span>المتبقي لهدف اليوم: <b id="rem-cal-val">0</b> kcal</span><span>بروتين متبقٍ: <b id="rem-p-val">0</b>g</span></div>
       <div id="tr-nutrition-list"></div>
     </div>
     <div class="card">
@@ -2088,7 +2164,43 @@ body.light-mode .mm-part { fill: rgba(0,0,0,0.08); }
         </div>
       </div>
       <div class="card">
-              <div class="card span-full recovery-card" id="tr-recovery-card">
+                    <div class="card span-full" id="tr-tdee-card">
+        <div class="card-title" style="margin-bottom:8px">
+          <span>🧮 حاسبة السعرات والماكروز الذكية</span>
+          <span class="badge badge-gold">Mifflin-St Jeor</span>
+        </div>
+        <div class="grid-2">
+          <div><label for="calc-gender">الجنس</label><select id="calc-gender"><option value="male">ذكر</option><option value="female">أنثى</option></select></div>
+          <div><label for="calc-age">العمر</label><input id="calc-age" type="number" min="14" max="90" placeholder="28"></div>
+          <div><label for="calc-weight">الوزن (kg)</label><input id="calc-weight" type="number" min="30" max="250" step="0.5" placeholder="78"></div>
+          <div><label for="calc-height">الطول (cm)</label><input id="calc-height" type="number" min="120" max="230" placeholder="175"></div>
+          <div>
+            <label for="calc-activity">مستوى النشاط</label>
+            <select id="calc-activity">
+              <option value="1.2">خامل (مكتبي)</option>
+              <option value="1.375">خفيف (1–3 أيام تمرين)</option>
+              <option value="1.55" selected>متوسط (3–5 أيام تمرين)</option>
+              <option value="1.725">عالٍ (6–7 أيام تمرين)</option>
+            </select>
+          </div>
+          <div>
+            <label for="calc-goal">الهدف</label>
+            <select id="calc-goal">
+              <option value="cut">تنشيف / خسارة دهون (-450)</option>
+              <option value="maintain">محافظة على الوزن</option>
+              <option value="bulk">تضخيم نظيف (+300)</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-calc-tdee" style="width:100%;margin-top:10px">⚡ احسب احتياجي اليومي</button>
+        <div class="tdee-out-grid hidden" id="tdee-results">
+          <div class="snap-tile"><strong id="tdee-cal">0</strong><span>السعرات</span></div>
+          <div class="snap-tile"><strong id="tdee-p">0g</strong><span>بروتين</span></div>
+          <div class="snap-tile"><strong id="tdee-c">0g</strong><span>كارب</span></div>
+          <div class="snap-tile"><strong id="tdee-f">0g</strong><span>دهون</span></div>
+        </div>
+      </div>
+<div class="card span-full recovery-card" id="tr-recovery-card">
         <div class="card-title" style="margin-bottom:10px">
           <span>🌙 النوم والاستشفاء والنشاط اليومي</span>
           <span class="badge badge-gold" id="rec-date-badge">اليوم</span>
@@ -5633,6 +5745,105 @@ function syncQuietHoursUI() {
       nutSelect.innerHTML = filtered.map(o => '<option value="' + esc(o.value) + '">' + esc(o.text) + '</option>').join("");
     });
   }
+})();
+
+
+/* ==================== FINAL BUNDLE JS (PHASES 9-10) ==================== */
+(function initFinalBundle() {
+  const setT = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+
+  // 1. Update Home Snapshot + Streak Pill + Remaining Macros Bar
+  function refreshHomeSnapshot() {
+    const today = todayIso();
+    let water = 0, recScore = "--", prsCount = 0, streak = 0;
+    try { water = Math.max(0, Number(localStorage.getItem("filtar_water_" + today) || "0") || 0); } catch (_) {}
+    try {
+      const logs = JSON.parse(localStorage.getItem("filtar_recovery_logs_v1") || "{}") || {};
+      if (logs[today] && logs[today].score != null) recScore = logs[today].score + "/100";
+      // Compute consecutive check-in streak (recovery OR water > 0 OR workout log)
+      const woLogs = JSON.parse(localStorage.getItem("filtar_wo_perf_v1") || "{}") || {};
+      for (let i = 0; i < 60; i++) {
+        const d = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+        const wDay = Number(localStorage.getItem("filtar_water_" + d) || "0") || 0;
+        const hasActivity = !!(logs[d] || wDay > 0 || (woLogs[d] && Object.keys(woLogs[d]).length));
+        if (hasActivity) streak++;
+        else if (i > 0) break;
+      }
+    } catch (_) {}
+    try {
+      const prs = JSON.parse(localStorage.getItem("filtar_wo_prs_v1") || "{}") || {};
+      prsCount = Object.keys(prs).length;
+    } catch (_) {}
+
+    // Remaining calories & protein from window.__lastTrNuts
+    const nuts = Array.isArray(window.__lastTrNuts) ? window.__lastTrNuts : [];
+    let totalCal = 0, doneCal = 0, totalP = 0, doneP = 0;
+    for (const n of nuts) {
+      totalCal += Number(n.calories || 0);
+      totalP += Number(n.protein_g || 0);
+      if (n.is_completed) { doneCal += Number(n.calories || 0); doneP += Number(n.protein_g || 0); }
+    }
+    const remCal = Math.max(0, Math.round(totalCal - doneCal));
+    const remP = Math.max(0, Math.round(totalP - doneP));
+
+    setT("snap-water", water + "/8");
+    setT("snap-rec", recScore);
+    setT("snap-prs", String(prsCount));
+    setT("snap-rem-cal", totalCal > 0 ? String(remCal) : "--");
+    setT("rem-cal-val", String(remCal));
+    setT("rem-p-val", String(remP));
+    setT("tr-streak-pill", "🔥 سلسلة الالتزام: " + streak + (streak === 1 ? " يوم" : " أيام"));
+  }
+
+  // Refresh snapshot when user interacts with water, recovery, workouts, or navigation
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#btn-water-add, #btn-water-sub, #btn-water-reset, #btn-save-recovery, .js-wl-save, [data-done-nut], [data-done-wo], [data-tab='home'], [data-tab='nutrition']")) {
+      setTimeout(refreshHomeSnapshot, 180);
+    }
+  });
+  setTimeout(refreshHomeSnapshot, 800);
+  setInterval(refreshHomeSnapshot, 5000);
+
+  // 2. Coach Copy App Link button
+  document.getElementById("btn-coach-copy-link")?.addEventListener("click", async () => {
+    const url = typeof APP_SHARE_URL !== "undefined" ? APP_SHARE_URL : window.location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+      if (typeof toast === "function") toast("تم نسخ رابط التطبيق بنجاح 📋", "ok");
+    } catch (_) {
+      if (typeof toast === "function") toast(url, "ok");
+    }
+  });
+
+  // 3. Smart TDEE & Macro Calculator (Mifflin-St Jeor)
+  document.getElementById("btn-calc-tdee")?.addEventListener("click", () => {
+    const gender = document.getElementById("calc-gender")?.value || "male";
+    const age = Number(document.getElementById("calc-age")?.value || 0);
+    const weight = Number(document.getElementById("calc-weight")?.value || 0);
+    const height = Number(document.getElementById("calc-height")?.value || 0);
+    const act = Number(document.getElementById("calc-activity")?.value || 1.55);
+    const goal = document.getElementById("calc-goal")?.value || "maintain";
+
+    if (!age || !weight || !height) {
+      if (typeof toast === "function") toast("أدخل العمر والوزن والطول أولاً", "err");
+      return;
+    }
+    const bmr = (10 * weight) + (6.25 * height) - (5 * age) + (gender === "male" ? 5 : -161);
+    let tdee = bmr * act;
+    if (goal === "cut") tdee = Math.max(1200, tdee - 450);
+    else if (goal === "bulk") tdee += 300;
+    const cal = Math.round(tdee);
+    const protein = Math.round(weight * 2.0);
+    const fat = Math.round((cal * 0.25) / 9);
+    const carbs = Math.max(0, Math.round((cal - protein * 4 - fat * 9) / 4));
+
+    setT("tdee-cal", String(cal));
+    setT("tdee-p", protein + "g");
+    setT("tdee-c", carbs + "g");
+    setT("tdee-f", fat + "g");
+    document.getElementById("tdee-results")?.classList.remove("hidden");
+    if (typeof toast === "function") toast("تم حساب احتياجك اليومي بنجاح ⚡ (" + cal + " kcal)", "ok");
+  });
 })();
 
 </script>
