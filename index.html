@@ -1645,7 +1645,8 @@ body.light-mode .wo-perf-tile { background: #fbf8f1; }
         <label>اختر العضلة (تُصفّى التمارين تلقائياً)</label>
         <div class="muscle-chips" id="cw-muscle-chips"></div>
         <label for="cw-preset">اختيار سريع من مكتبة التمارين</label>
-        <select id="cw-preset"></select>
+        <input id="cw-lib-search" type="search" placeholder="🔎 ابحث في مكتبة التمارين (مثال: صدر، سكوات، Row)..." style="margin-bottom:8px;font-size:12.5px">
+          <select id="cw-preset"></select>
         <div class="grid-2">
           <div>
             <label for="cw-day">اليوم</label>
@@ -1915,6 +1916,7 @@ body.light-mode .wo-perf-tile { background: #fbf8f1; }
         <div class="wo-perf-tile"><strong id="wo-perf-prs">0</strong><span>🏆 أرقام قياسية</span></div>
       </div>
       <div id="tr-workouts-list"></div>
+      <button type="button" class="btn" id="btn-wo-summary" style="width:100%;margin-top:12px">🏁 إنهاء وعرض ملخص التمرين</button>
     </div>
   </section>
 
@@ -5415,6 +5417,96 @@ function syncQuietHoursUI() {
     new MutationObserver(() => setTimeout(enhanceCards, 40)).observe(listEl, { childList: true });
   }
   enhanceCards();
+})();
+
+
+/* ==================== PHASE 7 (WORKOUT SUMMARY MODAL & COACH LIBRARY SEARCH) ==================== */
+(function initPhase7Features() {
+  // 1. End-of-Workout Summary Modal + Share to Coach Chat
+  const sumBtn = document.getElementById("btn-wo-summary");
+  sumBtn?.addEventListener("click", () => {
+    const listEl = document.getElementById("tr-workouts-list");
+    const rows = listEl ? Array.from(listEl.querySelectorAll(".row-item")) : [];
+    const total = rows.length;
+    const done = rows.filter(r => r.classList.contains("item-completed")).length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+
+    let vol = 0, logged = 0, prCount = 0;
+    const today = todayIso();
+    try {
+      const logs = JSON.parse(localStorage.getItem("filtar_wo_perf_v1") || "{}") || {};
+      const todayLogs = logs[today] || {};
+      for (const k of Object.keys(todayLogs)) {
+        const e = todayLogs[k];
+        if (!e) continue;
+        logged++;
+        vol += (Number(e.weight || 0) * Number(e.reps || 0) * Number(e.sets || 1));
+      }
+      const prs = JSON.parse(localStorage.getItem("filtar_wo_prs_v1") || "{}") || {};
+      prCount = Object.keys(prs).filter(k => prs[k] && prs[k].date === today).length;
+    } catch (_) {}
+
+    const volTxt = Math.round(vol).toLocaleString("en-US");
+    const body =
+      '<div style="text-align:center;margin-bottom:14px">' +
+        '<div style="font-size:32px;line-height:1">🏆</div>' +
+        '<div style="font-size:15px;font-weight:900;color:var(--gold-bright);margin-top:6px">' + (pct >= 100 ? "أتممت تمرين اليوم بالكامل!" : "ملخص تمرينك اليوم") + '</div>' +
+        '<div style="font-size:12px;color:var(--muted);margin-top:2px">' + esc(today) + '</div>' +
+      '</div>' +
+      '<div class="grid-2" style="margin-bottom:12px">' +
+        '<div class="kpi-card"><div class="kpi-val" style="font-size:20px">' + done + ' / ' + total + '</div><div class="kpi-lbl">تمارين مكتملة (' + pct + '%)</div></div>' +
+        '<div class="kpi-card"><div class="kpi-val" style="font-size:20px">' + volTxt + '</div><div class="kpi-lbl">الحجم اليومي (kg)</div></div>' +
+        '<div class="kpi-card"><div class="kpi-val" style="font-size:20px">' + logged + '</div><div class="kpi-lbl">أوزان مسجّلة</div></div>' +
+        '<div class="kpi-card"><div class="kpi-val" style="font-size:20px">' + prCount + '</div><div class="kpi-lbl">🏆 أرقام قياسية</div></div>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+        '<button type="button" class="btn btn-sm" id="btn-send-wo-sum-chat" style="flex:1">📤 إرسال الملخص للمدرب</button>' +
+        '<button type="button" class="btn btn-outline btn-sm" id="btn-close-wo-sum">إغلاق</button>' +
+      '</div>';
+
+    openModal("🏁 ملخص تمرين اليوم", body);
+    document.getElementById("btn-close-wo-sum")?.addEventListener("click", closeModal);
+    document.getElementById("btn-send-wo-sum-chat")?.addEventListener("click", async (ev) => {
+      const b = ev.currentTarget;
+      if (!currentClient || !currentClient.id) return;
+      b.disabled = true;
+      b.textContent = "جاري الإرسال...";
+      const summaryMsg = "🏁 ملخص تمريني اليوم (" + today + ")\n• التمارين المكتملة: " + done + " من " + total + " (" + pct + "%)\n• الحجم التدريبي: " + volTxt + " kg\n• التمارين المسجّلة: " + logged + "\n• أرقام قياسية جديدة (PR): " + prCount;
+      try {
+        const res = await sb.from("messages").insert({ client_id: currentClient.id, sender_role: "client", body: summaryMsg });
+        if (res.error) throw res.error;
+        if (typeof pushNotificationEvent === "function") {
+          await pushNotificationEvent({ clientId: currentClient.id, recipientRole: "coach", category: "workout", title: "ملخص تمرين جديد 🏁", body: (currentClient.full_name || "متدرب") + " أكمل " + done + "/" + total + " (" + volTxt + " kg)", targetView: "chat", targetId: currentClient.id });
+        }
+        if (typeof toast === "function") toast("تم إرسال ملخص التمرين للمدرب ✅", "ok");
+        closeModal();
+      } catch (err) {
+        if (typeof toast === "function") toast("تعذر الإرسال: " + (err && err.message ? err.message : "خطأ"), "err");
+        b.disabled = false;
+        b.textContent = "📤 إرسال الملخص للمدرب";
+      }
+    });
+  });
+
+  // 2. Instant Search filter for Coach Exercise Library dropdown (#cw-preset)
+  const libSearch = document.getElementById("cw-lib-search");
+  const libSelect = document.getElementById("cw-preset");
+  if (libSearch && libSelect) {
+    let cachedOpts = [];
+    function captureOptions() {
+      if (libSelect.options.length > cachedOpts.length) {
+        cachedOpts = Array.from(libSelect.options).map(o => ({ value: o.value, text: o.textContent || "" }));
+      }
+    }
+    libSearch.addEventListener("focus", captureOptions);
+    libSearch.addEventListener("input", () => {
+      captureOptions();
+      const q = libSearch.value.trim().toLowerCase();
+      const source = cachedOpts.length ? cachedOpts : Array.from(libSelect.options).map(o => ({ value: o.value, text: o.textContent || "" }));
+      const filtered = q ? source.filter((o, idx) => idx === 0 || o.text.toLowerCase().includes(q) || o.value.toLowerCase().includes(q)) : source;
+      libSelect.innerHTML = filtered.map(o => '<option value="' + esc(o.value) + '">' + esc(o.text) + '</option>').join("");
+    });
+  }
 })();
 
 </script>
