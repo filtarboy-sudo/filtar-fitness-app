@@ -3324,6 +3324,14 @@ async function deleteMeasurementPhoto(measId, colName, oldPath, isCoachView) {
     if (isCoachView) await loadCoachClientDetails(); else await loadTraineeAll();
   } catch (err) { toast("فشل الحذف: " + err.message, "err"); } finally { isSaving = false; }
 }
+async function fetchMeasurements(cid) {
+  let res = await sb.from("measurements").select("*").eq("client_id", cid).order("measured_at", { ascending: false }).order("created_at", { ascending: false });
+  if (res.error) {
+    console.warn("measurements order(created_at) failed, retrying:", res.error.message);
+    res = await sb.from("measurements").select("*").eq("client_id", cid).order("measured_at", { ascending: false });
+  }
+  return res;
+}
 function cleanStoragePath(path) {
   let s = String(path || "").trim();
   if (!s || /^(https?:\/\/|blob:)/i.test(s)) return s;
@@ -3627,7 +3635,7 @@ async function loadCoachClientDetails() {
     return '<div class="row-item"><div>' + (parsed.timing ? '<span class="badge badge-gold">⏰ ' + esc(parsed.timing) + '</span> ' : '') + '<div style="font-weight:800;margin-top:4px">💊 ' + esc(parsed.name) + '</div>' + (s.details ? '<div style="font-size:12px;color:var(--muted)">' + esc(s.details) + '</div>' : '') + '</div><button type="button" class="btn btn-danger btn-sm" data-del-tbl="nutrition_plans" data-del-id="' + esc(s.id) + '">حذف</button></div>';
   }).join("") || '<div class="empty-state">لا توجد مكملات مضافة</div>';
 
-  const mRes = await sb.from("measurements").select("*").eq("client_id", cid).order("measured_at", { ascending: false }).order("created_at", { ascending: false });
+  const mRes = await fetchMeasurements(cid);
   const inbodyRecords = [], regularMeasRows = [];
   for (const m of (mRes.data || [])) { if (isInbodyMeasurementRow(m)) { const pb = parseInbodyMeasurementRow(m); if (pb) inbodyRecords.push(pb); } else regularMeasRows.push(m); }
   document.getElementById("cm-inbody-count-badge").textContent = inbodyRecords.length + " فحوصات";
@@ -3639,7 +3647,7 @@ async function loadCoachClientDetails() {
     const slot = (url, rawPath, col, lbl) => '<div class="photo-slot">' + (url ? '<img src="' + esc(url) + '" data-rawpath="' + esc(rawPath || "") + '" data-previewtitle="' + esc(lbl) + '" class="js-meas-img" loading="lazy">' : (rawPath ? '<div style="height:115px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--gold);font-size:11px;padding:6px;line-height:1.4">⚠️ تم حفظ الصورة<br>تعذر عرضها</div>' : '<div style="height:115px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">لا توجد</div>')) + '<span>' + esc(lbl) + '</span>' + (rawPath ? '<div class="photo-actions"><button type="button" class="photo-act-btn del js-del-photo" data-measid="' + esc(m.id) + '" data-col="' + esc(col) + '" data-rawpath="' + esc(rawPath) + '" data-coach="1">🗑️ حذف</button></div>' : '') + '</div>';
     mHtml += '<div class="card" style="padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between"><strong>' + esc(m.weight_kg) + ' kg | دهون ' + esc(m.body_fat_pct || "--") + '% | خصر ' + esc(m.waist_cm || "--") + 'cm</strong><span style="font-size:11px;color:var(--muted)">' + esc(m.measured_at) + '</span></div><div class="photo-3-grid">' + slot(fUrl, m.photo_url, "photo_url", "الأمام") + slot(bUrl, m.photo_back_url, "photo_back_url", "الخلف") + slot(sUrl, m.photo_side_url, "photo_side_url", "الجنب") + '</div></div>';
   }
-  document.getElementById("cm-measurements-list").innerHTML = mHtml || '<div class="empty-state">لا توجد قياسات</div>';
+  document.getElementById("cm-measurements-list").innerHTML = mRes.error ? ('<div class="empty-state" style="color:var(--danger)">⚠️ خطأ جلب القياسات: ' + esc(mRes.error.message) + '</div>') : (mHtml || '<div class="empty-state">لا توجد قياسات</div>');
   bindPhotoElements(document.getElementById("cm-measurements-list"));
 
   const msgRes = await sb.from("messages").select("*").eq("client_id", cid).order("created_at", { ascending: true });
@@ -3943,7 +3951,7 @@ async function loadTraineeAll() {
       (done ? '<button type="button" class="btn btn-sm btn-success" disabled>✓ تم</button>' : '<button type="button" class="btn btn-sm btn-outline" data-done-nut="' + esc(s.id) + '">التزمت</button>') + '</div>';
   }).join("") || '<div class="empty-state">لم تُضف مكملات بعد.</div>';
 
-  const mRes = await sb.from("measurements").select("*").eq("client_id", cid).order("measured_at", { ascending: false }).order("created_at", { ascending: false });
+  const mRes = await fetchMeasurements(cid);
   const inbodyRecords = [], meas = [];
   for (const m of (mRes.data || [])) { if (isInbodyMeasurementRow(m)) { const pb = parseInbodyMeasurementRow(m); if (pb) inbodyRecords.push(pb); } else meas.push(m); }
   document.getElementById("tr-inbody-history-box").innerHTML = inbodyRecords.length ? ('<div style="font-size:13px;font-weight:800;color:var(--gold-bright);margin-bottom:6px">📊 سجل ومقارنة فحوصات InBody</div>' + renderInbodyComparisonHTML(inbodyRecords, en)) : "";
@@ -3964,7 +3972,7 @@ async function loadTraineeAll() {
     const slot = (url, rawPath, col, lbl) => '<div class="photo-slot">' + (url ? '<img src="' + esc(url) + '" data-rawpath="' + esc(rawPath || "") + '" data-previewtitle="' + esc(lbl) + '" class="js-meas-img" loading="lazy">' : (rawPath ? '<div style="height:115px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--gold);font-size:11px;padding:6px;line-height:1.4">⚠️ تم حفظ الصورة<br>تعذر عرضها</div>' : '<div style="height:115px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">--</div>')) + '<span>' + esc(lbl) + '</span><div class="photo-actions">' + (rawPath ? '<button type="button" class="photo-act-btn js-rep-photo" data-measid="' + esc(m.id) + '" data-col="' + esc(col) + '" data-rawpath="' + esc(rawPath) + '">🔄 استبدال</button><button type="button" class="photo-act-btn del js-del-photo" data-measid="' + esc(m.id) + '" data-col="' + esc(col) + '" data-rawpath="' + esc(rawPath) + '" data-coach="0">🗑️ حذف</button>' : '<button type="button" class="photo-act-btn js-rep-photo" data-measid="' + esc(m.id) + '" data-col="' + esc(col) + '" data-rawpath="">➕ إضافة</button>') + '</div></div>';
     mHtml += '<div class="card" style="padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between"><strong>' + esc(m.weight_kg) + ' kg | دهون ' + esc(m.body_fat_pct || "--") + '% | خصر ' + esc(m.waist_cm || "--") + 'cm</strong><span style="font-size:11px;color:var(--muted)">' + esc(m.measured_at) + '</span></div>' + (m.notes ? '<div style="font-size:11px;color:var(--muted);margin-top:4px">' + esc(m.notes) + '</div>' : '') + '<div class="photo-3-grid">' + slot(fUrl, m.photo_url, "photo_url", "الأمام") + slot(bUrl, m.photo_back_url, "photo_back_url", "الخلف") + slot(sUrl, m.photo_side_url, "photo_side_url", "الجنب") + '</div></div>';
   }
-  document.getElementById("tr-measurements-list").innerHTML = mHtml || '<div class="empty-state">لا توجد قياسات مسجلة.</div>';
+  document.getElementById("tr-measurements-list").innerHTML = mRes.error ? ('<div class="empty-state" style="color:var(--danger)">⚠️ خطأ جلب القياسات: ' + esc(mRes.error.message) + '</div>') : (mHtml || '<div class="empty-state">لا توجد قياسات مسجلة.</div>');
   bindPhotoElements(document.getElementById("tr-measurements-list"));
 
   const apRes = await sb.from("appointments").select("*").eq("client_id", cid).order("appt_date", { ascending: true });
