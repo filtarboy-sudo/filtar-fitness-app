@@ -1677,6 +1677,15 @@ body.light-mode .ai-ready-card { background: #faf6ec; }
       <button class="tab-btn" data-cmtab="chat" id="lbl-cmt-chat">المحادثة والشهادات</button>
     </div>
 
+    <div id="cm-daily-pulse-card" class="card" style="margin-bottom:12px;border-color:rgba(213,173,99,0.34);background:linear-gradient(155deg,rgba(213,173,99,0.09),rgba(0,0,0,0.28))">
+      <div class="card-title" style="margin-bottom:10px">
+        <span>📊 نبض المتدرب اليوم (الماء • الاستشفاء • الأداء)</span>
+        <span class="badge badge-gold" id="cm-pulse-updated">لم يُرسل بعد</span>
+      </div>
+      <div id="cm-pulse-body">
+        <div class="empty-state">لم يسجّل المتدرب بيانات الماء أو الاستشفاء أو الأوزان بعد.</div>
+      </div>
+    </div>
     <div id="cm-tab-profile" class="card">
       <div class="card-title">
         <span>📋 البيانات الأساسية وفحص InBody</span>
@@ -3302,6 +3311,16 @@ function renderInbodyComparisonHTML(records, en) {
 }
 
 function isWorkoutAuditLogMsg(m) { return String(m && m.body || "").startsWith("[WO_LOG|"); }
+function isTrackSyncMsg(m) { return String(m && m.body || "").startsWith("[TRACK_SYNC|"); }
+function parseTrackSyncMsg(m) {
+  try {
+    const raw = String(m && m.body || "");
+    if (!raw.startsWith("[TRACK_SYNC|") || !raw.endsWith("]")) return null;
+    const jsonStr = raw.slice(12, -1);
+    const data = JSON.parse(jsonStr);
+    return data && typeof data === "object" ? Object.assign({ created_at: m.created_at || "" }, data) : null;
+  } catch (_) { return null; }
+}
 function parseWorkoutAuditLogMsg(m) {
   const match = String(m && m.body || "").match(/^\[WO_LOG\|(.*?)\]\s*(.*)$/);
   return match ? { id: m.id, ts: (match[1] || "").trim(), summary: (match[2] || "").trim(), created_at: m.created_at || "" } : null;
@@ -4127,7 +4146,9 @@ async function loadCoachClientDetails() {
 
   const msgRes = await sb.from("messages").select("*").eq("client_id", cid).order("created_at", { ascending: true });
   const chatMsgs = [], woLogs = [];
-  for (const msg of (msgRes.data || [])) { if (isWorkoutAuditLogMsg(msg)) { const pl = parseWorkoutAuditLogMsg(msg); if (pl) woLogs.push(pl); } else chatMsgs.push(msg); }
+  let latestPulse = null;
+  for (const msg of (msgRes.data || [])) { if (isWorkoutAuditLogMsg(msg)) { const pl = parseWorkoutAuditLogMsg(msg); if (pl) woLogs.push(pl); } else if (isTrackSyncMsg(msg)) { const ps = parseTrackSyncMsg(msg); if (ps) latestPulse = ps; } else chatMsgs.push(msg); }
+  if (typeof renderCoachDailyPulse === "function") renderCoachDailyPulse(latestPulse);
   renderChatBox("cm-chat-box", chatMsgs);
   const revLogs = woLogs.slice().reverse();
   document.getElementById("cm-wo-log-badge").textContent = revLogs.length;
@@ -4456,7 +4477,7 @@ async function loadTraineeAll() {
   document.getElementById("tr-home-appts").innerHTML = (apRes.data || []).map(a => '<div class="row-item"><div><strong>' + esc(a.title) + '</strong><div style="font-size:12px;color:var(--muted)">' + esc(a.appt_date) + ' ' + esc(a.appt_time || "") + '</div></div><span class="badge badge-gold">' + esc(a.appt_type) + '</span></div>').join("") || '<div class="empty-state">لا توجد مواعيد مجدولة</div>';
 
   const msgRes = await sb.from("messages").select("*").eq("client_id", cid).order("created_at", { ascending: true });
-  renderChatBox("tr-chat-box", (msgRes.data || []).filter(m => !isWorkoutAuditLogMsg(m)));
+  renderChatBox("tr-chat-box", (msgRes.data || []).filter(m => !isWorkoutAuditLogMsg(m) && !isTrackSyncMsg(m)));
 
   const aRes = await sb.from("achievements").select("*").eq("client_id", cid).order("created_at", { ascending: false });
   document.getElementById("tr-achievements-list").innerHTML = (aRes.data || []).map(a => '<div class="row-item"><div><strong>🏆 ' + esc(a.title) + '</strong><div style="font-size:12px;color:var(--muted)">' + esc(a.description) + '</div></div><span class="badge badge-gold">' + esc(a.awarded_at || "") + '</span></div>').join("") || '<div class="empty-state">لا توجد شهادات بعد — واصل التزامك!</div>';
@@ -5845,6 +5866,123 @@ function syncQuietHoursUI() {
     if (typeof toast === "function") toast("تم حساب احتياجك اليومي بنجاح ⚡ (" + cal + " kcal)", "ok");
   });
 })();
+
+
+/* ==================== REAL-TIME TRAINEE -> COACH TRACKER SYNC (ZERO SCHEMA CHANGES) ==================== */
+let __trackSyncTimer = null;
+function scheduleTrackSyncToCoach(reasonLabel) {
+  if (!currentClient || currentClient.role !== "client" || currentClient.status !== "approved") return;
+  clearTimeout(__trackSyncTimer);
+  __trackSyncTimer = setTimeout(() => { pushTrackSyncToCoach(reasonLabel).catch(() => {}); }, 1500);
+}
+
+async function pushTrackSyncToCoach(reasonLabel) {
+  if (!currentClient || currentClient.role !== "client" || !currentClient.id) return;
+  const today = todayIso();
+  let water = 0, rec = null, woToday = {}, prs = {};
+  try { water = Math.max(0, Number(localStorage.getItem("filtar_water_" + today) || "0") || 0); } catch (_) {}
+  try {
+    const rAll = JSON.parse(localStorage.getItem("filtar_recovery_logs_v1") || "{}") || {};
+    rec = rAll[today] || null;
+  } catch (_) {}
+  try {
+    const wAll = JSON.parse(localStorage.getItem("filtar_wo_perf_v1") || "{}") || {};
+    woToday = wAll[today] || {};
+  } catch (_) {}
+  try { prs = JSON.parse(localStorage.getItem("filtar_wo_prs_v1") || "{}") || {}; } catch (_) {}
+
+  let vol = 0, woCount = 0;
+  const topWo = [];
+  for (const name of Object.keys(woToday)) {
+    const e = woToday[name];
+    if (!e) continue;
+    woCount++;
+    vol += (Number(e.weight || 0) * Number(e.reps || 0) * Number(e.sets || 1));
+    if (topWo.length < 6) {
+      topWo.push({ n: name.slice(0, 32), w: Number(e.weight || 0), r: Number(e.reps || 0), rpe: e.rpe || null });
+    }
+  }
+  const prToday = Object.keys(prs).filter(k => prs[k] && prs[k].date === today).length;
+
+  const payload = {
+    d: today,
+    ts: new Date().toISOString().slice(11, 16),
+    why: reasonLabel || "تحديث",
+    water,
+    rec: rec ? {
+      sc: rec.score,
+      sl: rec.sleepHrs,
+      sq: rec.sleepQ,
+      en: rec.energy,
+      st: rec.stress,
+      so: rec.soreness,
+      stp: rec.steps || 0
+    } : null,
+    wo: { vol: Math.round(vol), cnt: woCount, prs: prToday, totalPrs: Object.keys(prs).length, list: topWo }
+  };
+  await sb.from("messages").insert({
+    client_id: currentClient.id,
+    sender_role: "client",
+    body: "[TRACK_SYNC|" + JSON.stringify(payload) + "]"
+  });
+}
+
+function renderCoachDailyPulse(pulse) {
+  const bodyEl = document.getElementById("cm-pulse-body");
+  const badgeEl = document.getElementById("cm-pulse-updated");
+  if (!bodyEl) return;
+  if (!pulse) {
+    if (badgeEl) badgeEl.textContent = "لم يُرسل بعد";
+    bodyEl.innerHTML = '<div class="empty-state">لم يسجّل المتدرب بيانات الماء أو الاستشفاء أو الأوزان بعد.</div>';
+    return;
+  }
+  if (badgeEl) badgeEl.textContent = (pulse.d || "") + (pulse.ts ? (" • " + pulse.ts) : "");
+
+  const water = Number(pulse.water || 0);
+  const waterMl = water * 250;
+  const rec = pulse.rec || null;
+  const wo = pulse.wo || { vol: 0, cnt: 0, prs: 0, totalPrs: 0, list: [] };
+
+  let recColor = "var(--gold-bright)";
+  if (rec && rec.sc >= 80) recColor = "#67e0a3";
+  else if (rec && rec.sc < 50) recColor = "#ff8080";
+
+  let htmlOut = '<div class="grid-2" style="margin-bottom:10px">' +
+    '<div class="kpi-card"><div class="kpi-val" style="font-size:18px;color:#5bb3e8">' + water + ' / 8</div><div class="kpi-lbl">💧 الماء (' + waterMl + ' مل)</div></div>' +
+    '<div class="kpi-card"><div class="kpi-val" style="font-size:18px;color:' + recColor + '">' + (rec ? (rec.sc + '/100') : '--') + '</div><div class="kpi-lbl">🌙 مؤشر الاستشفاء</div></div>' +
+    '<div class="kpi-card"><div class="kpi-val" style="font-size:18px">' + Math.round(Number(wo.vol || 0)).toLocaleString("en-US") + ' kg</div><div class="kpi-lbl">🏋️ الحجم اليومي (' + Number(wo.cnt || 0) + ' تمارين)</div></div>' +
+    '<div class="kpi-card"><div class="kpi-val" style="font-size:18px">' + Number(wo.prs || 0) + ' / ' + Number(wo.totalPrs || 0) + '</div><div class="kpi-lbl">🏆 PR اليوم / الإجمالي</div></div>' +
+  '</div>';
+
+  if (rec) {
+    htmlOut += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;font-size:11.5px">' +
+      '<span class="wo-chip">😴 النوم: ' + esc(rec.sl ?? "--") + ' س</span>' +
+      '<span class="wo-chip">⭐ جودة النوم: ' + esc(rec.sq ?? "--") + '/5</span>' +
+      '<span class="wo-chip">⚡ الطاقة: ' + esc(rec.en ?? "--") + '/5</span>' +
+      '<span class="wo-chip">😰 الإجهاد: ' + esc(rec.st ?? "--") + '/5</span>' +
+      '<span class="wo-chip">🦵 الألم العضلي: ' + esc(rec.so ?? "--") + '/5</span>' +
+      '<span class="wo-chip">👟 الخطوات: ' + esc(Number(rec.stp || 0).toLocaleString("en-US")) + '</span>' +
+    '</div>';
+  }
+  if (Array.isArray(wo.list) && wo.list.length) {
+    htmlOut += '<div style="font-size:11.5px;color:var(--gold-bright);font-weight:800;margin:6px 0 4px">آخر أوزان مسجّلة اليوم:</div>' +
+      '<div style="display:flex;flex-direction:column;gap:4px">' +
+      wo.list.map(it => '<div style="display:flex;justify-content:space-between;font-size:11.5px;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,0.04)"><span>' + esc(it.n) + '</span><strong style="color:var(--gold-bright)">' + esc(it.w) + ' kg × ' + esc(it.r) + (it.rpe ? (' (RPE ' + esc(it.rpe) + ')') : '') + '</strong></div>').join("") +
+      '</div>';
+  }
+  bodyEl.innerHTML = htmlOut;
+}
+
+// Auto-trigger sync to coach whenever trainee updates water, recovery, or workout weights
+document.addEventListener("click", (e) => {
+  if (e.target.closest("#btn-water-add, #btn-water-sub, #btn-water-reset")) {
+    scheduleTrackSyncToCoach("ماء");
+  } else if (e.target.closest("#btn-save-recovery")) {
+    scheduleTrackSyncToCoach("استشفاء");
+  } else if (e.target.closest(".js-wl-save")) {
+    scheduleTrackSyncToCoach("أوزان");
+  }
+});
 
 </script>
 
