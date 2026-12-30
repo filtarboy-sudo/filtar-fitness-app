@@ -1192,6 +1192,81 @@ body.light-mode .donut-center strong { color: #7c5812; }
 .ml-val { font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
 .ml-pct { font-size: 11px; color: var(--muted); min-width: 34px; text-align: end; }
 
+
+/* ==================== PHASE 3 (INBODY CHART, BEFORE/AFTER, PDF POLISH) ==================== */
+.inbody-chart-box {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(213,173,99,0.22);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+body.light-mode .inbody-chart-box { background: #fbf8f1; border-color: rgba(169,128,50,0.28); }
+.inbody-chart-legend {
+  display: flex; gap: 14px; flex-wrap: wrap; font-size: 11px; color: var(--muted);
+  margin-bottom: 8px; align-items: center; font-weight: 700;
+}
+.inbody-chart-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.inbody-chart-legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+.ba-wrap {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(213,173,99,0.26);
+  background: linear-gradient(180deg, rgba(213,173,99,0.06), rgba(0,0,0,0.18));
+}
+body.light-mode .ba-wrap { background: linear-gradient(180deg, rgba(213,173,99,0.12), #fff); }
+.ba-angles { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.ba-angle-btn {
+  padding: 5px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+  border: 1px solid rgba(213,173,99,0.32); background: rgba(255,255,255,0.04);
+  color: var(--muted); cursor: pointer; font-family: 'Cairo', sans-serif;
+}
+.ba-angle-btn.active {
+  background: linear-gradient(135deg, #f3d796, #c1923f); color: #130f07; border-color: transparent;
+}
+.ba-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ba-col {
+  background: rgba(0,0,0,0.28); border: 1px solid rgba(213,173,99,0.2);
+  border-radius: 12px; padding: 8px; text-align: center;
+}
+body.light-mode .ba-col { background: #f5f1e6; }
+.ba-col img {
+  width: 100%; height: 190px; object-fit: cover; border-radius: 9px;
+  display: block; cursor: pointer;
+}
+.ba-col .ba-tag {
+  display: inline-block; margin-bottom: 6px; padding: 2px 10px; border-radius: 999px;
+  font-size: 11px; font-weight: 800; background: rgba(213,173,99,0.16); color: var(--gold-bright);
+}
+.ba-col .ba-meta { font-size: 11.5px; color: var(--muted); margin-top: 6px; font-weight: 700; }
+
+.print-brand-header { display: none; }
+.print-brand-footer { display: none; }
+@media print {
+  .print-brand-header {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid #c1923f;
+    padding: 0 0 12px 0;
+    margin: 0 0 16px 0;
+    color: #111 !important;
+  }
+  .print-brand-footer {
+    display: block !important;
+    margin-top: 20px;
+    padding-top: 8px;
+    border-top: 1px solid #d5ad63;
+    font-size: 10px;
+    color: #555 !important;
+    text-align: center;
+  }
+  .photo-actions, .js-del-meas, .ba-angles, #app-watermark { display: none !important; }
+  .inbody-chart-box, .ba-wrap { background: #fff !important; border-color: #d5ad63 !important; page-break-inside: avoid; }
+}
+
 </style>
 </head>
 <body>
@@ -1284,6 +1359,16 @@ body.light-mode .donut-center strong { color: #7c5812; }
 </aside>
 
 <main class="app-shell">
+  <div class="print-brand-header" id="print-brand-header">
+    <div>
+      <div style="font-size:20px;font-weight:900;letter-spacing:1px;color:#111">FILTAR FITNESS</div>
+      <div style="font-size:11px;color:#8a6b29;font-weight:700">تقرير التطور والقياسات — اصنع نسختك الأقوى</div>
+    </div>
+    <div style="text-align:left;font-size:11px;color:#444">
+      <div id="print-client-name" style="font-weight:800;font-size:13px;color:#111"></div>
+      <div id="print-report-date"></div>
+    </div>
+  </div>
   <!-- AUTH -->
   <section id="view-auth" class="page-pad" style="max-width:460px;margin:10px auto 24px">
     <div class="auth-hero">
@@ -1584,7 +1669,7 @@ body.light-mode .donut-center strong { color: #7c5812; }
 
     <div id="cm-tab-progress" class="card hidden">
       <div class="card-title">📊 القياسات وصور التقدم (3 زوايا)</div>
-      <div id="cm-measurements-list"></div>
+      <div id="cm-before-after-box" style="margin-bottom:12px"></div><div id="cm-measurements-list"></div>
     </div>
 
     <div id="cm-tab-chat" class="card hidden">
@@ -2864,7 +2949,45 @@ function renderInbodyComparisonHTML(records, en) {
       '<td>' + esc(r.visceral_fat ?? "--") + (older ? '<div>' + formatDeltaBadge(r.visceral_fat, older.visceral_fat, "", true) + '</div>' : '') + '</td>' +
       '<td>' + esc(r.bmr_kcal ?? "--") + '</td><td style="max-width:160px;white-space:normal">' + esc(r.notes || "-") + '</td></tr>';
   }
-  return compHtml + '<div class="inbody-table-wrap"><table class="inbody-table"><thead><tr><th>' + (en ? "Exam Date" : "تاريخ الفحص") + '</th><th>' + (en ? "Weight" : "الوزن") + '</th><th>' + (en ? "Muscle" : "العضلات") + '</th><th>' + (en ? "Water" : "الماء") + '</th><th>' + (en ? "Visceral" : "الحشوية") + '</th><th>BMR</th><th>' + (en ? "Notes" : "ملاحظات") + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  let chartHtml = "";
+  if (records.length >= 2) {
+    const chron = records.slice().reverse().slice(-8);
+    const wVals = chron.map(r => r.weight_kg != null ? Number(r.weight_kg) : null);
+    const mVals = chron.map(r => r.muscle_mass_kg != null ? Number(r.muscle_mass_kg) : null);
+    const allNums = wVals.concat(mVals).filter(v => v !== null && !Number.isNaN(v));
+    if (allNums.length >= 2) {
+      const minV = Math.floor(Math.min(...allNums) - 2);
+      const maxV = Math.ceil(Math.max(...allNums) + 2);
+      const span = Math.max(1, maxV - minV);
+      const W = 320, H = 128, padX = 24, padY = 18;
+      const xOf = (i) => chron.length === 1 ? W / 2 : padX + (i / (chron.length - 1)) * (W - padX * 2);
+      const yOf = (v) => padY + ((maxV - v) / span) * (H - padY * 2);
+      const makePath = (vals, color) => {
+        const pts = [];
+        for (let i = 0; i < vals.length; i++) {
+          if (vals[i] !== null && !Number.isNaN(vals[i])) pts.push({ x: xOf(i), y: yOf(vals[i]), v: vals[i] });
+        }
+        if (pts.length < 2) return "";
+        const d = pts.map((pt, idx) => (idx === 0 ? "M" : "L") + pt.x.toFixed(1) + "," + pt.y.toFixed(1)).join(" ");
+        const circles = pts.map(pt => '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="3.4" fill="' + color + '"/>').join("");
+        return '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' + circles;
+      };
+      const labels = chron.map((r, i) => '<text x="' + xOf(i).toFixed(1) + '" y="' + (H - 3) + '" text-anchor="middle" font-size="9" fill="#9a917e">' + esc(String(r.exam_date || "").slice(5)) + '</text>').join("");
+      chartHtml = '<div class="inbody-chart-box">' +
+        '<div class="inbody-chart-legend">' +
+          '<span><i style="background:#d5ad63"></i>' + (en ? "Weight (kg)" : "الوزن (kg)") + '</span>' +
+          '<span><i style="background:#38b87c"></i>' + (en ? "Muscle (kg)" : "العضلات (kg)") + '</span>' +
+        '</div>' +
+        '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block">' +
+          '<line x1="' + padX + '" y1="' + padY + '" x2="' + (W - padX) + '" y2="' + padY + '" stroke="rgba(213,173,99,0.12)" stroke-dasharray="3 3"/>' +
+          '<line x1="' + padX + '" y1="' + (H - padY) + '" x2="' + (W - padX) + '" y2="' + (H - padY) + '" stroke="rgba(213,173,99,0.18)"/>' +
+          makePath(wVals, "#d5ad63") +
+          makePath(mVals, "#38b87c") +
+          labels +
+        '</svg></div>';
+    }
+  }
+  return compHtml + chartHtml + '<div class="inbody-table-wrap"><table class="inbody-table"><thead><tr><th>' + (en ? "Exam Date" : "تاريخ الفحص") + '</th><th>' + (en ? "Weight" : "الوزن") + '</th><th>' + (en ? "Muscle" : "العضلات") + '</th><th>' + (en ? "Water" : "الماء") + '</th><th>' + (en ? "Visceral" : "الحشوية") + '</th><th>BMR</th><th>' + (en ? "Notes" : "ملاحظات") + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
 }
 
 function isWorkoutAuditLogMsg(m) { return String(m && m.body || "").startsWith("[WO_LOG|"); }
@@ -3689,6 +3812,7 @@ async function loadCoachClientDetails() {
   }
   document.getElementById("cm-measurements-list").innerHTML = mRes.error ? ('<div class="empty-state" style="color:var(--danger)">⚠️ خطأ جلب القياسات: ' + esc(mRes.error.message) + '</div>') : (mHtml || '<div class="empty-state">لا توجد قياسات</div>');
   bindPhotoElements(document.getElementById("cm-measurements-list"));
+  if (typeof renderBeforeAfterBox === "function") renderBeforeAfterBox("cm-before-after-box", regularMeasRows);
 
   const msgRes = await sb.from("messages").select("*").eq("client_id", cid).order("created_at", { ascending: true });
   const chatMsgs = [], woLogs = [];
@@ -4015,6 +4139,7 @@ async function loadTraineeAll() {
   }
   document.getElementById("tr-measurements-list").innerHTML = mRes.error ? ('<div class="empty-state" style="color:var(--danger)">⚠️ خطأ جلب القياسات: ' + esc(mRes.error.message) + '</div>') : (mHtml || '<div class="empty-state">لا توجد قياسات مسجلة.</div>');
   bindPhotoElements(document.getElementById("tr-measurements-list"));
+  if (typeof renderBeforeAfterBox === "function") renderBeforeAfterBox("tr-before-after", meas);
 
   const apRes = await sb.from("appointments").select("*").eq("client_id", cid).order("appt_date", { ascending: true });
   document.getElementById("tr-home-appts").innerHTML = (apRes.data || []).map(a => '<div class="row-item"><div><strong>' + esc(a.title) + '</strong><div style="font-size:12px;color:var(--muted)">' + esc(a.appt_date) + ' ' + esc(a.appt_time || "") + '</div></div><span class="badge badge-gold">' + esc(a.appt_type) + '</span></div>').join("") || '<div class="empty-state">لا توجد مواعيد مجدولة</div>';
@@ -4229,7 +4354,7 @@ document.getElementById("btn-forgot-pass")?.addEventListener("click", () => {
   document.getElementById("lbl-cq-alt").addEventListener("click", openCoachAlerts);
   document.getElementById("lbl-cq-ref").addEventListener("click", loadCoachDashboard);
   document.getElementById("coach-search").addEventListener("input", renderCoachClients);
-  document.getElementById("lbl-cm-pdf").addEventListener("click", () => window.print());
+  document.getElementById("lbl-cm-pdf").addEventListener("click", () => { if (typeof syncPrintReportMeta === "function") syncPrintReportMeta(); window.print(); });
 
 (function initCoachResetPassword() {
   const modal = document.getElementById("modal-reset-pass");
@@ -4728,6 +4853,96 @@ function updateMacrosDonut(nuts) {
 
   render();
 })();
+
+
+/* ==================== PHASE 3 HELPERS (BEFORE/AFTER & PDF BRANDING) ==================== */
+async function renderBeforeAfterBox(containerId, measRows) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const rows = Array.isArray(measRows) ? measRows : [];
+  const angles = [
+    { key: "photo_url", lbl: "الأمام" },
+    { key: "photo_back_url", lbl: "الخلف" },
+    { key: "photo_side_url", lbl: "الجنب" }
+  ];
+  const pairs = {};
+  for (const a of angles) {
+    const withPhoto = rows.filter(m => m && m[a.key]);
+    if (withPhoto.length >= 2) {
+      pairs[a.key] = { before: withPhoto[withPhoto.length - 1], after: withPhoto[0] };
+    }
+  }
+  const available = angles.filter(a => pairs[a.key]);
+  if (!available.length) {
+    if (containerId === "cm-before-after-box") el.innerHTML = "";
+    return;
+  }
+
+  let activeKey = available[0].key;
+  const cache = {};
+  async function getUrl(path) {
+    if (!path) return "";
+    if (!(path in cache)) cache[path] = await getSignedPhotoUrl(path);
+    return cache[path];
+  }
+
+  async function draw() {
+    const pair = pairs[activeKey];
+    const bUrl = await getUrl(pair.before[activeKey]);
+    const aUrl = await getUrl(pair.after[activeKey]);
+    const wDiff = (Number(pair.after.weight_kg || 0) - Number(pair.before.weight_kg || 0)).toFixed(1);
+    const tabsHtml = available.map(a =>
+      '<button type="button" class="ba-angle-btn' + (a.key === activeKey ? " active" : "") + '" data-ba-angle="' + a.key + '">' + esc(a.lbl) + '</button>'
+    ).join("");
+    el.insertAdjacentHTML ? null : null;
+    const html = '<div class="ba-wrap">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">' +
+        '<strong style="font-size:13px;color:var(--gold-bright)">🔄 مقارنة الصور (قبل / بعد)</strong>' +
+        '<span class="badge badge-gold">' + (Number(wDiff) > 0 ? "+" : "") + esc(wDiff) + ' kg</span>' +
+      '</div>' +
+      '<div class="ba-angles">' + tabsHtml + '</div>' +
+      '<div class="ba-grid">' +
+        '<div class="ba-col"><span class="ba-tag">قبل</span>' +
+          (bUrl ? '<img src="' + esc(bUrl) + '" class="js-ba-img" data-title="قبل — ' + esc(pair.before.measured_at || "") + '">' : '<div style="height:190px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">تعذر العرض</div>') +
+          '<div class="ba-meta">' + esc(pair.before.measured_at || "") + ' • ' + esc(pair.before.weight_kg || "--") + ' kg</div>' +
+        '</div>' +
+        '<div class="ba-col"><span class="ba-tag">بعد</span>' +
+          (aUrl ? '<img src="' + esc(aUrl) + '" class="js-ba-img" data-title="بعد — ' + esc(pair.after.measured_at || "") + '">' : '<div style="height:190px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">تعذر العرض</div>') +
+          '<div class="ba-meta">' + esc(pair.after.measured_at || "") + ' • ' + esc(pair.after.weight_kg || "--") + ' kg</div>' +
+        '</div>' +
+      '</div></div>';
+
+    if (containerId === "tr-before-after") {
+      // Keep existing KPI summary cards on top, append before/after photo card once
+      let box = el.querySelector(".ba-host");
+      if (!box) { box = document.createElement("div"); box.className = "ba-host"; el.appendChild(box); }
+      box.innerHTML = html;
+    } else {
+      el.innerHTML = html;
+    }
+
+    const host = containerId === "tr-before-after" ? el.querySelector(".ba-host") : el;
+    if (!host) return;
+    for (const btn of host.querySelectorAll("[data-ba-angle]")) {
+      btn.addEventListener("click", () => { activeKey = btn.getAttribute("data-ba-angle"); draw(); });
+    }
+    for (const img of host.querySelectorAll("img.js-ba-img")) {
+      img.addEventListener("click", () => openPhotoPreview(img.src, img.getAttribute("data-title") || "مقارنة الصور"));
+    }
+  }
+  await draw();
+}
+
+function syncPrintReportMeta() {
+  const nameEl = document.getElementById("print-client-name");
+  const dateEl = document.getElementById("print-report-date");
+  const who = (typeof selectedClient !== "undefined" && selectedClient && selectedClient.full_name)
+    ? selectedClient.full_name
+    : (typeof currentClient !== "undefined" && currentClient && currentClient.full_name ? currentClient.full_name : "");
+  if (nameEl) nameEl.textContent = who ? ("المتدرب: " + who) : "";
+  if (dateEl) dateEl.textContent = "تاريخ التقرير: " + todayIso();
+}
+window.addEventListener("beforeprint", syncPrintReportMeta);
 
 </script>
 
