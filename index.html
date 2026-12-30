@@ -2075,6 +2075,163 @@ body.light-mode .exlib-detail-box { background: #f8f3e7; border-color: rgba(180,
 body.light-mode .wo-pro-card { background: #fffaf0 !important; border-color: rgba(180,140,60,0.22) !important; }
 body.light-mode .wo-pro-bottom { border-top-color: rgba(180,140,60,0.16); }
 
+
+/* === V4 COACH DASHBOARD & EXERCISE LIBRARY REDESIGN === */
+.coach-sub-hidden { display: none !important; }
+.coach-welcome-banner {
+  background: linear-gradient(135deg, #16161c 0%, #101014 100%);
+  border: 1px solid rgba(229,194,122,0.28);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.coach-welcome-banner h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--text);
+}
+.coach-welcome-banner p {
+  margin: 3px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.coach-kpi-2x2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+@media (min-width: 760px) {
+  .coach-kpi-2x2 { grid-template-columns: repeat(4, 1fr); }
+}
+.coach-kpi-2x2 .kpi-card {
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+  position: relative;
+  text-align: right;
+  padding: 14px 14px 12px;
+}
+.coach-kpi-2x2 .kpi-card:hover,
+.coach-kpi-2x2 .kpi-card:active {
+  border-color: rgba(229,194,122,0.55);
+  background: rgba(229,194,122,0.06);
+  transform: translateY(-1px);
+}
+.coach-kpi-2x2 .kpi-arrow {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  font-size: 11px;
+  color: var(--gold-bright);
+  opacity: 0.7;
+}
+details.coach-collapsible > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text);
+  padding: 2px 0;
+}
+details.coach-collapsible > summary::-webkit-details-marker { display: none; }
+details.coach-collapsible > summary::after {
+  content: "▾";
+  color: var(--gold-bright);
+  font-size: 14px;
+  transition: transform 0.18s ease;
+}
+details.coach-collapsible[open] > summary::after { transform: rotate(180deg); }
+details.coach-collapsible .collapsible-body { margin-top: 12px; }
+.coach-clients-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.coach-clients-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--text);
+}
+.exlib-fav-btn {
+  background: rgba(16,16,20,0.82);
+  border: 1px solid rgba(255,255,255,0.16);
+  color: #8f939e;
+  border-radius: 999px;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.15s ease;
+}
+.exlib-fav-btn.active {
+  color: #E5C27A;
+  border-color: rgba(229,194,122,0.65);
+  background: rgba(229,194,122,0.16);
+}
+.exlib-thumb .exlib-fav-btn {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  z-index: 3;
+}
+.exlib-attribution {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 10.5px;
+  color: var(--muted);
+  opacity: 0.85;
+}
+.exlib-attribution a {
+  color: var(--gold-bright);
+  text-decoration: underline;
+}
+#nav-coach .nav-item {
+  font-size: 10.5px;
+  padding: 7px 4px;
+}
+.cw-preview-day {
+  margin-bottom: 14px;
+}
+.cw-preview-day-title {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--gold-bright);
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(229,194,122,0.2);
+}
+.cw-preview-item {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  background: #141419;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px;
+  margin-bottom: 8px;
+}
+.cw-preview-item img {
+  width: 68px;
+  height: 54px;
+  object-fit: contain;
+  background: #101014;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
 </style>
 </head>
 <body>
@@ -2248,48 +2405,21 @@ body.light-mode .wo-pro-bottom { border-top-color: rgba(180,140,60,0.16); }
 
   <!-- COACH VIEWS -->
   <section id="view-coach-home" class="page-pad hidden">
-    <div class="desktop-grid-2">
-      <div class="exec-rings-grid span-full" id="coach-exec-rings">
-        <div class="exec-ring-card">
-          <div class="ring-svg-wrap">
-            <svg viewBox="0 0 68 68"><circle class="ring-bg" cx="34" cy="34" r="28"/><circle class="ring-fg" id="ring-c-active" cx="34" cy="34" r="28" stroke-dasharray="175.93" stroke-dashoffset="175.93"/></svg>
-            <span class="ring-val" id="ring-c-active-val">0%</span>
-          </div>
-          <div class="ring-lbl">المشتركون النشطون</div>
-          <div class="ring-sub" id="ring-c-active-sub">0 / 0</div>
+    <!-- Sub-view 1: Focused Dashboard -->
+    <div id="coach-sub-dashboard" data-coach-sub="dashboard" class="desktop-grid-2">
+      <div class="coach-welcome-banner span-full">
+        <div>
+          <h2>مرحباً كابتن 👋</h2>
+          <p id="coach-welcome-sub">ملخص سريع لمتدربيك اليوم — اضغط على أي بطاقة للانتقال مباشرة</p>
         </div>
-        <div class="exec-ring-card">
-          <div class="ring-svg-wrap">
-            <svg viewBox="0 0 68 68"><circle class="ring-bg" cx="34" cy="34" r="28"/><circle class="ring-fg" id="ring-c-paid" cx="34" cy="34" r="28" stroke-dasharray="175.93" stroke-dashoffset="175.93"/></svg>
-            <span class="ring-val" id="ring-c-paid-val">0%</span>
-          </div>
-          <div class="ring-lbl">اشتراكات مدفوعة</div>
-          <div class="ring-sub" id="ring-c-paid-sub">0 / 0</div>
-        </div>
-        <div class="exec-ring-card">
-          <div class="ring-svg-wrap">
-            <svg viewBox="0 0 68 68"><circle class="ring-bg" cx="34" cy="34" r="28"/><circle class="ring-fg" id="ring-c-planned" cx="34" cy="34" r="28" stroke-dasharray="175.93" stroke-dashoffset="175.93"/></svg>
-            <span class="ring-val" id="ring-c-planned-val">0%</span>
-          </div>
-          <div class="ring-lbl">لديهم خطة تدريب</div>
-          <div class="ring-sub" id="ring-c-planned-sub">0 / 0</div>
-        </div>
-        <div class="exec-ring-card ring-warn">
-          <div class="ring-svg-wrap">
-            <svg viewBox="0 0 68 68"><circle class="ring-bg" cx="34" cy="34" r="28"/><circle class="ring-fg" id="ring-c-attn" cx="34" cy="34" r="28" stroke-dasharray="175.93" stroke-dashoffset="175.93"/></svg>
-            <span class="ring-val" id="ring-c-attn-val">0</span>
-          </div>
-          <div class="ring-lbl">يحتاجون متابعة</div>
-          <div class="ring-sub" id="ring-c-attn-sub">طلبات أو قرب انتهاء</div>
-        </div>
+        <button type="button" class="btn btn-sm" id="btn-coach-dash-clients">👥 المتدربين</button>
       </div>
 
-      <div class="grid-5 span-full">
-        <div class="kpi-card"><div class="kpi-val" id="kpi-approved">0</div><div class="kpi-lbl" id="lbl-ck-app">متدربون نشطون</div></div>
-        <div class="kpi-card"><div class="kpi-val" id="kpi-pending">0</div><div class="kpi-lbl" id="lbl-ck-pend">طلبات جديدة</div></div>
-        <div class="kpi-card"><div class="kpi-val" id="kpi-subs-paid">0</div><div class="kpi-lbl" id="lbl-ck-paid">اشتراكات نشطة</div></div>
-        <div class="kpi-card"><div class="kpi-val" id="kpi-subs">0</div><div class="kpi-lbl" id="lbl-ck-subs">إجمالي الاشتراكات</div></div>
-        <div class="kpi-card"><div class="kpi-val" id="kpi-rev">0</div><div class="kpi-lbl" id="lbl-ck-rev">الإيرادات (ر.س)</div></div>
+      <div class="coach-kpi-2x2 span-full">
+        <div class="kpi-card" data-coach-jump="clients"><span class="kpi-arrow">←</span><div class="kpi-val" id="kpi-approved">0</div><div class="kpi-lbl" id="lbl-ck-app">متدربون نشطون</div></div>
+        <div class="kpi-card" data-coach-jump="pending"><span class="kpi-arrow">←</span><div class="kpi-val" id="kpi-pending">0</div><div class="kpi-lbl" id="lbl-ck-pend">طلبات جديدة</div></div>
+        <div class="kpi-card" data-coach-jump="subs"><span class="kpi-arrow">←</span><div class="kpi-val" id="kpi-subs-paid">0</div><div class="kpi-lbl" id="lbl-ck-paid">اشتراكات نشطة</div></div>
+        <div class="kpi-card" data-coach-jump="subs"><span class="kpi-arrow">←</span><div class="kpi-val" id="kpi-rev">0</div><div class="kpi-lbl" id="lbl-ck-rev">الإيرادات (ر.س)</div></div>
       </div>
 
       <div class="card">
@@ -2302,9 +2432,9 @@ body.light-mode .wo-pro-bottom { border-top-color: rgba(180,140,60,0.16); }
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-title" id="lbl-c-rev">📊 ملخص الإيرادات الشهرية</div>
-        <div class="rev-bars" id="coach-rev-chart"></div>
+      <div class="card" id="coach-pending-card">
+        <div class="card-title"><span id="lbl-c-pend">🆕 طلبات الانضمام الجديدة</span><span class="badge badge-gold" id="pending-count-badge">0</span></div>
+        <div id="coach-pending-list"></div>
       </div>
 
       <div class="card">
@@ -2312,21 +2442,67 @@ body.light-mode .wo-pro-bottom { border-top-color: rgba(180,140,60,0.16); }
         <div id="coach-home-appts"></div>
       </div>
 
-      <div class="card" id="coach-pending-card">
-        <div class="card-title"><span id="lbl-c-pend">🆕 طلبات الانضمام الجديدة</span><span class="badge badge-gold" id="pending-count-badge">0</span></div>
-        <div id="coach-pending-list"></div>
-      </div>
-
-      <div class="card span-full">
-        <div class="card-title" id="lbl-c-clients">👥 المتدربون النشطون</div>
-                <div class="coach-quick-strip" id="coach-quick-strip">
-        <div style="font-size:12px;font-weight:800;color:var(--text)">
-          🚀 رابط التطبيق للمشتركين الجدد
-          <div style="font-size:11px;color:var(--muted);font-weight:600">انسخ الرابط وأرسله للمشترك للدخول مباشرة</div>
+      <details class="card coach-collapsible span-full" id="coach-analytics-details">
+        <summary>
+          <span>📊 الإحصائيات التفصيلية والإيرادات الشهرية</span>
+          <span class="badge badge-gold" style="margin-inline-start:auto;margin-inline-end:8px">إجمالي الاشتراكات: <strong id="kpi-subs">0</strong></span>
+        </summary>
+        <div class="collapsible-body">
+          <div class="exec-rings-grid" id="coach-exec-rings" style="margin-bottom:14px">
+            <div class="exec-ring-card">
+              <div class="ring-svg-wrap">
+                <svg viewBox="0 0 68 68"><circle class="ring-bg" cx="34" cy="34" r="28"/><circle class="ring-fg" id="ring-c-active" cx="34" cy="34" r="28" stroke-dasharray="175.93" stroke-dashoffset="175.93"/></svg>
+                <span class="ring-val" id="ring-c-active-val">0%</span>
+              </div>
+              <div class="ring-lbl">المشتركون النشطون</div>
+              <div class="ring-sub" id="ring-c-active-sub">0 / 0</div>
+            </div>
+            <div class="exec-ring-card">
+              <div class="ring-svg-wrap">
+                <svg viewBox="0 0 68 68"><circle class="ring-bg" cx="34" cy="34" r="28"/><circle class="ring-fg" id="ring-c-paid" cx="34" cy="34" r="28" stroke-dasharray="175.93" stroke-dashoffset="175.93"/></svg>
+                <span class="ring-val" id="ring-c-paid-val">0%</span>
+              </div>
+              <div class="ring-lbl">اشتراكات مدفوعة</div>
+              <div class="ring-sub" id="ring-c-paid-sub">0 / 0</div>
+            </div>
+            <div class="exec-ring-card">
+              <div class="ring-svg-wrap">
+                <svg viewBox="0 0 68 68"><circle class="ring-bg" cx="34" cy="34" r="28"/><circle class="ring-fg" id="ring-c-planned" cx="34" cy="34" r="28" stroke-dasharray="175.93" stroke-dashoffset="175.93"/></svg>
+                <span class="ring-val" id="ring-c-planned-val">0%</span>
+              </div>
+              <div class="ring-lbl">لديهم خطة تدريب</div>
+              <div class="ring-sub" id="ring-c-planned-sub">0 / 0</div>
+            </div>
+            <div class="exec-ring-card ring-warn">
+              <div class="ring-svg-wrap">
+                <svg viewBox="0 0 68 68"><circle class="ring-bg" cx="34" cy="34" r="28"/><circle class="ring-fg" id="ring-c-attn" cx="34" cy="34" r="28" stroke-dasharray="175.93" stroke-dashoffset="175.93"/></svg>
+                <span class="ring-val" id="ring-c-attn-val">0</span>
+              </div>
+              <div class="ring-lbl">يحتاجون متابعة</div>
+              <div class="ring-sub" id="ring-c-attn-sub">طلبات أو قرب انتهاء</div>
+            </div>
+          </div>
+          <div class="card-title" id="lbl-c-rev" style="margin-top:6px">📊 ملخص الإيرادات الشهرية</div>
+          <div class="rev-bars" id="coach-rev-chart"></div>
         </div>
-        <button type="button" class="btn btn-outline btn-sm" id="btn-coach-copy-link">📋 نسخ الرابط</button>
-      </div>
-      <div class="filter-chips" id="coach-filter-chips">
+      </details>
+    </div>
+
+    <!-- Sub-view 2: Dedicated Clients Management -->
+    <div id="coach-sub-clients" data-coach-sub="clients" class="coach-sub-hidden">
+      <div class="card">
+        <div class="coach-clients-head">
+          <h2 id="lbl-c-clients">👥 إدارة المتدربين</h2>
+          <button type="button" class="btn btn-outline btn-sm" data-coach-jump="home">→ الرئيسية</button>
+        </div>
+        <div class="coach-quick-strip" id="coach-quick-strip">
+          <div style="font-size:12px;font-weight:800;color:var(--text)">
+            🚀 رابط التطبيق للمشتركين الجدد
+            <div style="font-size:11px;color:var(--muted);font-weight:600">انسخ الرابط وأرسله للمشترك للدخول مباشرة</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-coach-copy-link">📋 نسخ الرابط</button>
+        </div>
+        <div class="filter-chips" id="coach-filter-chips">
           <button type="button" class="filter-chip active" data-cfilter="all">الكل</button>
           <button type="button" class="filter-chip" data-cfilter="active">✅ نشط ومدفوع</button>
           <button type="button" class="filter-chip" data-cfilter="attention">⚠️ يحتاج متابعة</button>
@@ -2405,7 +2581,7 @@ body.light-mode .wo-pro-bottom { border-top-color: rgba(180,140,60,0.16); }
         <span class="badge badge-gold" id="cm-wo-updated-badge">آخر تحديث: --</span>
       </div>
       <div class="no-print">
-        <div class="exlib-bar"><button type="button" class="btn btn-sm" id="btn-open-exlib-coach">🎬 مكتبة التمارين (336)</button><button type="button" class="btn btn-outline btn-sm" id="btn-new-exlib-item">➕ تمرين جديد للمكتبة</button></div><label>اختر العضلة (تُصفّى التمارين تلقائياً)</label>
+        <div class="exlib-bar" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn btn-sm" id="btn-open-exlib-coach">🎬 مكتبة التمارين (336)</button><button type="button" class="btn btn-outline btn-sm" id="btn-new-exlib-item">➕ تمرين جديد للمكتبة</button><button type="button" class="btn btn-outline btn-sm" id="btn-cw-preview-trainee">👁️ معاينة كمتدرب</button><button type="button" class="btn btn-outline btn-sm" id="btn-cw-publish-notify">📢 نشر وإشعار</button></div><label>اختر العضلة (تُصفّى التمارين تلقائياً)</label>
         <div class="muscle-chips" id="cw-muscle-chips"></div>
         <label for="cw-preset">اختيار سريع من مكتبة التمارين</label>
         <input id="cw-lib-search" type="search" placeholder="🔎 ابحث في مكتبة التمارين (مثال: صدر، سكوات، Row)..." style="margin-bottom:8px;font-size:12.5px">
@@ -3209,6 +3385,8 @@ body.light-mode .wo-pro-bottom { border-top-color: rgba(180,140,60,0.16); }
 
 <nav class="bottom-nav hidden" id="nav-coach">
   <button class="nav-item active" data-tab="home"><span class="ico">🏠</span><span id="nav-c-home">الرئيسية</span></button>
+  <button class="nav-item" data-tab="clients"><span class="ico">👥</span><span id="nav-c-clients">المتدربين</span></button>
+  <button class="nav-item" data-tab="exercises"><span class="ico">🏋️</span><span id="nav-c-ex">التمارين</span></button>
   <button class="nav-item" data-tab="subs"><span class="ico">💳</span><span id="nav-c-subs">الاشتراكات</span></button>
   <button class="nav-item" data-tab="cal"><span class="ico">📅</span><span id="nav-c-cal">التقويم</span></button>
 </nav>
@@ -4367,7 +4545,7 @@ function syncRail(roleMode, activeTab) {
   const en = currentLang === "en";
   document.body.classList.add("has-rail"); rail.classList.remove("hidden");
   links.innerHTML = roleMode === "coach"
-    ? '<button class="rail-item" data-tab="home"><span>🏠 ' + (en ? "Dashboard" : "الرئيسية") + '</span></button><button class="rail-item" data-tab="subs"><span>💳 ' + (en ? "Subscriptions" : "الاشتراكات") + '</span></button><button class="rail-item" data-tab="cal"><span>📅 ' + (en ? "Calendar" : "التقويم") + '</span></button>'
+    ? '<button class="rail-item" data-tab="home"><span>🏠 ' + (en ? "Dashboard" : "الرئيسية") + '</span></button><button class="rail-item" data-tab="clients"><span>👥 ' + (en ? "Clients" : "المتدربين") + '</span></button><button class="rail-item" data-tab="exercises"><span>🏋️ ' + (en ? "Exercises" : "التمارين") + '</span></button><button class="rail-item" data-tab="subs"><span>💳 ' + (en ? "Subscriptions" : "الاشتراكات") + '</span></button><button class="rail-item" data-tab="cal"><span>📅 ' + (en ? "Calendar" : "التقويم") + '</span></button>'
     : '<button class="rail-item" data-tab="home"><span>🏠 ' + (en ? "Home" : "الرئيسية") + '</span></button><button class="rail-item" data-tab="workouts"><span>🏋️ ' + (en ? "Workouts" : "التمارين") + '</span></button><button class="rail-item" data-tab="nutrition"><span>🥗 ' + (en ? "Nutrition" : "التغذية") + '</span></button><button class="rail-item" data-tab="progress"><span>📊 ' + (en ? "Progress" : "التطور") + '</span></button><button class="rail-item" data-tab="chat"><span>💬 ' + (en ? "Chat" : "المحادثة") + '</span></button>';
   if (activeTab) for (const b of links.querySelectorAll(".rail-item")) b.classList.toggle("active", b.getAttribute("data-tab") === activeTab);
 }
@@ -4684,12 +4862,24 @@ function bindPhotoElements(container) {
 }
 
 /* ==================== COACH LOGIC ==================== */
+function setCoachHomeSubView(mode) {
+  const dash = document.getElementById("coach-sub-dashboard");
+  const clients = document.getElementById("coach-sub-clients");
+  if (!dash || !clients) return;
+  const showClients = mode === "clients";
+  dash.classList.toggle("coach-sub-hidden", showClients);
+  clients.classList.toggle("coach-sub-hidden", !showClients);
+}
+
 function coachNav(tab) {
   if (tab === "settings") { openSettingsView(); return; }
+  if (tab === "exercises") { openExerciseLibraryModal(); return; }
   lastViewBeforeOverlay = tab;
   hideAllViews();
-  const map = { home: "view-coach-home", manage: "view-coach-manage", subs: "view-coach-subs", cal: "view-coach-cal" };
+  const map = { home: "view-coach-home", clients: "view-coach-home", manage: "view-coach-manage", subs: "view-coach-subs", cal: "view-coach-cal" };
   document.getElementById(map[tab] || "view-coach-home").classList.remove("hidden");
+  if (tab === "home") setCoachHomeSubView("dashboard");
+  if (tab === "clients") { setCoachHomeSubView("clients"); if (typeof renderCoachClients === "function") renderCoachClients(); }
   for (const b of document.querySelectorAll("#nav-coach .nav-item")) b.classList.toggle("active", b.getAttribute("data-tab") === tab);
   for (const b of document.querySelectorAll("#rail-links .rail-item")) b.classList.toggle("active", b.getAttribute("data-tab") === tab);
   if (tab === "subs") loadCoachSubscriptions();
@@ -7539,7 +7729,22 @@ let exLibItems = [];
 let exLibDbAvailable = true;
 let exLibLoaded = false;
 let exLibPageLimit = 24;
-let exLibFilters = { q: "", muscle: "الكل", type: "الكل", eq: "الكل", diff: "الكل", bwOnly: false, showArchived: false };
+let exLibFilters = { q: "", muscle: "الكل", type: "الكل", eq: "الكل", diff: "الكل", bwOnly: false, favOnly: false, showArchived: false };
+const EXLIB_FAVS_KEY = "filtar_exlib_favs_v1";
+function getExLibFavs() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(EXLIB_FAVS_KEY) || "[]");
+    return new Set(Array.isArray(arr) ? arr.map(String) : []);
+  } catch (_) { return new Set(); }
+}
+function isExFav(id) { return getExLibFavs().has(String(id)); }
+function toggleExFav(id) {
+  const s = getExLibFavs();
+  const k = String(id);
+  if (s.has(k)) s.delete(k); else s.add(k);
+  try { localStorage.setItem(EXLIB_FAVS_KEY, JSON.stringify(Array.from(s))); } catch (_) {}
+  return s.has(k);
+}
 
 function exLibMergeWithSeed(dbRows) {
   const map = new Map();
@@ -7618,6 +7823,7 @@ function getFilteredExercises() {
     if (exLibFilters.eq !== "الكل" && ex.equipment !== exLibFilters.eq) return false;
     if (exLibFilters.diff !== "الكل" && ex.difficulty !== exLibFilters.diff) return false;
     if (exLibFilters.bwOnly && !ex.is_bodyweight) return false;
+    if (exLibFilters.favOnly && !isExFav(ex.id)) return false;
     if (q) {
       const hay = (ex.name_ar + " " + ex.name_en + " " + ex.primary_muscle + " " + ex.secondary_muscles + " " + ex.equipment).toLowerCase();
       if (!hay.includes(q)) return false;
@@ -7669,6 +7875,7 @@ async function openExerciseDetailModal(exObj, fallbackName, fallbackMedia) {
     '</div>' +
     (altHtml ? '<div style="margin:8px 0"><div style="font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:4px">بدائل سريعة:</div><div class="exlib-alt-chips">' + altHtml + '</div></div>' : '') +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">' +
+      (ex ? '<button type="button" class="btn btn-outline btn-sm" id="btn-exdetail-fav">' + (isExFav(ex.id) ? '★ بالمفضلة' : '☆ للمفضلة') + '</button>' : '') +
       (isCoach && ex && selectedClient ? '<button type="button" class="btn btn-sm" id="btn-exdetail-add-plan" style="flex:1">➕ للجدول</button>' : '') +
       (isCoach && ex ? '<button type="button" class="btn btn-outline btn-sm" id="btn-exdetail-edit">✏️ تعديل / صورة / فيديو</button>' : '') +
       '<button type="button" class="btn btn-outline btn-sm" id="btn-exdetail-close">إغلاق</button>' +
@@ -7676,6 +7883,12 @@ async function openExerciseDetailModal(exObj, fallbackName, fallbackMedia) {
 
   openModal("🏋️ عرض التمرين", body);
   document.getElementById("btn-exdetail-close")?.addEventListener("click", closeModal);
+  document.getElementById("btn-exdetail-fav")?.addEventListener("click", (e) => {
+    if (!ex) return;
+    const active = toggleExFav(ex.id);
+    e.currentTarget.textContent = active ? "★ بالمفضلة" : "☆ للمفضلة";
+    toast(active ? "أُضيف للمفضلة ★" : "أُزيل من المفضلة", "ok");
+  });
   document.getElementById("btn-exdetail-edit")?.addEventListener("click", () => openCoachExerciseEditor(ex));
   document.getElementById("btn-exdetail-add-plan")?.addEventListener("click", () => {
     prefillCoachWorkoutFromEx(ex);
@@ -7924,7 +8137,8 @@ async function openExerciseLibraryModal() {
     '<div class="exlib-muscle-strip" id="exlib-muscle-strip">' + muscleChipsHtml + '</div>' +
     '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
       '<span id="exlib-count-lbl" style="font-size:11.5px;color:var(--muted)"></span>' +
-      '<div style="display:flex;gap:6px">' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+        '<button type="button" class="muscle-chip' + (exLibFilters.favOnly ? ' active' : '') + '" id="btn-exlib-fav" style="font-size:10.5px;padding:3px 9px">★ المفضلة</button>' +
         '<button type="button" class="muscle-chip' + (exLibFilters.bwOnly ? ' active' : '') + '" id="btn-exlib-bw" style="font-size:10.5px;padding:3px 9px">بدون معدات</button>' +
         (isCoach ? '<button type="button" class="muscle-chip' + (exLibFilters.showArchived ? ' active' : '') + '" id="btn-exlib-arch" style="font-size:10.5px;padding:3px 9px">المخفية</button>' : '') +
       '</div>' +
@@ -7933,7 +8147,8 @@ async function openExerciseLibraryModal() {
     '<div style="display:flex;gap:8px;margin-top:12px">' +
       '<button type="button" class="btn btn-outline btn-sm" id="btn-exlib-more" style="flex:1">عرض المزيد</button>' +
       '<button type="button" class="btn btn-outline btn-sm" id="btn-exlib-close">إغلاق</button>' +
-    '</div>';
+    '</div>' +
+    '<div class="exlib-attribution">Exercise data &amp; references: <a href="https://repdb.co" target="_blank" rel="noopener noreferrer">RepDB (repdb.co)</a></div>';
 
   openModal("🏋️ قائمة التمارين", body);
 
@@ -7964,6 +8179,7 @@ async function openExerciseLibraryModal() {
       return '<div class="exlib-card' + (ex.is_archived ? ' archived' : '') + '">' +
         '<div class="exlib-thumb" data-excard-open="' + esc(ex.id) + '">' +
           '<span class="exlib-thumb-pill">' + (hasVid ? '🎥 فيديو' : esc(ex.primary_muscle)) + '</span>' +
+          '<button type="button" class="exlib-fav-btn' + (isExFav(ex.id) ? ' active' : '') + '" data-excard-fav="' + esc(ex.id) + '" aria-label="المفضلة">' + (isExFav(ex.id) ? '★' : '☆') + '</button>' +
           '<img src="' + vImg + '" alt="' + esc(ex.name_ar) + '" loading="lazy">' +
         '</div>' +
         '<div>' +
@@ -7982,6 +8198,15 @@ async function openExerciseLibraryModal() {
       '</div>';
     }).join("");
 
+    grid.querySelectorAll("[data-excard-fav]").forEach(btn => {
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const active = toggleExFav(btn.getAttribute("data-excard-fav"));
+        btn.classList.toggle("active", active);
+        btn.textContent = active ? "★" : "☆";
+        if (exLibFilters.favOnly && !active) renderGrid();
+      });
+    });
     grid.querySelectorAll("[data-excard-open]").forEach(el => {
       el.addEventListener("click", () => {
         const ex = exLibItems.find(x => String(x.id) === String(el.getAttribute("data-excard-open")));
@@ -8011,6 +8236,7 @@ async function openExerciseLibraryModal() {
       resetAndRender();
     });
   });
+  document.getElementById("btn-exlib-fav")?.addEventListener("click", (e) => { exLibFilters.favOnly = !exLibFilters.favOnly; e.currentTarget.classList.toggle("active", exLibFilters.favOnly); resetAndRender(); });
   document.getElementById("btn-exlib-bw")?.addEventListener("click", (e) => { exLibFilters.bwOnly = !exLibFilters.bwOnly; e.currentTarget.classList.toggle("active", exLibFilters.bwOnly); resetAndRender(); });
   document.getElementById("btn-exlib-arch")?.addEventListener("click", (e) => { exLibFilters.showArchived = !exLibFilters.showArchived; e.currentTarget.classList.toggle("active", exLibFilters.showArchived); resetAndRender(); });
   document.getElementById("btn-exlib-more")?.addEventListener("click", () => { exLibPageLimit += 24; renderGrid(); });
@@ -8043,6 +8269,83 @@ document.addEventListener("click", (e) => {
 
 // Warm library cache silently on load (no videos fetched!)
 setTimeout(() => { try { loadExercisesLibrary(false); } catch (_) {} }, 800);
+
+
+/* === V4 COACH DASHBOARD & WORKOUT PREVIEW HANDLERS === */
+(function initCoachV4Handlers() {
+  document.addEventListener("click", async (e) => {
+    const jump = e.target.closest("[data-coach-jump]");
+    if (jump) {
+      const target = jump.getAttribute("data-coach-jump");
+      if (target === "pending") {
+        coachNav("home");
+        setTimeout(() => {
+          document.getElementById("coach-pending-card")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 60);
+      } else {
+        coachNav(target);
+      }
+      return;
+    }
+    if (e.target.closest("#btn-coach-dash-clients")) {
+      coachNav("clients");
+      return;
+    }
+    if (e.target.closest("#btn-cw-preview-trainee")) {
+      const list = Array.isArray(cachedCoachWorkouts) ? cachedCoachWorkouts : [];
+      if (!list.length) {
+        toast("لا توجد تمارين في الجدول للمعاينة", "err");
+        return;
+      }
+      const byDay = {};
+      list.forEach(w => {
+        const d = w.day_name || "غير محدد";
+        if (!byDay[d]) byDay[d] = [];
+        byDay[d].push(w);
+      });
+      const dayOrder = ["السبت","الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"];
+      const days = Object.keys(byDay).sort((a, b) => {
+        const ia = dayOrder.indexOf(a), ib = dayOrder.indexOf(b);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      });
+      const htmlBody = days.map(d => {
+        const items = byDay[d].map((w, idx) => {
+          const ex = (typeof findExerciseByNameOrId === "function") ? findExerciseByNameOrId(w.exercise_name) : null;
+          const img = (typeof getExerciseVisual === "function") ? getExerciseVisual(ex || w.exercise_name, ex ? ex.primary_muscle : "") : "";
+          const sets = w.sets || 4, reps = w.reps || "10-12", rest = w.rest_seconds || 60;
+          return '<div class="cw-preview-item">' +
+            (img ? '<img src="' + img + '" alt="' + esc(w.exercise_name || "") + '">' : '') +
+            '<div style="flex:1;min-width:0">' +
+              '<div style="font-size:13px;font-weight:800;color:var(--text)">' + String(idx + 1).padStart(2, "0") + ' • ' + esc(w.exercise_name || "") + '</div>' +
+              '<div style="font-size:11px;color:var(--gold-bright);margin-top:3px">' + esc(sets) + ' مجموعات × ' + esc(reps) + ' • راحة ' + esc(rest) + ' ث</div>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+        return '<div class="cw-preview-day"><div class="cw-preview-day-title">📅 ' + esc(d) + ' (' + byDay[d].length + ')</div>' + items + '</div>';
+      }).join("");
+      openModal("👁️ معاينة الجدول كما يراه المتدرب", htmlBody + '<button type="button" class="btn btn-outline btn-sm" style="width:100%;margin-top:8px" onclick="closeModal()">إغلاق المعاينة</button>');
+      return;
+    }
+    if (e.target.closest("#btn-cw-publish-notify")) {
+      if (!selectedClient) { toast("اختر متدرباً أولاً", "err"); return; }
+      const total = Array.isArray(cachedCoachWorkouts) ? cachedCoachWorkouts.length : 0;
+      if (!total) { toast("أضف تمريناً واحداً على الأقل قبل النشر", "err"); return; }
+      if (typeof pushNotificationEvent === "function") {
+        await pushNotificationEvent({
+          clientId: selectedClient.id,
+          recipientRole: "client",
+          category: "workout",
+          title: "📢 تم نشر / تحديث جدولك التدريبي",
+          body: "جدولك التدريبي محدّث الآن ويحتوي على " + total + " تمرين — بالتوفيق!",
+          targetView: "workouts",
+          targetId: selectedClient.id
+        });
+      }
+      toast("تم نشر الجدول وإرسال إشعار للمتدرب ✅", "ok");
+      return;
+    }
+  });
+})();
 
 </script>
 
