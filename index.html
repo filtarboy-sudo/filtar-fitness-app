@@ -1966,7 +1966,7 @@ body.light-mode #view-auth .card {
     <div id="drawer-trainee-info-group" class="hidden">
       <div class="drawer-section-lbl" id="lbl-sec-info">اختصارات الحساب</div>
       <div class="drawer-grid">
-        <button type="button" class="drawer-btn" id="drawer-notif-btn"><span>🔔 الإشعارات</span><span class="badge badge-gold hidden" id="drawer-notif-badge">0</span></button>
+        <button type="button" class="drawer-tile" id="drawer-notif-btn" style="position:relative"><span class="dt-ico">🔔</span><span>الإشعارات</span><span class="badge badge-gold hidden" id="drawer-notif-badge" style="position:absolute;top:8px;inset-inline-end:8px">0</span></button>
     <button class="drawer-tile" id="drawer-personal-btn"><span class="dt-ico">👤</span><span id="lbl-d-personal">معلوماتي</span></button>
         <button class="drawer-tile" id="drawer-share-btn"><span class="dt-ico">📤</span><span id="lbl-d-share">مشاركة</span></button>
         <button class="drawer-tile" id="drawer-privacy-btn"><span class="dt-ico">🔒</span><span id="lbl-d-privacy">الخصوصية</span></button>
@@ -3428,27 +3428,31 @@ async function pushNotificationEvent({ clientId, recipientRole, category, title,
   }
 }
 
+let lastNotifErrMsg = "";
 async function loadNotifications() {
   if (!currentClient) return;
   const role = currentClient.role === "coach" ? "coach" : "client";
-  if (notifTableAvailable) {
-    try {
-      let q = sb.from("notifications").select("*").eq("recipient_role", role).order("created_at", { ascending: false }).limit(60);
-      if (role === "client") q = q.eq("client_id", currentClient.id);
-      const res = await q;
-      if (res.error) {
-        if (res.error.code === "42P01" || String(res.error.message || "").includes("does not exist")) {
-          notifTableAvailable = false;
-        }
-      } else {
-        notifList = res.data || [];
-        updateNotifBadges();
-        renderNotificationsList();
-        return;
+  lastNotifErrMsg = "";
+  notifTableAvailable = true;
+  try {
+    let q = sb.from("notifications").select("*").eq("recipient_role", role).order("created_at", { ascending: false }).limit(60);
+    if (role === "client") q = q.eq("client_id", currentClient.id);
+    const res = await q;
+    if (res.error) {
+      lastNotifErrMsg = res.error.message || String(res.error.code || "خطأ غير معروف");
+      if (res.error.code === "42P01" || String(res.error.message || "").includes("does not exist")) {
+        notifTableAvailable = false;
       }
-    } catch (e) {}
+    } else {
+      notifList = res.data || [];
+      updateNotifBadges();
+      renderNotificationsList();
+      return;
+    }
+  } catch (e) {
+    lastNotifErrMsg = (e && e.message) ? e.message : "خطأ اتصال";
   }
-  // Safe fallback from local storage when SQL migration hasn't been executed yet
+  // Safe fallback from local storage
   try { notifList = JSON.parse(localStorage.getItem(getLocalNotifKey()) || "[]"); } catch (e) { notifList = []; }
   updateNotifBadges();
   renderNotificationsList();
@@ -3456,7 +3460,7 @@ async function loadNotifications() {
 
 function updateNotifBadges() {
   const unread = notifList.filter(n => !n.is_read).length;
-  const ids = ["notif-badge"];
+  const ids = ["notif-badge", "drawer-notif-badge"];
   for (const id of ids) {
     const el = document.getElementById(id);
     if (!el) continue;
@@ -3487,7 +3491,31 @@ function renderNotificationsList() {
   });
 
   if (!items.length) {
-    listEl.innerHTML = '<div class="empty-state">' + (notifTableAvailable ? "لا توجد إشعارات في هذا التصنيف حالياً." : "لا توجد إشعارات محلية بعد. لتفعيل الإشعارات الفورية بين الحسابات نفّذ ملف supabase_notifications_settings.sql في Supabase.") + '</div>';
+    const msg = lastNotifErrMsg
+      ? ("⚠️ تعذر جلب الإشعارات: " + esc(lastNotifErrMsg))
+      : (notifFilter === "unread" ? "لا توجد إشعارات غير مقروءة — اضغط تبويب (الكل) لعرض السجل." : "لا توجد إشعارات في هذا التصنيف حالياً.");
+    listEl.innerHTML = '<div class="empty-state" style="display:flex;flex-direction:column;gap:10px;align-items:center"><div>' + msg + '</div>' +
+      '<button type="button" class="btn btn-outline btn-sm" id="btn-empty-test-notif">🔔 إرسال إشعار تجريبي الآن</button></div>';
+    document.getElementById("btn-empty-test-notif")?.addEventListener("click", async () => {
+      if (!currentClient) return;
+      try {
+        await pushNotificationEvent({
+          clientId: currentClient.id,
+          recipientRole: currentClient.role === "coach" ? "coach" : "client",
+          category: "general",
+          title: "🔔 إشعار تجريبي ناجح!",
+          body: "نظام الإشعارات يعمل لديك بشكل ممتاز.",
+          targetView: "home",
+          targetId: currentClient.id
+        });
+        notifFilter = "all";
+        if (typeof playNotifSound === "function") playNotifSound();
+        await loadNotifications();
+        toast("تم إرسال إشعار تجريبي ✅", "ok");
+      } catch (e) {
+        toast("تعذر الإرسال: " + (e?.message || "خطأ"), "err");
+      }
+    });
     return;
   }
 
@@ -7138,6 +7166,7 @@ function openCoachGeminiModal() {
   drawerNotifBtn?.addEventListener("click", () => {
     if (typeof closeDrawer === "function") closeDrawer();
     if (topNotifBtn) topNotifBtn.click();
+    if (typeof loadNotifications === "function") loadNotifications();
   });
 
   if (topBadge && window.MutationObserver) {
