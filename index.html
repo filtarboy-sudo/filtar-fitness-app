@@ -2622,6 +2622,42 @@ body.v7-role-trainee #tr-tdee-card,
 }
 </style>
 
+
+<style id="v7-1-hotfix-css">
+/* Never display broken-image icon for empty/missing src */
+img[src=""], img:not([src]) { display: none !important; }
+
+/* Remove blocky SVG target-muscle figure completely until anatomical images are added */
+#tr-muscle-map-card, .muscle-map-card { display: none !important; }
+
+/* Clean styling for text-only exercise thumbnails */
+.v7-no-img-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(229,194,122,0.10);
+  border: 1px solid rgba(229,194,122,0.22);
+  color: #e5c27a;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  flex-shrink: 0;
+}
+.v7-hero-noimg {
+  padding: 20px 14px;
+  text-align: center;
+  color: #e5c27a;
+  font-size: 14px;
+  font-weight: 800;
+  background: #101014;
+  border-radius: 12px;
+}
+</style>
+
 </head>
 <body>
 <div id="net-status-bar" class="hidden">⚠️ لا يوجد اتصال بالإنترنت — قد لا تُحفظ التغييرات حتى يعود الاتصال</div>
@@ -4223,7 +4259,12 @@ async function loadNotifications() {
   try {
     let q = sb.from("notifications").select("*").eq("recipient_role", role).order("created_at", { ascending: false }).limit(60);
     if (role === "client") q = q.eq("client_id", currentClient.id);
-    const res = await q;
+    let res = await q;
+    if (res.error && String(res.error.message || "").includes("recipient_role")) {
+      let q2 = sb.from("notifications").select("*").order("created_at", { ascending: false }).limit(60);
+      if (role === "client") q2 = q2.eq("client_id", currentClient.id);
+      res = await q2;
+    }
     if (res.error) {
       lastNotifErrMsg = res.error.message || String(res.error.code || "خطأ غير معروف");
       if (res.error.code === "42P01" || String(res.error.message || "").includes("does not exist")) {
@@ -4363,7 +4404,12 @@ async function markAllNotifsRead() {
     try {
       let q = sb.from("notifications").update({ is_read: true }).eq("recipient_role", role).eq("is_read", false);
       if (role === "client") q = q.eq("client_id", currentClient.id);
-      await q;
+      let mr = await q;
+      if (mr && mr.error && String(mr.error.message || "").includes("recipient_role")) {
+        let q2 = sb.from("notifications").update({ is_read: true }).eq("is_read", false);
+        if (role === "client") q2 = q2.eq("client_id", currentClient.id);
+        await q2;
+      }
     } catch (e) {}
   } else {
     localStorage.setItem(getLocalNotifKey(), JSON.stringify(notifList));
@@ -5515,7 +5561,7 @@ async function loadCoachClientDetails() {
             const vImg = getExerciseVisual(matchedEx || w.exercise_name, meta.muscle);
             wHtml += '<div class="row-item wo-pro-card' + (isValidDone ? " item-completed" : "") + '">' +
               '<div class="wo-pro-top">' +
-                '<div class="wo-pro-thumb wo-pro-thumb-sm" data-exdetail-name="' + esc(w.exercise_name) + '" data-exdetail-media="' + esc(w.media_url || "") + '"><img src="' + vImg + '" alt="" loading="lazy"><span class="wo-pro-num">' + numStr + '</span></div>' +
+                '<div class="wo-pro-thumb wo-pro-thumb-sm" data-exdetail-name="' + esc(w.exercise_name) + '" data-exdetail-media="' + esc(w.media_url || "") + '">' + (vImg ? '<img src="' + vImg + '" alt="" loading="lazy">' : '<span class="v7-no-img-badge">' + numStr + '</span>') + (vImg ? '<span class="wo-pro-num">' + numStr + '</span>' : '') + '</div>' +
                 '<div class="wo-pro-info">' +
                   '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' + (meta.muscle ? '<span style="font-size:10.5px;color:var(--gold);font-weight:800">' + esc(meta.muscle) + '</span>' : '') + '<span class="badge ' + (isValidDone ? "badge-green" : "badge-warn") + '" style="font-size:9.5px;padding:1px 6px">' + (isValidDone ? "✓ مكتمل" : "قيد التنفيذ") + '</span></div>' +
                   '<div class="wo-pro-title">' + esc(w.exercise_name) + '</div>' +
@@ -5830,7 +5876,7 @@ async function loadTraineeAll() {
       const vImg = getExerciseVisual(matchedEx || w.exercise_name, meta.muscle);
       wHtml += '<div class="row-item wo-pro-card' + (done ? " item-completed" : "") + '">' +
         '<div class="wo-pro-top">' +
-          '<div class="wo-pro-thumb" data-exdetail-name="' + esc(w.exercise_name) + '" data-exdetail-media="' + esc(safeMedia || '') + '"><img src="' + vImg + '" alt="" loading="lazy"><span class="wo-pro-num">' + numStr + '</span></div>' +
+          '<div class="wo-pro-thumb" data-exdetail-name="' + esc(w.exercise_name) + '" data-exdetail-media="' + esc(safeMedia || '') + '">' + (vImg ? '<img src="' + vImg + '" alt="" loading="lazy">' : '<span class="v7-no-img-badge">' + numStr + '</span>') + (vImg ? '<span class="wo-pro-num">' + numStr + '</span>' : '') + '</div>' +
           '<div class="wo-pro-info">' +
             (meta.muscle ? '<div style="font-size:11px;color:var(--gold);font-weight:800">' + esc(meta.muscle) + '</div>' : '') +
             '<div class="wo-pro-title">' + esc(w.exercise_name) + '</div>' +
@@ -5852,7 +5898,7 @@ async function loadTraineeAll() {
     const meta = parseWorkoutMeta(w.notes), done = !!w.is_completed;
     const matchedEx = (typeof findExerciseByNameOrId === "function") ? findExerciseByNameOrId(w.exercise_name) : null;
     const vImg = getExerciseVisual(matchedEx || w.exercise_name, meta.muscle);
-    return '<div class="row-item' + (done ? " item-completed" : "") + '" style="gap:10px;align-items:center"><div class="wo-pro-thumb wo-pro-thumb-sm" data-exdetail-name="' + esc(w.exercise_name) + '" data-exdetail-media="' + esc(safeUrl(w.media_url) || '') + '"><img src="' + vImg + '" alt="" loading="lazy"></div><div style="flex:1;min-width:0"><strong>' + esc(w.exercise_name) + '</strong><div style="font-size:11px;color:var(--muted)">' + esc(normalizeDayKey(w.day_name)) + ' • ' + esc(w.sets) + '×' + esc(w.reps) + (meta.weight ? ' • ' + esc(meta.weight) : '') + '</div></div>' +
+    return '<div class="row-item' + (done ? " item-completed" : "") + '" style="gap:10px;align-items:center"><div class="wo-pro-thumb wo-pro-thumb-sm" data-exdetail-name="' + esc(w.exercise_name) + '" data-exdetail-media="' + esc(safeUrl(w.media_url) || '') + '">' + (vImg ? '<img src="' + vImg + '" alt="" loading="lazy">' : '<span class="v7-no-img-badge">تمرين</span>') + '</div><div style="flex:1;min-width:0"><strong>' + esc(w.exercise_name) + '</strong><div style="font-size:11px;color:var(--muted)">' + esc(normalizeDayKey(w.day_name)) + ' • ' + esc(w.sets) + '×' + esc(w.reps) + (meta.weight ? ' • ' + esc(meta.weight) : '') + '</div></div>' +
       (done ? '<button type="button" class="btn btn-sm btn-success" disabled>✓</button>' : '<button type="button" class="btn btn-sm btn-outline" data-done-wo="' + esc(w.id) + '" data-woname="' + esc(w.exercise_name) + '">إتمام</button>') + '</div>';
   }).join("") || '<div class="empty-state">لا توجد تمارين حالياً</div>';
 
@@ -8285,10 +8331,10 @@ async function openExerciseDetailModal(exObj, fallbackName, fallbackMedia) {
     if (isDirectVideo) {
       videoBlock = '<div class="exlib-video-wrap" style="padding:0;background:#101014"><video src="' + esc(videoUrl) + '" poster="' + heroImg + '" autoplay loop muted playsinline controls preload="metadata" style="max-height:290px;object-fit:contain"></video></div>';
     } else {
-      videoBlock = '<div class="exlib-video-wrap" style="padding:4px;position:relative;background:#101014"><img src="' + heroImg + '" class="exlib-hero-img" alt="' + esc(nameAr) + '"><a class="btn btn-sm" href="' + esc(videoUrl) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none;position:absolute;bottom:10px">▶ تشغيل الفيديو</a></div>';
+      videoBlock = '<div class="exlib-video-wrap" style="padding:4px;position:relative;background:#101014">' + (heroImg ? '<img src="' + heroImg + '" class="exlib-hero-img" alt="' + esc(nameAr) + '">' : '<div class="v7-hero-noimg">' + esc(nameAr) + '</div>') + '<a class="btn btn-sm" href="' + esc(videoUrl) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none;position:absolute;bottom:10px">▶ تشغيل الفيديو</a></div>';
     }
   } else {
-    videoBlock = '<div class="exlib-video-wrap" style="padding:4px;background:#101014"><img src="' + heroImg + '" class="exlib-hero-img" alt="' + esc(nameAr) + '"></div>';
+    videoBlock = '<div class="exlib-video-wrap" style="padding:4px;background:#101014">' + (heroImg ? '<img src="' + heroImg + '" class="exlib-hero-img" alt="' + esc(nameAr) + '">' : '<div class="v7-hero-noimg">' + esc(nameAr) + '</div>') + '</div>';
   }
 
   const altIds = (ex && Array.isArray(ex.alternatives)) ? ex.alternatives : [];
@@ -8428,7 +8474,7 @@ async function openCoachExerciseEditor(existingEx) {
 
   const body =
     '<div style="width:100%;height:190px;border-radius:14px;overflow:hidden;border:1px solid rgba(229,194,122,0.28);margin-bottom:10px;background:#101014;padding:4px;display:flex;align-items:center;justify-content:center">' +
-      '<img id="exe-preview-img" src="' + previewImg + '" alt="" style="width:100%;height:100%;object-fit:contain;display:block;border-radius:10px">' +
+      '<img id="exe-preview-img" src="' + previewImg + '" alt="" style="width:100%;height:100%;object-fit:contain;' + (previewImg ? 'display:block;' : 'display:none;') + 'border-radius:10px">' +
     '</div>' +
     '<div class="grid-2" style="margin-bottom:8px">' +
       '<label class="btn btn-outline btn-sm" style="display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;margin:0;padding:10px">' +
@@ -8618,7 +8664,7 @@ async function openExerciseLibraryModal() {
         '<div class="exlib-thumb" data-excard-open="' + esc(ex.id) + '">' +
           '<span class="exlib-thumb-pill">' + (hasVid ? '🎥 فيديو' : esc(ex.primary_muscle)) + '</span>' +
           '<button type="button" class="exlib-fav-btn' + (isExFav(ex.id) ? ' active' : '') + '" data-excard-fav="' + esc(ex.id) + '" aria-label="المفضلة">' + (isExFav(ex.id) ? '★' : '☆') + '</button>' +
-          '<img src="' + vImg + '" alt="' + esc(ex.name_ar) + '" loading="lazy">' +
+          (vImg ? '<img src="' + vImg + '" alt="' + esc(ex.name_ar) + '" loading="lazy">' : '<div class="v7-no-img-badge" style="width:100%;height:78px">' + esc(ex.primary_muscle || "تمرين") + '</div>') +
         '</div>' +
         '<div>' +
           '<div class="exlib-title">' + esc(ex.name_ar) + '</div>' +
