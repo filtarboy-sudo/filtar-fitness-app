@@ -879,9 +879,179 @@ body.light-mode #modal-reset-pass .modal-card {
   background: linear-gradient(155deg, #ffffff 0%, #f7f2e7 100%);
 }
 
+
+/* ==================== PHASE 1: EXECUTIVE RINGS, NETWORK BAR, SKELETON & SPLASH POLISH ==================== */
+#net-status-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9500;
+  background: linear-gradient(90deg, #5a3e0a, #8a6214, #5a3e0a);
+  color: #fff6de;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 6px 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+@keyframes ffSplashPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(213, 173, 99, 0.35), 0 12px 30px rgba(0, 0, 0, 0.7); transform: scale(1); }
+  50% { box-shadow: 0 0 0 14px rgba(213, 173, 99, 0), 0 16px 36px rgba(213, 173, 99, 0.25); transform: scale(1.03); }
+}
+#splash img {
+  animation: ffSplashPulse 2.2s ease-in-out infinite;
+}
+@keyframes ffShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, rgba(213, 173, 99, 0.06) 25%, rgba(213, 173, 99, 0.16) 50%, rgba(213, 173, 99, 0.06) 75%);
+  background-size: 200% 100%;
+  animation: ffShimmer 1.4s ease-in-out infinite;
+  border-radius: 12px;
+}
+
+/* Circular SVG Executive Rings (Coach & Trainee) */
+.exec-rings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (min-width: 720px) {
+  .exec-rings-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.exec-ring-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 10px 12px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: linear-gradient(155deg, rgba(26, 22, 16, 0.94) 0%, rgba(10, 9, 7, 0.98) 100%);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  text-align: center;
+  transition: transform 0.18s ease, border-color 0.2s ease;
+}
+body.light-mode .exec-ring-card {
+  background: linear-gradient(155deg, #ffffff 0%, #f6f0e4 100%);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.07);
+}
+.exec-ring-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+.exec-ring-card.ring-warn { border-color: rgba(229, 169, 60, 0.48); }
+.ring-svg-wrap {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ring-svg-wrap svg {
+  width: 68px;
+  height: 68px;
+  transform: rotate(-90deg);
+}
+.ring-bg {
+  fill: none;
+  stroke: rgba(213, 173, 99, 0.15);
+  stroke-width: 6;
+}
+.ring-fg {
+  fill: none;
+  stroke: var(--gold-bright);
+  stroke-width: 6;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ring-warn .ring-fg { stroke: var(--warn); }
+.ring-val {
+  position: absolute;
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--text);
+}
+.ring-lbl {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--gold-bright);
+  line-height: 1.3;
+}
+body.light-mode .ring-lbl { color: #7c5812; }
+.ring-sub {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+/* Quick Filter Chips (Coach Clients) */
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.filter-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.filter-chip:hover { border-color: var(--gold); color: var(--text); }
+.filter-chip.active {
+  background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+  color: #14110b;
+  border-color: var(--gold-bright);
+}
+.filter-chip:active { transform: scale(0.96); }
+
+/* Trainee Today Shortcut Strip */
+.tr-today-date {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 2px;
+  font-weight: 600;
+}
+.tr-shortcuts-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.tr-sc-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 9px 4px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: rgba(213, 173, 99, 0.08);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.tr-sc-btn:hover { border-color: var(--gold); background: rgba(213, 173, 99, 0.16); }
+.tr-sc-btn:active { transform: scale(0.95); }
+.tr-sc-btn span:first-child { font-size: 17px; }
+
 </style>
 </head>
 <body>
+<div id="net-status-bar" class="hidden">⚠️ لا يوجد اتصال بالإنترنت — قد لا تُحفظ التغييرات حتى يعود الاتصال</div>
 
 <div id="app-watermark" class="hidden"></div>
 <input type="file" id="hidden-replace-photo" accept="image/*" class="hidden">
@@ -1041,6 +1211,41 @@ body.light-mode #modal-reset-pass .modal-card {
   <!-- COACH VIEWS -->
   <section id="view-coach-home" class="page-pad hidden">
     <div class="desktop-grid-2">
+      <div class="exec-rings-grid span-full" id="coach-exec-rings">
+        <div class="exec-ring-card">
+          <div class="ring-svg-wrap">
+            <svg viewBox="0 0 68 68"><circle class="ring-bg" cx="34" cy="34" r="28"/><circle class="ring-fg" id="ring-c-active" cx="34" cy="34" r="28" stroke-dasharray="175.93" stroke-dashoffset="175.93"/></svg>
+            <span class="ring-val" id="ring-c-active-val">0%</span>
+          </div>
+          <div class="ring-lbl">المشتركون النشطون</div>
+          <div class="ring-sub" id="ring-c-active-sub">0 / 0</div>
+        </div>
+        <div class="exec-ring-card">
+          <div class="ring-svg-wrap">
+            <svg viewBox="0 0 68 68"><circle class="ring-bg" cx="34" cy="34" r="28"/><circle class="ring-fg" id="ring-c-paid" cx="34" cy="34" r="28" stroke-dasharray="175.93" stroke-dashoffset="175.93"/></svg>
+            <span class="ring-val" id="ring-c-paid-val">0%</span>
+          </div>
+          <div class="ring-lbl">اشتراكات مدفوعة</div>
+          <div class="ring-sub" id="ring-c-paid-sub">0 / 0</div>
+        </div>
+        <div class="exec-ring-card">
+          <div class="ring-svg-wrap">
+            <svg viewBox="0 0 68 68"><circle class="ring-bg" cx="34" cy="34" r="28"/><circle class="ring-fg" id="ring-c-planned" cx="34" cy="34" r="28" stroke-dasharray="175.93" stroke-dashoffset="175.93"/></svg>
+            <span class="ring-val" id="ring-c-planned-val">0%</span>
+          </div>
+          <div class="ring-lbl">لديهم خطة تدريب</div>
+          <div class="ring-sub" id="ring-c-planned-sub">0 / 0</div>
+        </div>
+        <div class="exec-ring-card ring-warn">
+          <div class="ring-svg-wrap">
+            <svg viewBox="0 0 68 68"><circle class="ring-bg" cx="34" cy="34" r="28"/><circle class="ring-fg" id="ring-c-attn" cx="34" cy="34" r="28" stroke-dasharray="175.93" stroke-dashoffset="175.93"/></svg>
+            <span class="ring-val" id="ring-c-attn-val">0</span>
+          </div>
+          <div class="ring-lbl">يحتاجون متابعة</div>
+          <div class="ring-sub" id="ring-c-attn-sub">طلبات أو قرب انتهاء</div>
+        </div>
+      </div>
+
       <div class="grid-5 span-full">
         <div class="kpi-card"><div class="kpi-val" id="kpi-approved">0</div><div class="kpi-lbl" id="lbl-ck-app">متدربون نشطون</div></div>
         <div class="kpi-card"><div class="kpi-val" id="kpi-pending">0</div><div class="kpi-lbl" id="lbl-ck-pend">طلبات جديدة</div></div>
@@ -1076,6 +1281,12 @@ body.light-mode #modal-reset-pass .modal-card {
 
       <div class="card span-full">
         <div class="card-title" id="lbl-c-clients">👥 المتدربون النشطون</div>
+                <div class="filter-chips" id="coach-filter-chips">
+          <button type="button" class="filter-chip active" data-cfilter="all">الكل</button>
+          <button type="button" class="filter-chip" data-cfilter="active">✅ نشط ومدفوع</button>
+          <button type="button" class="filter-chip" data-cfilter="attention">⚠️ يحتاج متابعة</button>
+          <button type="button" class="filter-chip" data-cfilter="no_plan">📋 بدون خطة</button>
+        </div>
         <input id="coach-search" type="text" placeholder="ابحث بالاسم أو الجوال..." style="margin-bottom:10px">
         <div id="coach-clients-list"></div>
       </div>
@@ -1310,6 +1521,7 @@ body.light-mode #modal-reset-pass .modal-card {
             <div style="font-size:12px;color:var(--gold);font-weight:800" id="lbl-tr-welcome">مرحباً بعودتك 💪</div>
             <div id="tr-hero-name" style="font-size:20px;font-weight:900">المتدرب</div>
             <div id="tr-hero-goal" style="font-size:12px;color:var(--muted)">الهدف: تحسين اللياقة وبناء العضل</div>
+            <div id="tr-today-date" class="tr-today-date"></div>
           </div>
           <span class="badge badge-green" id="lbl-tr-active">مقبول • نشط</span>
         </div>
@@ -1317,6 +1529,12 @@ body.light-mode #modal-reset-pass .modal-card {
           <div class="kpi-card"><div class="kpi-val" id="tr-kpi-weight">--</div><div class="kpi-lbl" id="lbl-k-weight">الوزن الحالي</div></div>
           <div class="kpi-card"><div class="kpi-val" id="tr-kpi-target">--</div><div class="kpi-lbl" id="lbl-k-target">الهدف</div></div>
           <div class="kpi-card"><div class="kpi-val" id="tr-kpi-cal">0</div><div class="kpi-lbl" id="lbl-k-cal">سعرات اليوم</div></div>
+        </div>
+        <div class="tr-shortcuts-grid" id="tr-today-shortcuts">
+          <button type="button" class="tr-sc-btn" data-trsc="workouts"><span>🏋️</span><span>التمارين</span></button>
+          <button type="button" class="tr-sc-btn" data-trsc="nutrition"><span>🥗</span><span>التغذية</span></button>
+          <button type="button" class="tr-sc-btn" data-trsc="progress"><span>📊</span><span>التطور</span></button>
+          <button type="button" class="tr-sc-btn" data-trsc="chat"><span>💬</span><span>المحادثة</span></button>
         </div>
         <div class="grid-2" style="margin-top:10px">
           <button class="btn btn-outline btn-sm" id="lbl-q-prog">📸 القياسات وصور التقدم</button>
@@ -1335,7 +1553,16 @@ body.light-mode #modal-reset-pass .modal-card {
           <span id="lbl-wo-rate">نسبة إتمام التمارين</span>
           <span id="tr-wo-pct-lbl" style="color:var(--gold-bright);font-weight:800">0%</span>
         </div>
-        <div class="prog-track"><div class="prog-fill" id="tr-wo-prog" style="width:0%"></div></div>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:6px">
+          <div class="ring-svg-wrap" style="flex-shrink:0">
+            <svg viewBox="0 0 68 68"><circle class="ring-bg" cx="34" cy="34" r="28"/><circle class="ring-fg" id="ring-tr-adherence" cx="34" cy="34" r="28" stroke-dasharray="175.93" stroke-dashoffset="175.93"/></svg>
+            <span class="ring-val" id="ring-tr-adherence-val">0%</span>
+          </div>
+          <div style="flex:1;min-width:0">
+            <div class="prog-track"><div class="prog-fill" id="tr-wo-prog" style="width:0%"></div></div>
+            <div style="font-size:11px;color:var(--muted);margin-top:5px">نسبة إتمام خطتك التدريبية الحالية</div>
+          </div>
+        </div>
         <div id="tr-home-wo-preview" style="margin-top:12px"></div>
       </div>
 
@@ -2998,17 +3225,39 @@ async function loadCoachDashboard() {
     '<div class="row-item"><div><strong>' + esc(c.full_name) + '</strong><div style="font-size:12px;color:var(--muted);direction:ltr;text-align:start">' + esc(c.phone) + '</div></div>' +
     '<div style="display:flex;gap:6px"><button type="button" class="btn btn-success btn-sm" data-approve-id="' + esc(c.id) + '">قبول</button><button type="button" class="btn btn-danger btn-sm" data-reject-id="' + esc(c.id) + '">رفض</button></div></div>'
   ).join("") || '<div class="empty-state">لا توجد طلبات جديدة</div>';
+  try {
+    const wpRes = await sb.from("workout_plans").select("client_id");
+    updateCoachExecRings(approved, pending, subs, wpRes.data || []);
+  } catch (_) {
+    updateCoachExecRings(approved, pending, subs, []);
+  }
   renderCoachClients();
 }
 
 function renderCoachClients() {
   const q = (document.getElementById("coach-search").value || "").trim().toLowerCase();
-  const approved = coachClients.filter(x => x.status === "approved" && ((x.full_name || "").toLowerCase().includes(q) || (x.phone || "").includes(q)));
-  document.getElementById("coach-clients-list").innerHTML = approved.map(c =>
-    '<div class="row-item"><div style="display:flex;align-items:center;gap:10px"><div class="avatar">' + esc((c.full_name || "M").charAt(0)) + '</div>' +
-    '<div><strong>' + esc(c.full_name) + '</strong><div style="font-size:12px;color:var(--muted);direction:ltr;text-align:start">' + esc(c.phone) + '</div></div></div>' +
-    '<button type="button" class="btn btn-outline btn-sm" data-manage-id="' + esc(c.id) + '">إدارة</button></div>'
-  ).join("") || '<div class="empty-state">لا يوجد متدربون</div>';
+  const approved = coachClients.filter(x => {
+    if (x.status !== "approved") return false;
+    if (!((x.full_name || "").toLowerCase().includes(q) || (x.phone || "").includes(q))) return false;
+    const sub = coachSubsMap[x.id];
+    const hasPlan = coachPlansSet.has(x.id);
+    const needsAttn = !sub || sub.status !== "paid" || isClientExpiringSoon(sub);
+    if (coachClientFilter === "active") return !needsAttn;
+    if (coachClientFilter === "attention") return needsAttn;
+    if (coachClientFilter === "no_plan") return !hasPlan;
+    return true;
+  });
+  document.getElementById("coach-clients-list").innerHTML = approved.map(c => {
+    const sub = coachSubsMap[c.id];
+    const hasPlan = coachPlansSet.has(c.id);
+    let badge = '<span class="badge badge-green">نشط</span>';
+    if (!sub || sub.status !== "paid") badge = '<span class="badge badge-warn">بدون اشتراك مدفوع</span>';
+    else if (isClientExpiringSoon(sub)) badge = '<span class="badge badge-warn">قرب انتهاء</span>';
+    if (!hasPlan) badge += ' <span class="badge" style="background:rgba(213,173,99,0.12);color:var(--gold)">بدون خطة</span>';
+    return '<div class="row-item"><div style="display:flex;align-items:center;gap:10px;min-width:0"><div class="avatar">' + esc((c.full_name || "M").charAt(0)) + '</div>' +
+      '<div style="min-width:0"><strong>' + esc(c.full_name) + '</strong><div style="font-size:12px;color:var(--muted);direction:ltr;text-align:start">' + esc(c.phone) + '</div><div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">' + badge + '</div></div></div>' +
+      '<button type="button" class="btn btn-outline btn-sm" data-manage-id="' + esc(c.id) + '">إدارة</button></div>';
+  }).join("") || '<div class="empty-state">لا يوجد متدربون مطابقون للتصفية</div>';
 }
 
 async function approveClient(id) {
@@ -3876,6 +4125,129 @@ window.addEventListener("DOMContentLoaded", () => {
   initSession().catch(() => hideSplash());
   setTimeout(hideSplash, 2600);
 });
+
+
+/* ==================== PHASE 1 HELPERS (RINGS, FILTERS, CONNECTIVITY, TODAY) ==================== */
+let coachClientFilter = "all";
+let coachSubsMap = {};
+let coachPlansSet = new Set();
+
+function setRingProgress(circleId, pct) {
+  const el = document.getElementById(circleId);
+  if (!el) return;
+  const C = 175.93;
+  const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+  el.style.strokeDashoffset = String(C - (C * clamped) / 100);
+}
+
+function isClientExpiringSoon(sub) {
+  if (!sub || !sub.end_date) return false;
+  const diffDays = Math.ceil((new Date(sub.end_date).getTime() - Date.now()) / 86400000);
+  return diffDays <= 7;
+}
+
+function updateCoachExecRings(approved, pending, subs, workoutRows) {
+  const total = Math.max(1, coachClients.length);
+  const appTotal = Math.max(1, approved.length);
+
+  // Build maps for fast lookup in filters & badges
+  coachSubsMap = {};
+  for (const s of (subs || [])) {
+    const prev = coachSubsMap[s.client_id];
+    if (!prev || (s.created_at || "") >= (prev.created_at || "")) coachSubsMap[s.client_id] = s;
+  }
+  coachPlansSet = new Set((workoutRows || []).map(w => w.client_id));
+
+  const paidClientsCount = approved.filter(c => {
+    const s = coachSubsMap[c.id];
+    return s && s.status === "paid" && !isClientExpiringSoon(s);
+  }).length;
+  const plannedCount = approved.filter(c => coachPlansSet.has(c.id)).length;
+  const needsAttnApproved = approved.filter(c => {
+    const s = coachSubsMap[c.id];
+    return !s || s.status !== "paid" || isClientExpiringSoon(s);
+  }).length;
+  const attnTotal = pending.length + needsAttnApproved;
+
+  const activePct = coachClients.length ? Math.round((approved.length / total) * 100) : 0;
+  const paidPct = approved.length ? Math.round((paidClientsCount / appTotal) * 100) : 0;
+  const plannedPct = approved.length ? Math.round((plannedCount / appTotal) * 100) : 0;
+  const attnPct = coachClients.length ? Math.min(100, Math.round((attnTotal / total) * 100)) : 0;
+
+  setRingProgress("ring-c-active", activePct);
+  setRingProgress("ring-c-paid", paidPct);
+  setRingProgress("ring-c-planned", plannedPct);
+  setRingProgress("ring-c-attn", attnPct);
+
+  const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  setTxt("ring-c-active-val", activePct + "%");
+  setTxt("ring-c-active-sub", approved.length + " / " + coachClients.length);
+  setTxt("ring-c-paid-val", paidPct + "%");
+  setTxt("ring-c-paid-sub", paidClientsCount + " / " + approved.length);
+  setTxt("ring-c-planned-val", plannedPct + "%");
+  setTxt("ring-c-planned-sub", plannedCount + " / " + approved.length);
+  setTxt("ring-c-attn-val", String(attnTotal));
+  setTxt("ring-c-attn-sub", pending.length + " طلبات • " + needsAttnApproved + " اشتراك");
+}
+
+function updateTraineeTodayDateAndRing() {
+  const dateEl = document.getElementById("tr-today-date");
+  if (dateEl) {
+    try {
+      const locale = currentLang === "en" ? "en-US" : "ar-SA";
+      dateEl.textContent = new Date().toLocaleDateString(locale, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+    } catch (_) {
+      dateEl.textContent = new Date().toISOString().slice(0, 10);
+    }
+  }
+  const pctLbl = document.getElementById("tr-wo-pct-lbl");
+  if (pctLbl) {
+    const pct = parseInt(String(pctLbl.textContent || "0").replace(/\D/g, ""), 10) || 0;
+    setRingProgress("ring-tr-adherence", pct);
+    const valEl = document.getElementById("ring-tr-adherence-val");
+    if (valEl) valEl.textContent = pct + "%";
+  }
+}
+
+(function initPhase1UI() {
+  // Network connectivity indicator
+  const netBar = document.getElementById("net-status-bar");
+  function syncNet() {
+    if (!netBar) return;
+    const offline = navigator.onLine === false;
+    netBar.classList.toggle("hidden", !offline);
+  }
+  window.addEventListener("offline", () => { syncNet(); });
+  window.addEventListener("online", () => { syncNet(); if (typeof toast === "function") toast("عاد الاتصال بالإنترنت ✅", "ok"); });
+  syncNet();
+
+  // Coach filter chips
+  document.getElementById("coach-filter-chips")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-cfilter]");
+    if (!btn) return;
+    coachClientFilter = btn.getAttribute("data-cfilter") || "all";
+    for (const b of document.querySelectorAll("#coach-filter-chips .filter-chip")) {
+      b.classList.toggle("active", b === btn);
+    }
+    if (typeof renderCoachClients === "function") renderCoachClients();
+  });
+
+  // Trainee Today quick shortcut strip
+  document.getElementById("tr-today-shortcuts")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-trsc]");
+    if (!btn) return;
+    const tab = btn.getAttribute("data-trsc");
+    if (tab && typeof trNav === "function") trNav(tab);
+  });
+
+  // Keep Trainee circular adherence ring synced with #tr-wo-pct-lbl
+  const pctTarget = document.getElementById("tr-wo-pct-lbl");
+  if (pctTarget && window.MutationObserver) {
+    new MutationObserver(updateTraineeTodayDateAndRing).observe(pctTarget, { childList: true, characterData: true, subtree: true });
+  }
+  updateTraineeTodayDateAndRing();
+})();
+
 </script>
 
 <div id="modal-reset-pass" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mrp-title">
