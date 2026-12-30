@@ -1447,6 +1447,439 @@ body.light-mode .act-cal-day { background: #f6f2e8; border-color: rgba(169,128,5
   background: linear-gradient(135deg, #f3d796, #c1923f); color: #130f07; border-color: transparent;
 }
 
+
+/* =====================================================================
+   FILTAR LUXE V2 — RADICAL MODERN DESIGN SYSTEM (OBSIDIAN & PRECISION GOLD)
+   Inspired by modern 2026 flagship fitness apps (WHOOP / Hevy / Apple Fitness+)
+   Zero gold-border clutter, crisp Bento hierarchy, floating glass dock.
+   ===================================================================== */
+:root {
+  --bg: #070709;
+  --bg-elev: #0f0f13;
+  --card: #131318;
+  --card-2: #191920;
+  --surface: rgba(255, 255, 255, 0.04);
+  --surface-hover: rgba(255, 255, 255, 0.075);
+  --line: rgba(255, 255, 255, 0.075);
+  --line-gold: rgba(229, 194, 122, 0.24);
+  --gold: #d4ab5a;
+  --gold-bright: #f2d590;
+  --gold-deep: #9c7224;
+  --text: #f5f4f0;
+  --muted: #9b9992;
+  --success: #34d399;
+  --danger: #f87171;
+  --r-sm: 12px;
+  --r-md: 18px;
+  --r-lg: 24px;
+  --r-pill: 999px;
+  --shadow-card: 0 12px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  --shadow-float: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  background: var(--bg);
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+}
+
+body {
+  background:
+    radial-gradient(900px 460px at 85% -8%, rgba(212, 171, 90, 0.13), transparent 60%),
+    radial-gradient(700px 380px at 10% 108%, rgba(212, 171, 90, 0.06), transparent 65%),
+    var(--bg) !important;
+  color: var(--text) !important;
+  font-family: 'Cairo', system-ui, -apple-system, sans-serif !important;
+  letter-spacing: 0;
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+
+body.light-mode {
+  --bg: #f6f4ef;
+  --bg-elev: #ffffff;
+  --card: #ffffff;
+  --card-2: #f3efe6;
+  --surface: rgba(20, 18, 14, 0.04);
+  --surface-hover: rgba(20, 18, 14, 0.07);
+  --line: rgba(20, 18, 14, 0.08);
+  --line-gold: rgba(158, 116, 40, 0.25);
+  --gold: #a67c2c;
+  --gold-bright: #8a641b;
+  --text: #141310;
+  --muted: #666156;
+  --shadow-card: 0 10px 30px rgba(20, 18, 14, 0.06), 0 1px 2px rgba(20, 18, 14, 0.04);
+  background:
+    radial-gradient(900px 420px at 85% -8%, rgba(196, 154, 69, 0.12), transparent 60%),
+    var(--bg) !important;
+}
+
+/* Crisp Tabular Numerals for KPIs, Timers & Weights */
+.kpi-val, .rt-time, .donut-center strong, .rec-score-val,
+.wo-perf-tile strong, .snap-tile strong, .badge {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle App Shell spacing for floating bottom dock */
+.app-shell {
+  padding-bottom: calc(108px + env(safe-area-inset-bottom)) !important;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.page-pad {
+  padding: 14px 14px 20px !important;
+  animation: v2PageIn 0.32s var(--ease-lux) both;
+}
+@keyframes v2PageIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Splash Screen — Dramatic Cinematic Stage */
+#splash {
+  background:
+    radial-gradient(circle at 50% 44%, rgba(212, 171, 90, 0.22), transparent 46%),
+    #060608 !important;
+}
+#splash img, .splash-logo {
+  border-radius: 26px !important;
+  box-shadow: 0 0 60px rgba(212, 171, 90, 0.28) !important;
+}
+
+/* Frosted Minimal Top Bar */
+.topbar {
+  background: rgba(10, 10, 14, 0.78) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  border-bottom: 1px solid var(--line) !important;
+  padding: 10px 14px !important;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28) !important;
+}
+body.light-mode .topbar {
+  background: rgba(255, 255, 255, 0.84) !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05) !important;
+}
+.icon-btn {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 14px !important;
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--text) !important;
+  transition: transform 0.16s var(--ease-lux), background 0.16s ease, border-color 0.16s ease !important;
+}
+.icon-btn:hover { background: var(--surface-hover) !important; border-color: var(--line-gold) !important; }
+.icon-btn:active { transform: scale(0.92) !important; }
+
+/* Floating Capsule Bottom Navigation Bar */
+.bottom-nav {
+  position: fixed !important;
+  bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+  inset-inline: 12px !important;
+  max-width: 520px !important;
+  margin: 0 auto !important;
+  border-radius: 26px !important;
+  padding: 7px 6px !important;
+  background: rgba(16, 16, 22, 0.86) !important;
+  backdrop-filter: blur(26px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow: var(--shadow-float) !important;
+  z-index: 90 !important;
+}
+body.light-mode .bottom-nav {
+  background: rgba(255, 255, 255, 0.90) !important;
+  border: 1px solid rgba(20, 18, 14, 0.10) !important;
+  box-shadow: 0 14px 36px rgba(20, 18, 14, 0.14) !important;
+}
+.nav-item {
+  border-radius: 20px !important;
+  padding: 7px 4px !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  color: var(--muted) !important;
+  transition: all 0.22s var(--ease-lux) !important;
+}
+.nav-item.active {
+  color: #120e06 !important;
+  background: linear-gradient(135deg, #f3d796 0%, #c99a44 100%) !important;
+  font-weight: 900 !important;
+  box-shadow: 0 6px 18px rgba(212, 171, 90, 0.34) !important;
+  transform: translateY(-1px);
+}
+body.light-mode .nav-item.active {
+  color: #120e06 !important;
+}
+
+/* Modern Matte-Obsidian Cards — Clean Hairlines, Zero Clutter */
+.card {
+  background: var(--card) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--r-lg) !important;
+  padding: 16px !important;
+  box-shadow: var(--shadow-card) !important;
+  margin-bottom: 14px !important;
+  transition: border-color 0.22s ease, transform 0.22s var(--ease-lux) !important;
+}
+.card-title {
+  font-size: 15.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em;
+  margin-bottom: 12px !important;
+  gap: 8px;
+}
+
+/* Modern Bento KPI Tiles */
+.kpi-card, .wo-perf-tile, .snap-tile {
+  background: linear-gradient(180deg, rgba(255,255,255,0.045) 0%, rgba(255,255,255,0.018) 100%) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--r-md) !important;
+  padding: 13px 10px !important;
+  box-shadow: none !important;
+  transition: border-color 0.2s ease, transform 0.18s var(--ease-lux) !important;
+}
+.kpi-card:hover, .wo-perf-tile:hover, .snap-tile:hover {
+  border-color: var(--line-gold) !important;
+}
+body.light-mode .kpi-card,
+body.light-mode .wo-perf-tile,
+body.light-mode .snap-tile {
+  background: var(--card-2) !important;
+  border-color: var(--line) !important;
+}
+.kpi-val {
+  font-size: 20px !important;
+  font-weight: 900 !important;
+  color: var(--gold-bright) !important;
+  line-height: 1.15 !important;
+}
+.kpi-lbl {
+  font-size: 11px !important;
+  color: var(--muted) !important;
+  font-weight: 600 !important;
+  margin-top: 4px !important;
+}
+
+/* Elevated Hero Cards (Trainee & Coach) */
+#tr-hero-card, .hero-card {
+  background:
+    radial-gradient(420px 220px at 0% 0%, rgba(212, 171, 90, 0.20), transparent 70%),
+    linear-gradient(155deg, #171510 0%, #0e0e12 100%) !important;
+  border: 1px solid rgba(229, 194, 122, 0.26) !important;
+  border-radius: 26px !important;
+}
+body.light-mode #tr-hero-card, body.light-mode .hero-card {
+  background:
+    radial-gradient(420px 220px at 0% 0%, rgba(212, 171, 90, 0.18), transparent 70%),
+    #ffffff !important;
+}
+
+/* Primary & Outline Buttons — Precision Tactile Feel */
+.btn {
+  border-radius: 15px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0;
+  padding: 12px 18px !important;
+  background: linear-gradient(135deg, #f3d796 0%, #c99a44 100%) !important;
+  color: #130f07 !important;
+  border: none !important;
+  box-shadow: 0 8px 22px rgba(212, 171, 90, 0.25) !important;
+  transition: transform 0.16s var(--ease-lux), box-shadow 0.2s ease, filter 0.16s ease !important;
+}
+.btn:hover { filter: brightness(1.05); box-shadow: 0 10px 26px rgba(212, 171, 90, 0.34) !important; }
+.btn:active { transform: scale(0.97) !important; }
+.btn-outline {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: none !important;
+}
+.btn-outline:hover {
+  border-color: var(--line-gold) !important;
+  background: rgba(212, 171, 90, 0.10) !important;
+}
+.btn-success {
+  background: linear-gradient(135deg, #34d399 0%, #10b981 100%) !important;
+  color: #052217 !important;
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28) !important;
+}
+.btn-sm { padding: 8px 13px !important; border-radius: 12px !important; font-size: 12px !important; }
+
+/* Sleek Modern Inputs */
+input, select, textarea {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 14px !important;
+  color: var(--text) !important;
+  padding: 11px 13px !important;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease !important;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--gold) !important;
+  background: rgba(255, 255, 255, 0.065) !important;
+  box-shadow: 0 0 0 3px rgba(212, 171, 90, 0.16) !important;
+  outline: none !important;
+}
+body.light-mode input, body.light-mode select, body.light-mode textarea {
+  background: #f5f3ee !important;
+  border-color: rgba(20, 18, 14, 0.12) !important;
+  color: #141310 !important;
+}
+
+/* Exercise & Meal Cards — Crisp Editorial Rhythm */
+.week-day-card {
+  background: rgba(255, 255, 255, 0.025) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 20px !important;
+  padding: 14px !important;
+  margin-bottom: 12px !important;
+}
+body.light-mode .week-day-card { background: #faf8f4 !important; }
+.row-item {
+  background: rgba(255, 255, 255, 0.028) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 18px !important;
+  padding: 13px !important;
+  margin-bottom: 9px !important;
+  transition: border-color 0.2s ease, background 0.2s ease !important;
+}
+body.light-mode .row-item { background: #ffffff !important; }
+.item-completed {
+  border-color: rgba(52, 211, 153, 0.34) !important;
+  background: linear-gradient(135deg, rgba(52, 211, 153, 0.10) 0%, rgba(16, 185, 129, 0.03) 100%) !important;
+}
+.wo-chip {
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--r-pill) !important;
+  padding: 3px 10px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
+
+/* Live Workout Progress Bar */
+.wo-live-prog-wrap {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.wo-live-prog-head {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 12px; font-weight: 800; margin-bottom: 7px; color: var(--text);
+}
+.wo-live-prog-track {
+  height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden;
+}
+body.light-mode .wo-live-prog-track { background: rgba(0, 0, 0, 0.08); }
+.wo-live-prog-fill {
+  height: 100%; width: 0%; border-radius: 999px;
+  background: linear-gradient(90deg, #c99a44 0%, #f3d796 55%, #34d399 100%);
+  transition: width 0.4s var(--ease-lux);
+}
+
+/* Rest Timer & Macros Donut Elevated Polish */
+.rest-timer-card {
+  background:
+    radial-gradient(300px 140px at 90% 0%, rgba(212, 171, 90, 0.18), transparent 70%),
+    var(--card) !important;
+  border: 1px solid var(--line-gold) !important;
+  border-radius: 24px !important;
+  padding: 15px !important;
+  box-shadow: var(--shadow-card) !important;
+  margin-bottom: 14px !important;
+}
+.macros-donut-card {
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 20px !important;
+  padding: 14px !important;
+  margin-bottom: 12px !important;
+}
+
+/* Badges — Refined Translucent Pills */
+.badge {
+  border-radius: var(--r-pill) !important;
+  padding: 4px 10px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.01em;
+}
+.badge-gold {
+  background: rgba(212, 171, 90, 0.15) !important;
+  border: 1px solid rgba(212, 171, 90, 0.30) !important;
+  color: var(--gold-bright) !important;
+}
+.badge-green {
+  background: rgba(52, 211, 153, 0.15) !important;
+  border: 1px solid rgba(52, 211, 153, 0.35) !important;
+  color: #6ee7b7 !important;
+}
+
+/* Filter Chips & Auth Tabs */
+.filter-chip, .cm-tab, .rep-tab-btn, .rt-preset-btn {
+  border-radius: var(--r-pill) !important;
+  border: 1px solid var(--line) !important;
+  background: var(--surface) !important;
+  font-weight: 700 !important;
+  transition: all 0.2s var(--ease-lux) !important;
+}
+.filter-chip.active, .cm-tab.active, .rep-tab-btn.active, .rt-preset-btn.active {
+  background: linear-gradient(135deg, #f3d796 0%, #c99a44 100%) !important;
+  color: #130f07 !important;
+  border-color: transparent !important;
+  font-weight: 900 !important;
+}
+
+/* Modals & Drawers — Smooth Glass Bottom-Sheet Feel */
+.modal-bg {
+  background: rgba(5, 5, 8, 0.72) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+.modal, .modal-card {
+  background: #14141a !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  border-radius: 26px !important;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.72) !important;
+}
+body.light-mode .modal, body.light-mode .modal-card {
+  background: #ffffff !important;
+  border-color: rgba(20, 18, 14, 0.12) !important;
+}
+.drawer {
+  background: rgba(15, 15, 20, 0.96) !important;
+  backdrop-filter: blur(26px) !important;
+  border-inline-start: 1px solid var(--line) !important;
+}
+body.light-mode .drawer { background: rgba(255, 255, 255, 0.97) !important; }
+
+/* Auth Card — Luxury Minimalist Stage */
+#view-auth .card {
+  background:
+    radial-gradient(360px 180px at 50% 0%, rgba(212, 171, 90, 0.16), transparent 70%),
+    rgba(19, 19, 25, 0.92) !important;
+  border: 1px solid rgba(229, 194, 122, 0.24) !important;
+  border-radius: 28px !important;
+  padding: 20px 18px !important;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65) !important;
+}
+body.light-mode #view-auth .card {
+  background: #ffffff !important;
+  box-shadow: 0 18px 46px rgba(20, 18, 14, 0.10) !important;
+}
+
+/* Toast Pill — Crisp Floating Notification */
+#toast {
+  border-radius: 999px !important;
+  padding: 11px 18px !important;
+  font-weight: 800 !important;
+  backdrop-filter: blur(18px) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55) !important;
+}
+
 </style>
 </head>
 <body>
@@ -2069,6 +2502,13 @@ body.light-mode .act-cal-day { background: #f6f2e8; border-color: rgba(169,128,5
           <span class="badge badge-gold" id="tr-wo-updated-badge">آخر تحديث: --</span>
           <span class="badge badge-gold" id="tr-wo-count">0</span>
         </div>
+      </div>
+      <div class="wo-live-prog-wrap" id="wo-live-prog-wrap">
+        <div class="wo-live-prog-head">
+          <span>تقدّم تمرين اليوم</span>
+          <span id="wo-live-prog-txt" style="color:var(--gold-bright)">0 / 0 (0%)</span>
+        </div>
+        <div class="wo-live-prog-track"><div class="wo-live-prog-fill" id="wo-live-prog-fill"></div></div>
       </div>
       <div class="muscle-map-card" id="tr-muscle-map-card">
         <div style="flex:1;min-width:0">
@@ -6311,6 +6751,28 @@ document.addEventListener("click", (e) => {
     for (const b of document.querySelectorAll("[data-cmrep]")) b.classList.toggle("active", b === repBtn);
     window.renderCoachPeriodReport(days);
   });
+})();
+
+
+/* ==================== FILTAR LUXE V2: LIVE WORKOUT PROGRESS BAR SYNC ==================== */
+(function initV2LiveWorkoutProgress() {
+  const listEl = document.getElementById("tr-workouts-list");
+  const fillEl = document.getElementById("wo-live-prog-fill");
+  const txtEl = document.getElementById("wo-live-prog-txt");
+  if (!listEl || !fillEl || !txtEl) return;
+
+  function syncProg() {
+    const rows = Array.from(listEl.querySelectorAll(".row-item"));
+    const total = rows.length;
+    const done = rows.filter(r => r.classList.contains("item-completed")).length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    fillEl.style.width = pct + "%";
+    txtEl.textContent = total ? (done + " / " + total + " (" + pct + "%)") : "لا توجد تمارين اليوم";
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(() => setTimeout(syncProg, 40)).observe(listEl, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+  }
+  syncProg();
 })();
 
 </script>
