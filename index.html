@@ -2326,6 +2326,302 @@ details.cw-builder-drawer .cw-drawer-body { margin-top: 10px; }
 }
 
 </style>
+
+<style id="v7-redesign-css">
+/* V7 Role-based strict separation: hide coach-only calorie/macro calculator from trainees */
+body.v7-role-trainee #tr-tdee-card,
+.v7-coach-only-hidden {
+  display: none !important;
+}
+
+/* V7 Weekly Horizontal 7-Day Tab Strip */
+.v7-day-strip-wrap {
+  margin: 10px 0 12px;
+  padding: 6px;
+  background: #0d0d10;
+  border: 1px solid rgba(229,194,122,0.22);
+  border-radius: 14px;
+}
+.v7-day-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px;
+}
+.v7-day-strip::-webkit-scrollbar { display: none; }
+.v7-day-btn {
+  flex: 1 0 auto;
+  min-width: 78px;
+  min-height: 44px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: #16161b;
+  color: #cfcfd6;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: transform .15s ease, background .18s ease, border-color .18s ease, color .18s ease;
+}
+.v7-day-btn:hover { border-color: rgba(229,194,122,0.45); color: #fff; }
+.v7-day-btn.active {
+  background: linear-gradient(135deg, #e5c27a, #b88b3a);
+  color: #101014;
+  border-color: #f3d796;
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgba(229,194,122,0.25);
+}
+.v7-day-btn .v7-day-dot {
+  font-size: 10.5px;
+  font-weight: 700;
+  opacity: 0.9;
+  line-height: 1;
+}
+.v7-day-btn.active .v7-day-dot { color: #1f1708; }
+.v7-day-btn.has-wo:not(.active) .v7-day-dot { color: #e5c27a; }
+
+/* V7 Day Header & Config Bar */
+.v7-day-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  background: #141418;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+}
+.v7-day-title-input {
+  flex: 1 1 160px;
+  min-height: 38px;
+  background: #0d0d10 !important;
+  border: 1px solid rgba(229,194,122,0.28) !important;
+  border-radius: 9px !important;
+  color: #f5f5f7 !important;
+  padding: 6px 10px !important;
+  font-size: 13px !important;
+  font-weight: 700;
+}
+.v7-day-type-seg {
+  display: inline-flex;
+  background: #0d0d10;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 9px;
+  padding: 2px;
+  gap: 2px;
+}
+.v7-day-type-seg button {
+  border: 0;
+  background: transparent;
+  color: #b4b4bc;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 6px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+  min-height: 32px;
+}
+.v7-day-type-seg button.active {
+  background: rgba(229,194,122,0.2);
+  color: #f3d796;
+}
+.v7-split-select {
+  min-height: 36px;
+  font-size: 12px !important;
+  padding: 4px 8px !important;
+  width: auto !important;
+  min-width: 135px;
+}
+
+/* V7 Compact Toolbar & Popover */
+.v7-toolbar-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+  position: relative;
+}
+.v7-more-menu {
+  position: relative;
+  display: inline-block;
+}
+.v7-more-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline-end: 0;
+  min-width: 195px;
+  background: #17171c;
+  border: 1px solid rgba(229,194,122,0.32);
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.65);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.v7-more-dropdown.hidden { display: none; }
+.v7-more-dropdown button {
+  width: 100%;
+  text-align: start;
+  border: 0;
+  background: transparent;
+  color: #e9e9ee;
+  padding: 9px 10px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.v7-more-dropdown button:hover { background: rgba(229,194,122,0.14); color: #f3d796; }
+
+/* V7 Hidden day groups (data preserved, visually hidden) */
+.v7-hidden-day { display: none !important; }
+
+/* V7 Numbered Exercise Cards inside active day */
+.v7-wo-num-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 24px;
+  border-radius: 7px;
+  background: rgba(229,194,122,0.16);
+  color: #f3d796;
+  font-size: 11.5px;
+  font-weight: 800;
+  margin-inline-end: 6px;
+  flex-shrink: 0;
+}
+
+/* V7 End-of-day Collapsible Accordions */
+.v7-eod-accordions {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.v7-eod-acc {
+  background: #131317;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 11px;
+  overflow: hidden;
+}
+.v7-eod-acc summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  color: #e6e6ec;
+  user-select: none;
+}
+.v7-eod-acc summary::-webkit-details-marker { display: none; }
+.v7-eod-acc summary .v7-acc-count {
+  font-size: 11px;
+  font-weight: 700;
+  color: #e5c27a;
+  background: rgba(229,194,122,0.14);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.v7-eod-acc[open] summary {
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  color: #f3d796;
+}
+.v7-eod-acc-body {
+  padding: 10px 12px;
+  font-size: 12.5px;
+  color: #c6c6ce;
+}
+
+/* V7 Click-to-zoom Image Lightbox */
+.v7-zoom-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.92);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 18px;
+  gap: 12px;
+}
+.v7-zoom-overlay.hidden { display: none; }
+.v7-zoom-overlay img {
+  max-width: min(92vw, 520px);
+  max-height: 74vh;
+  border-radius: 16px;
+  border: 1px solid rgba(229,194,122,0.35);
+  background: #0b0b0e;
+  object-fit: contain;
+}
+.v7-zoom-overlay .v7-zoom-cap {
+  color: #f3d796;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+.v7-zoom-close {
+  position: absolute;
+  top: 16px;
+  inset-inline-end: 16px;
+  min-width: 42px;
+  min-height: 42px;
+  border-radius: 999px;
+  border: 1px solid rgba(229,194,122,0.4);
+  background: #17171c;
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+/* Clickable thumbnails cursor */
+.ex-thumb, .exlib-thumb, .ex-preview-img {
+  cursor: zoom-in;
+}
+
+/* V7 Coach Nutrition Calc button */
+.v7-coach-calc-btn {
+  margin-bottom: 10px;
+  width: 100%;
+  justify-content: center;
+}
+
+/* V7 10-Section Coach Drawer Grid polish */
+#drawer-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+#drawer-shortcuts .drawer-tile {
+  min-height: 54px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: #141418;
+  transition: border-color .16s ease, transform .14s ease;
+}
+#drawer-shortcuts .drawer-tile:hover {
+  border-color: rgba(229,194,122,0.45);
+  transform: translateY(-1px);
+}
+</style>
+
 </head>
 <body>
 <div id="net-status-bar" class="hidden">⚠️ لا يوجد اتصال بالإنترنت — قد لا تُحفظ التغييرات حتى يعود الاتصال</div>
@@ -2674,14 +2970,37 @@ details.cw-builder-drawer .cw-drawer-body { margin-top: 10px; }
         <span class="badge badge-gold" id="cm-wo-updated-badge">آخر تحديث: --</span>
       </div>
       <div class="no-print">
-        <div class="cw-toolbar-grid">
-          <button type="button" class="btn btn-sm" id="btn-open-exlib-coach">🎬 مكتبة التمارين (336)</button>
-          <button type="button" class="btn btn-outline btn-sm" id="btn-new-exlib-item">➕ تمرين جديد</button>
-          <button type="button" class="btn btn-outline btn-sm" id="btn-cw-copy-day">📋 نسخ يوم</button>
-          <button type="button" class="btn btn-outline btn-sm" id="btn-cw-preview-trainee">👁️ معاينة كمتدرب</button>
+        <div class="v7-toolbar-bar">
+          <button type="button" class="btn btn-sm" id="btn-open-exlib-coach">➕ إضافة من المكتبة</button>
           <button type="button" class="btn btn-outline btn-sm" id="btn-cw-publish-notify">📢 نشر وإشعار</button>
+          <div class="v7-more-menu">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-v7-more-toggle" aria-expanded="false">⋯ أدوات إضافية</button>
+            <div class="v7-more-dropdown hidden" id="v7-more-dropdown">
+              <button type="button" id="btn-new-exlib-item">➕ تمرين جديد للمكتبة</button>
+              <button type="button" id="btn-cw-copy-day">📋 نسخ يوم كامل</button>
+              <button type="button" id="btn-cw-preview-trainee">👁️ معاينة كمتدرب</button>
+            </div>
+          </div>
         </div>
-        <details class="cw-builder-drawer" open id="cw-builder-drawer">
+        <div class="v7-day-strip-wrap">
+          <div class="v7-day-strip" id="v7-day-strip" role="tablist" aria-label="أيام الأسبوع التدريبية"></div>
+        </div>
+        <div class="v7-day-header" id="v7-day-header">
+          <input type="text" id="v7-day-title" class="v7-day-title-input" placeholder="مثال: صدر وترايسبس" aria-label="اسم اليوم التدريبي">
+          <div class="v7-day-type-seg" role="group" aria-label="نوع اليوم">
+            <button type="button" data-v7-dtype="train" class="active">تدريب</button>
+            <button type="button" data-v7-dtype="rest">راحة</button>
+            <button type="button" data-v7-dtype="recovery">استشفاء</button>
+          </div>
+          <select id="v7-split-preset" class="v7-split-select" aria-label="تقسيم البرنامج">
+            <option value="">تقسيم البرنامج...</option>
+            <option value="ppl">Push / Pull / Legs</option>
+            <option value="ul">Upper / Lower</option>
+            <option value="full">Full Body (3 أيام)</option>
+            <option value="custom">مخصص</option>
+          </select>
+        </div>
+        <details class="cw-builder-drawer" id="cw-builder-drawer">
           <summary><span>➕ إضافة تمرين أو تعيين يوم راحة</span></summary>
           <div class="cw-drawer-body">
             <label>اختر العضلة (تُصفّى التمارين تلقائياً)</label>
@@ -2730,6 +3049,7 @@ details.cw-builder-drawer .cw-drawer-body { margin-top: 10px; }
 
     <div id="cm-tab-nutrition" class="card hidden">
       <div class="card-title">🥗 الخطة الغذائية وتقسيم الوجبات</div>
+      <button type="button" class="btn btn-outline btn-sm v7-coach-calc-btn no-print" id="btn-v7-coach-tdee">🧮 حاسبة السعرات والماكروز (خاصة بالمدرب)</button>
       <label>اختر الوجبة (أو أضف وجبة جديدة واكتب اسمها)</label>
       <div class="muscle-chips" id="cn-meal-chips"></div>
       <label>تصنيف الأكلات الجاهزة</label>
@@ -7784,132 +8104,16 @@ function _hasWord(text, pattern) {
   return new RegExp('(?:^|[^a-z0-9\u0600-\u06ff])(?:' + pattern + ')(?:$|[^a-z0-9\u0600-\u06ff])', 'i').test(text);
 }
 function getExerciseVisual(exOrName, muscleHint) {
+  // V7 Strict 1-to-1 Policy: NEVER show approximate or repeated images for other exercises.
+  // Return an image URL ONLY if this exact exercise has a custom image_url or its own entry in EXLIB_PER_EXERCISE.
   const isObj = exOrName && typeof exOrName === 'object';
-  if (isObj && exOrName.image_url && String(exOrName.image_url).trim()) return String(exOrName.image_url).trim();
-  if (isObj && exOrName.id && EXLIB_PER_EXERCISE[exOrName.id]) return EXLIB_PER_EXERCISE[exOrName.id];
-
-  const rawName = isObj ? ((exOrName.name_ar || '') + ' ' + (exOrName.name_en || '')) : (exOrName || '');
-  const nameStr = _normArEn(rawName);
-  const mStr = _normArEn((isObj ? exOrName.primary_muscle : '') || muscleHint || '');
-
-  const isCable = _hasWord(nameStr, 'كابل|كيبل|حبل|cable|rope');
-  const isBar = _hasWord(nameStr, 'بار|ez|barbell');
-  const isJump = _hasWord(nameStr, 'قفز|نط|jump|plyo|pogo|burpee|بيربي|بوكس جمب|box jump|broad jump');
-  const isDips = _hasWord(nameStr, 'ديبس|متوازي|dips|dip');
-  const isPushUp = _hasWord(nameStr, 'بوش اب|push-up|push up|pushup|ضغط ارضي') ||
-    (_hasWord(nameStr, 'ضغط') && !nameStr.includes('صدر بار') && !nameStr.includes('دمبل') &&
-     !_hasWord(nameStr, 'كتف|اكتاف|اكتفا|جهاز|كابل|كيبل|رجل|ارجل|افخاذ|فخذ|حوض|ارداف|تراي|باي|علوي|مستوي|مائل|سفلي|بنش'));
-  const isFly = _hasWord(nameStr, 'فلاي|fly|تفتيح|كروس|crossover|فراشه|pec deck');
-  const isIncline = _hasWord(nameStr, 'انكلاين|مائل|علوي|incline|upper');
-  const isLegPress = nameStr.includes('دفع ارجل') || nameStr.includes('دفع الارجل') || nameStr.includes('ضغط ارجل') ||
-    nameStr.includes('ضغط الارجل') || nameStr.includes('ليج برس') || nameStr.includes('leg press');
-  const isLateral = nameStr.includes('رفرفه جانبي') || nameStr.includes('رفرفة جانبي') ||
-    nameStr.includes('lateral raise') || nameStr.includes('تثبيت دمبل جانبي');
-  const isSeatedRow = nameStr.includes('سحب ارضي') || nameStr.includes('seated row') ||
-    nameStr.includes('cable row') || nameStr.includes('seated cable') ||
-    nameStr.includes('تجديف جهاز') || nameStr.includes('machine row');
-  const isRow = _hasWord(nameStr, 'تجديف|row|تي بار|t-bar|pendlay|meadows') && !_hasWord(nameStr, 'upright|عمودي|rowing');
-  const isDeadlift = _hasWord(nameStr, 'ديدليفت|deadlift|rack pull|راك بول|رفعه ميته|روماني|romanian');
-
-  // 1) PRIMARY MUSCLE FIRST for unambiguous library categories
-  if (mStr) {
-    if (mStr.includes('احماء') || mStr.includes('اطال')) return EXLIB_VISUALS.warmup;
-    if (mStr.includes('بطن') || mStr.includes('معده') || mStr.includes('core') || mStr.includes('abs')) return EXLIB_VISUALS.abs;
-    if (mStr.includes('كارديو') || mStr.includes('cardio')) return isJump ? EXLIB_VISUALS.box_jump : EXLIB_VISUALS.cardio;
-    if (mStr.includes('انفجاري') || mStr.includes('لياقه')) return isJump ? EXLIB_VISUALS.box_jump : EXLIB_VISUALS.cardio;
-    if (mStr.includes('ارجل') || mStr.includes('رجل') || mStr.includes('ارداف')) {
-      if (isLegPress) return EXLIB_VISUALS.leg_press;
-      if (isJump) return EXLIB_VISUALS.box_jump;
-      return EXLIB_VISUALS.legs;
-    }
-    if (mStr.includes('ساعد') || mStr.includes('forearm')) {
-      if (isCable) return EXLIB_VISUALS.cable_curl;
-      if (isBar) return EXLIB_VISUALS.barbell_curl;
-      return EXLIB_VISUALS.biceps;
-    }
-    if (mStr.includes('كتف') || mStr.includes('اكتاف') || mStr.includes('shoulder')) {
-      if (isLateral) return EXLIB_VISUALS.lateral_raise;
-      return EXLIB_VISUALS.shoulders;
-    }
-    if (mStr.includes('تراي')) {
-      if (isDips) return EXLIB_VISUALS.dips;
-      if (isPushUp) return EXLIB_VISUALS.pushup;
-      return EXLIB_VISUALS.triceps;
-    }
-    if (mStr.includes('باي')) {
-      if (isCable) return EXLIB_VISUALS.cable_curl;
-      if (isBar) return EXLIB_VISUALS.barbell_curl;
-      return EXLIB_VISUALS.biceps;
-    }
-    if (mStr.includes('صدر') || mStr.includes('chest')) {
-      if (isCable && isFly) return EXLIB_VISUALS.cable_fly;
-      if (isIncline) return EXLIB_VISUALS.incline_chest;
-      if (isDips) return EXLIB_VISUALS.dips;
-      if (isPushUp) return EXLIB_VISUALS.pushup;
-      return EXLIB_VISUALS.chest;
-    }
-    if (mStr.includes('ظهر') || mStr.includes('back')) {
-      if (isSeatedRow) return EXLIB_VISUALS.machines;
-      if (isDeadlift) return EXLIB_VISUALS.legs;
-      if (isRow) return EXLIB_VISUALS.barbell_row;
-      return EXLIB_VISUALS.back;
-    }
+  if (isObj && exOrName.image_url && String(exOrName.image_url).trim()) {
+    return String(exOrName.image_url).trim();
   }
-
-  // 2) FREE-TEXT / COLLOQUIAL ARABIC & ENGLISH MATCHING (no primary_muscle hint)
-  if (_hasWord(nameStr, 'اطاله|اطالات|احماء|مرونه|القط|stretch|stretching|warmup|warm-up|mobility|foam roll|cat-cow')) return EXLIB_VISUALS.warmup;
-  if (_hasWord(nameStr, 'بطن|معده|خواصر|بلانك|كرانش|ديد باج|abs|ab|core|plank|crunch|sit-up|situp|russian twist|woodchopper|bicycle|hanging leg|leg raise|mountain climber')) return EXLIB_VISUALS.abs;
-  if (isJump) return EXLIB_VISUALS.box_jump;
-  if (isDips) return EXLIB_VISUALS.dips;
-
-  // Triceps BEFORE generic biceps/cable/shoulder/free-weights!
-  if (nameStr.includes('تراي') && (nameStr.includes('راس') || nameStr.includes('فوق') || nameStr.includes('خلف') || nameStr.includes('اعلي')) && EXLIB_PER_EXERCISE.ex_triceps_05) return EXLIB_PER_EXERCISE.ex_triceps_05;
-  if (nameStr.includes('تراي') || _hasWord(nameStr, 'tricep|triceps|pushdown|push-down|skull|kickback|كيك باك|سكل كراشر|jm press|tate press|french press|overhead extension')) return EXLIB_VISUALS.triceps;
-
-  // Legs BEFORE curl/kickback/fly/row collisions!
-  if (isLegPress) return EXLIB_VISUALS.leg_press;
-  if (_hasWord(nameStr, 'ارجل|رجل|ساق|افخاذ|فخذ|سمانه|ارداف|مؤخره|سكوات|لانج|ديدليفت|ليج|squat|deadlift|lunge|glute|hip thrust|hip abduction|hip adduction|hamstring|quad|calf|calves|rdl|leg press|leg curl|leg extension|step-up|step up|bulgarian')) return EXLIB_VISUALS.legs;
-
-  // Push-Ups before biceps/chest
-  if (isPushUp) return EXLIB_VISUALS.pushup;
-
-  // Suitcase Carry / Farmer's Carry before cardio 'مشي'
-  if (_hasWord(nameStr, 'سويتكيس|suitcase carry|carry')) return EXLIB_VISUALS.free_weights;
-
-  // Biceps / Forearms (word-safe for 'باي' so 'سبايدر' never collides!)
-  if (_hasWord(nameStr, 'باي|بايسبس|الباي|البايسبس|bicep|biceps|curl|كيرل|هامر|hammer|معصم|ساعد|wrist|forearm|farmer')) {
-    if (isCable) return EXLIB_VISUALS.cable_curl;
-    if (isBar) return EXLIB_VISUALS.barbell_curl;
-    return EXLIB_VISUALS.biceps;
+  if (isObj && exOrName.id && typeof EXLIB_PER_EXERCISE === 'object' && EXLIB_PER_EXERCISE[exOrName.id]) {
+    return EXLIB_PER_EXERCISE[exOrName.id];
   }
-
-  // Shoulders
-  if (isLateral) return EXLIB_VISUALS.lateral_raise;
-  if (_hasWord(nameStr, 'كتف|اكتاف|دلتويد|رفرفه|بايك|pike|shoulder|shoulders|delt|rear delt|reverse pec deck|face pull|shrug|arnold|upright row|overhead press|military press|ohp')) return EXLIB_VISUALS.shoulders;
-
-  // Chest
-  if (isCable && isFly) return EXLIB_VISUALS.cable_fly;
-  if (isIncline && (_hasWord(nameStr, 'صدر|بنش|تشت|bench|chest|press|fly|فلاي|تفتيح'))) return EXLIB_VISUALS.incline_chest;
-  if (_hasWord(nameStr, 'صدر|بنش برس|تفتيح|فراشه|chest|bench press|chest press|pec deck|fly|crossover|pullover')) return EXLIB_VISUALS.chest;
-
-  // Back
-  if (isSeatedRow) return EXLIB_VISUALS.machines;
-  if (isRow) return EXLIB_VISUALS.barbell_row;
-  if (_hasWord(nameStr, 'مجنص|لاتس|عقله|سحب عالي|ظهر|pull-up|pullup|chin-up|chinup|lat pulldown|pulldown|back')) return EXLIB_VISUALS.back;
-
-  // Cardio
-  if (_hasWord(nameStr, 'سير|جري|مشي|دراجه|كارديو|هيت|اوربتراك|treadmill|run|running|jog|walk|walking|bike|cycling|cardio|hiit|stairmaster|elliptical|rowing')) return EXLIB_VISUALS.cardio;
-
-  // Free weights / Kettlebell
-  if (_hasWord(nameStr, 'كيتل|كيتلبيل|ارجحه|سناتش|كلين|kettlebell|snatch|clean|swing|thruster')) return EXLIB_VISUALS.free_weights;
-
-  // Fallback by muscle key map
-  const k = EXLIB_MUSCLE_VISUAL_KEY[mStr];
-  if (k && EXLIB_VISUALS[k]) return EXLIB_VISUALS[k];
-  for (const mk of Object.keys(EXLIB_MUSCLE_VISUAL_KEY)) {
-    if (mStr.includes(_normArEn(mk))) return EXLIB_VISUALS[EXLIB_MUSCLE_VISUAL_KEY[mk]];
-  }
-  return EXLIB_VISUALS.free_weights;
+  return "";
 }
 const EXLIB_CUSTOM_KEY = 'filtar_exlib_custom_v1';
 function saveLocalCustomExercise(record) {
@@ -8652,6 +8856,355 @@ setTimeout(() => { try { loadExercisesLibrary(false); } catch (_) {} }, 800);
     </div>
   </div>
 </div>
+
+
+<div id="v7-img-zoom" class="v7-zoom-overlay hidden" role="dialog" aria-modal="true" aria-label="تكبير صورة التمرين">
+  <button type="button" class="v7-zoom-close" id="v7-zoom-close" aria-label="إغلاق">✕</button>
+  <img id="v7-zoom-img" src="" alt="صورة التمرين">
+  <div id="v7-zoom-cap" class="v7-zoom-cap"></div>
+</div>
+
+
+<script id="v7-redesign-js">
+(function() {
+  const DAYS = ["السبت", "الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
+  const SPLITS = {
+    ppl: {
+      "السبت": ["Push — صدر وأكتاف وترايسبس", "train"],
+      "الأحد": ["Pull — ظهر وبايسبس", "train"],
+      "الإثنين": ["Legs — أرجل وأرداف", "train"],
+      "الثلاثاء": ["راحة / استشفاء", "rest"],
+      "الأربعاء": ["Push — صدر وأكتاف وترايسبس", "train"],
+      "الخميس": ["Pull — ظهر وبايسبس", "train"],
+      "الجمعة": ["راحة", "rest"]
+    },
+    ul: {
+      "السبت": ["Upper — علوي كامل", "train"],
+      "الأحد": ["Lower — سفلي كامل", "train"],
+      "الإثنين": ["راحة", "rest"],
+      "الثلاثاء": ["Upper — علوي كامل", "train"],
+      "الأربعاء": ["Lower — سفلي كامل", "train"],
+      "الخميس": ["كارديو وبطن", "recovery"],
+      "الجمعة": ["راحة", "rest"]
+    },
+    full: {
+      "السبت": ["Full Body A", "train"],
+      "الأحد": ["راحة", "rest"],
+      "الإثنين": ["Full Body B", "train"],
+      "الثلاثاء": ["راحة", "rest"],
+      "الأربعاء": ["Full Body C", "train"],
+      "الخميس": ["استشفاء ومشي", "recovery"],
+      "الجمعة": ["راحة", "rest"]
+    }
+  };
+
+  let activeDay = "السبت";
+  const STORAGE_KEY = "filtar_v7_day_meta_v1";
+
+  function loadDayMeta() {
+    try {
+      const cid = (typeof selectedClient !== "undefined" && selectedClient && selectedClient.id) ? selectedClient.id : "default";
+      const all = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      return all[cid] || {};
+    } catch (_) { return {}; }
+  }
+  function saveDayMeta(meta) {
+    try {
+      const cid = (typeof selectedClient !== "undefined" && selectedClient && selectedClient.id) ? selectedClient.id : "default";
+      const all = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      all[cid] = meta;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+    } catch (_) {}
+  }
+
+  function normDay(txt) {
+    const s = String(txt || "").trim().replace("الاثنين", "الإثنين");
+    for (const d of DAYS) { if (s.includes(d)) return d; }
+    return "";
+  }
+
+  // Sync body role class to strictly hide Coach-only calculator (#tr-tdee-card) from Trainees
+  function syncRoleClass() {
+    const role = (typeof currentClient !== "undefined" && currentClient && currentClient.role) ? currentClient.role : "";
+    document.body.classList.toggle("v7-role-trainee", role === "client");
+    document.body.classList.toggle("v7-role-coach", role === "coach");
+  }
+
+  // 10-Section Coach Drawer Navigation
+  function populateCoachDrawer() {
+    const host = document.getElementById("drawer-shortcuts");
+    if (!host) return;
+    const role = (typeof currentClient !== "undefined" && currentClient && currentClient.role) ? currentClient.role : "";
+    if (role !== "coach") return;
+    const items = [
+      { ico: "🏠", label: "الرئيسية", act: () => typeof coachNav === "function" && coachNav("home") },
+      { ico: "👥", label: "المتدربون", act: () => typeof coachNav === "function" && coachNav("clients") },
+      { ico: "📋", label: "البرامج التدريبية", act: () => openActiveClientTab("workout") },
+      { ico: "🏋️", label: "مكتبة التمارين", act: () => typeof openExerciseLibraryModal === "function" && openExerciseLibraryModal() },
+      { ico: "🥗", label: "التغذية", act: () => openActiveClientTab("nutrition") },
+      { ico: "📊", label: "القياسات والمتابعة", act: () => openActiveClientTab("progress") },
+      { ico: "💬", label: "المحادثات", act: () => openActiveClientTab("chat") },
+      { ico: "💳", label: "الاشتراكات", act: () => typeof coachNav === "function" && coachNav("subs") },
+      { ico: "🔔", label: "الإشعارات", act: () => typeof openCoachAlerts === "function" && openCoachAlerts() },
+      { ico: "⚙️", label: "الإعدادات", act: () => typeof coachNav === "function" && coachNav("settings") },
+    ];
+    host.innerHTML = "";
+    items.forEach(it => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "drawer-tile";
+      b.innerHTML = '<span class="dt-ico">' + it.ico + '</span><span>' + it.label + '</span>';
+      b.addEventListener("click", () => {
+        if (typeof closeDrawer === "function") try { closeDrawer(); } catch (_) {}
+        const d = document.getElementById("drawer-overlay") || document.getElementById("app-drawer");
+        if (d) d.classList.add("hidden");
+        it.act();
+      });
+      host.appendChild(b);
+    });
+  }
+
+  function openActiveClientTab(tab) {
+    if (typeof selectedClient !== "undefined" && selectedClient && typeof coachNav === "function") {
+      coachNav("manage");
+      if (typeof switchCmTab === "function") switchCmTab(tab);
+    } else if (typeof coachNav === "function") {
+      coachNav("clients");
+      if (typeof showToast === "function") showToast("اختر متدربًا أولًا لفتح هذا القسم", "info");
+    }
+  }
+
+  // Render 7-Day Horizontal Strip
+  function renderDayStrip(counts) {
+    const strip = document.getElementById("v7-day-strip");
+    if (!strip) return;
+    const meta = loadDayMeta();
+    strip.innerHTML = DAYS.map(d => {
+      const c = (counts && counts[d]) || 0;
+      const m = meta[d] || {};
+      const dtype = m.type || "train";
+      let badge = c > 0 ? ("• " + c) : (dtype === "rest" ? "راحة" : dtype === "recovery" ? "استشفاء" : "—");
+      return '<button type="button" role="tab" class="v7-day-btn' +
+        (d === activeDay ? ' active' : '') +
+        (c > 0 ? ' has-wo' : '') +
+        '" data-v7-day="' + d + '" aria-selected="' + (d === activeDay ? 'true' : 'false') + '">' +
+        '<span>' + d + '</span><span class="v7-day-dot">' + badge + '</span></button>';
+    }).join("");
+
+    strip.querySelectorAll(".v7-day-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeDay = btn.getAttribute("data-v7-day");
+        const sel = document.getElementById("cw-day");
+        if (sel) sel.value = activeDay;
+        syncDayHeaderInputs();
+        applyDayFilterToList();
+      });
+    });
+  }
+
+  function syncDayHeaderInputs() {
+    const meta = loadDayMeta();
+    const cur = meta[activeDay] || {};
+    const titleInp = document.getElementById("v7-day-title");
+    if (titleInp) titleInp.value = cur.title || "";
+    document.querySelectorAll(".v7-day-type-seg button").forEach(b => {
+      b.classList.toggle("active", b.getAttribute("data-v7-dtype") === (cur.type || "train"));
+    });
+  }
+
+  // Filter #cm-workouts-list visually to show ONLY the selected day (zero data deleted!)
+  function applyDayFilterToList() {
+    const list = document.getElementById("cm-workouts-list");
+    if (!list) return;
+    const counts = {};
+    DAYS.forEach(d => counts[d] = 0);
+
+    // Detect day header blocks rendered by loadCoachClientDetails()
+    const children = Array.from(list.children);
+    let currentDay = "";
+    const blocks = [];
+
+    // Support both grouped wrappers (div containing header+rows) and flat sibling elements
+    children.forEach(el => {
+      const txt = (el.textContent || "").trim();
+      const firstLine = (txt.split("\n")[0] || "").trim();
+      const hdrMatch = el.classList.contains("day-header") || el.classList.contains("wo-day-hdr") ||
+        (el.getAttribute && el.getAttribute("data-day")) ||
+        (el.tagName === "DIV" && el.querySelector && el.querySelector(".day-title, .wo-day-title"));
+      const detected = normDay(el.getAttribute && el.getAttribute("data-day") || firstLine);
+      if (detected && (hdrMatch || el.classList.contains("card-day-group") || (el.children.length > 0 && el.querySelector(".row-item")))) {
+        currentDay = detected;
+      }
+      if (currentDay) {
+        const rows = el.querySelectorAll ? el.querySelectorAll(".row-item").length : 0;
+        if (rows > 0) counts[currentDay] += rows;
+        else if (el.classList.contains("row-item")) counts[currentDay] += 1;
+        el.classList.toggle("v7-hidden-day", currentDay !== activeDay);
+      } else {
+        el.classList.remove("v7-hidden-day");
+      }
+      blocks.push(el);
+    });
+
+    // If list items have data-day or day headers matched, ensure strip counts reflect accurately
+    renderDayStrip(counts);
+  }
+
+  // End-of-day collapsible accordions (Carido / Abs / Warmup / Stretch / Coach extras)
+  function ensureEodAccordions() {
+    const tab = document.getElementById("cm-tab-workout");
+    if (!tab || document.getElementById("v7-eod-accordions")) return;
+    const hist = tab.querySelector("details.coach-collapsible");
+    const wrap = document.createElement("div");
+    wrap.id = "v7-eod-accordions";
+    wrap.className = "v7-eod-accordions no-print";
+    const sections = [
+      { id: "cardio", label: "🏃 الكارديو", hint: "أضف تمرين كارديو في نهاية اليوم من مكتبة التمارين (تصنيف: كارديو)." },
+      { id: "abs", label: "🧱 تمارين البطن", hint: "أضف تمارين البطن الخاصة بهذا اليوم من مكتبة التمارين (تصنيف: بطن)." },
+      { id: "warmup", label: "🔥 الإحماء", hint: "إحماء 5–10 دقائق قبل بداية التمارين الأساسية لهذا اليوم." },
+      { id: "stretch", label: "🧘 الإطالات", hint: "إطالات ثابتة بعد التمرين لمدة 5 دقائق لتحسين الاستشفاء." },
+      { id: "extras", label: "📝 إضافات وملاحظات المدرب", hint: "أي توجيهات إضافية خاصة بهذا اليوم التدريبي." },
+    ];
+    wrap.innerHTML = sections.map(s =>
+      '<details class="v7-eod-acc" data-v7-eod="' + s.id + '">' +
+        '<summary><span>' + s.label + '</span><span class="v7-acc-count">اضغط للفتح</span></summary>' +
+        '<div class="v7-eod-acc-body">' + s.hint + '</div>' +
+      '</details>'
+    ).join("");
+    if (hist) tab.insertBefore(wrap, hist);
+    else tab.appendChild(wrap);
+  }
+
+  // Wire image click-to-zoom lightbox globally
+  document.addEventListener("click", (e) => {
+    const img = e.target && e.target.closest && e.target.closest(".ex-thumb, .exlib-thumb, .ex-preview-img");
+    if (img && img.getAttribute("src")) {
+      const ov = document.getElementById("v7-img-zoom");
+      const zi = document.getElementById("v7-zoom-img");
+      const zc = document.getElementById("v7-zoom-cap");
+      if (ov && zi) {
+        zi.src = img.getAttribute("src");
+        if (zc) zc.textContent = img.getAttribute("alt") || "";
+        ov.classList.remove("hidden");
+      }
+      return;
+    }
+    if (e.target && (e.target.id === "v7-zoom-close" || e.target.id === "v7-img-zoom")) {
+      const ov = document.getElementById("v7-img-zoom");
+      if (ov) ov.classList.add("hidden");
+    }
+    // Close "More" dropdown if clicking outside
+    const dd = document.getElementById("v7-more-dropdown");
+    const tgl = document.getElementById("btn-v7-more-toggle");
+    if (dd && tgl && !dd.classList.contains("hidden") && !e.target.closest(".v7-more-menu")) {
+      dd.classList.add("hidden");
+      tgl.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  // Init bindings on DOMContentLoaded
+  function initV7() {
+    syncRoleClass();
+    renderDayStrip({});
+    syncDayHeaderInputs();
+    ensureEodAccordions();
+
+    // More tools dropdown toggle
+    const moreBtn = document.getElementById("btn-v7-more-toggle");
+    const moreDd = document.getElementById("v7-more-dropdown");
+    if (moreBtn && moreDd) {
+      moreBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const open = moreDd.classList.toggle("hidden") === false;
+        moreBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      moreDd.querySelectorAll("button").forEach(b => {
+        b.addEventListener("click", () => {
+          moreDd.classList.add("hidden");
+          moreBtn.setAttribute("aria-expanded", "false");
+        });
+      });
+    }
+
+    // Day title save
+    const titleInp = document.getElementById("v7-day-title");
+    if (titleInp) {
+      titleInp.addEventListener("input", () => {
+        const meta = loadDayMeta();
+        meta[activeDay] = Object.assign({}, meta[activeDay], { title: titleInp.value });
+        saveDayMeta(meta);
+      });
+    }
+
+    // Day type toggle
+    document.querySelectorAll(".v7-day-type-seg button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const dtype = btn.getAttribute("data-v7-dtype");
+        const meta = loadDayMeta();
+        meta[activeDay] = Object.assign({}, meta[activeDay], { type: dtype });
+        saveDayMeta(meta);
+        syncDayHeaderInputs();
+        applyDayFilterToList();
+      });
+    });
+
+    // Program Split Preset selector
+    const splitSel = document.getElementById("v7-split-preset");
+    if (splitSel) {
+      splitSel.addEventListener("change", () => {
+        const sp = SPLITS[splitSel.value];
+        if (!sp) return;
+        const meta = loadDayMeta();
+        Object.keys(sp).forEach(d => {
+          meta[d] = { title: sp[d][0], type: sp[d][1] };
+        });
+        saveDayMeta(meta);
+        syncDayHeaderInputs();
+        applyDayFilterToList();
+        if (typeof showToast === "function") showToast("تم تطبيق تقسيم البرنامج بنجاح", "ok");
+      });
+    }
+
+    // Coach-only Calorie & Macro Calculator button inside Coach Nutrition tab
+    const calcBtn = document.getElementById("btn-v7-coach-tdee");
+    if (calcBtn) {
+      calcBtn.addEventListener("click", () => {
+        const card = document.getElementById("tr-tdee-card");
+        if (!card) return;
+        const clone = card.cloneNode(true);
+        clone.id = "v7-coach-tdee-modal-card";
+        clone.classList.remove("hidden");
+        clone.style.display = "block";
+        if (typeof openModal === "function") {
+          openModal("🧮 حاسبة السعرات والماكروز (للمدرب فقط)", clone.outerHTML);
+        }
+      });
+    }
+
+    // Observe #cm-workouts-list mutations so day filter stays synced after every Supabase reload
+    const woList = document.getElementById("cm-workouts-list");
+    if (woList && window.MutationObserver) {
+      new MutationObserver(() => applyDayFilterToList()).observe(woList, { childList: true });
+    }
+
+    // Observe role/auth changes
+    setInterval(() => {
+      syncRoleClass();
+      const host = document.getElementById("drawer-shortcuts");
+      if (host && !host.dataset.v7Populated && typeof currentClient !== "undefined" && currentClient && currentClient.role === "coach") {
+        populateCoachDrawer();
+        host.dataset.v7Populated = "1";
+      }
+    }, 900);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initV7);
+  } else {
+    initV7();
+  }
+})();
+</script>
 
 </body>
 </html>
