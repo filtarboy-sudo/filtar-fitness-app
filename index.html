@@ -1388,6 +1388,65 @@ body.light-mode .coach-quick-strip { background: #fbf8f1; }
 }
 body.light-mode .ai-ready-card { background: #faf6ec; }
 
+
+/* ==================== UI/UX POLISH, WCAG 2.2 AA, ALTERNATIVES & CALENDAR ==================== */
+:focus-visible { outline: 2.5px solid #f3d796 !important; outline-offset: 2px; }
+body.light-mode :focus-visible { outline-color: #8a6b29 !important; }
+.btn, .rt-preset-btn, .ba-angle-btn, .filter-chip {
+  transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.18s ease;
+}
+.btn:active, .rt-preset-btn:active, .ba-angle-btn:active, .filter-chip:active {
+  transform: scale(0.97);
+}
+@media (pointer: coarse) {
+  .btn-sm { min-height: 38px; padding-inline: 12px; }
+}
+.alt-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+  border: 1px solid rgba(213,173,99,0.38); background: rgba(213,173,99,0.10);
+  color: var(--gold-bright); cursor: pointer; font-family: 'Cairo', sans-serif;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+.alt-btn:hover { background: rgba(213,173,99,0.22); }
+.alt-btn:active { transform: scale(0.96); }
+.alt-item {
+  padding: 10px 12px; border-radius: 12px; margin-bottom: 8px;
+  border: 1px solid rgba(213,173,99,0.22); background: rgba(255,255,255,0.03);
+}
+body.light-mode .alt-item { background: #fbf8f1; }
+.alt-item strong { color: var(--gold-bright); font-size: 13px; display: block; }
+.alt-item span { font-size: 11.5px; color: var(--muted); }
+
+/* Interactive Activity Calendar */
+.act-cal-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px;
+}
+.act-cal-head { text-align: center; font-size: 10px; color: var(--muted); font-weight: 800; padding-bottom: 2px; }
+.act-cal-day {
+  min-height: 40px; border-radius: 10px; padding: 4px 2px;
+  border: 1px solid rgba(213,173,99,0.14); background: rgba(0,0,0,0.22);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  font-size: 11.5px; font-weight: 800; color: var(--text); cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+body.light-mode .act-cal-day { background: #f6f2e8; border-color: rgba(169,128,50,0.18); }
+.act-cal-day.today { border-color: #f3d796; box-shadow: 0 0 0 1px rgba(243,215,150,0.45); }
+.act-cal-day.has-act { background: rgba(213,173,99,0.16); border-color: rgba(213,173,99,0.42); }
+.act-cal-day .cal-dot { width: 5px; height: 5px; border-radius: 50%; background: #f3d796; }
+.act-cal-day.muted { opacity: 0.3; cursor: default; }
+
+/* Coach Report Toggle */
+.rep-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.rep-tab-btn {
+  flex: 1; padding: 7px 10px; border-radius: 10px; font-size: 12px; font-weight: 800;
+  border: 1px solid rgba(213,173,99,0.3); background: rgba(255,255,255,0.03);
+  color: var(--muted); cursor: pointer; font-family: 'Cairo', sans-serif;
+}
+.rep-tab-btn.active {
+  background: linear-gradient(135deg, #f3d796, #c1923f); color: #130f07; border-color: transparent;
+}
+
 </style>
 </head>
 <body>
@@ -1685,6 +1744,17 @@ body.light-mode .ai-ready-card { background: #faf6ec; }
       <div id="cm-pulse-body">
         <div class="empty-state">لم يسجّل المتدرب بيانات الماء أو الاستشفاء أو الأوزان بعد.</div>
       </div>
+    </div>
+    <div id="cm-period-report-card" class="card" style="margin-bottom:12px">
+      <div class="card-title" style="margin-bottom:8px">
+        <span>📑 تقارير الأداء (أسبوعي / شهري)</span>
+        <span class="badge badge-gold" id="cm-rep-period-badge">آخر 7 أيام</span>
+      </div>
+      <div class="rep-tabs">
+        <button type="button" class="rep-tab-btn active" data-cmrep="7">تقرير أسبوعي (7 أيام)</button>
+        <button type="button" class="rep-tab-btn" data-cmrep="30">تقرير شهري (30 يوماً)</button>
+      </div>
+      <div id="cm-rep-body"><div class="empty-state">لا توجد سجلات متابعة كافية بعد.</div></div>
     </div>
     <div id="cm-tab-profile" class="card">
       <div class="card-title">
@@ -2173,7 +2243,15 @@ body.light-mode .ai-ready-card { background: #faf6ec; }
         </div>
       </div>
       <div class="card">
-                    <div class="card span-full" id="tr-tdee-card">
+                          <div class="card span-full" id="tr-activity-cal-card">
+        <div class="card-title" style="margin-bottom:6px">
+          <span>🗓️ تقويم التمارين والمتابعة التفاعلي</span>
+          <span class="badge badge-gold" id="act-cal-month-lbl">--</span>
+        </div>
+        <div class="act-cal-grid" id="tr-act-cal-grid"></div>
+        <div id="act-cal-day-detail" style="margin-top:10px;font-size:12px;color:var(--muted);padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(213,173,99,0.16)">اضغط على أي يوم في التقويم لعرض تفاصيل التمرين والماء والاستشفاء.</div>
+      </div>
+<div class="card span-full" id="tr-tdee-card">
         <div class="card-title" style="margin-bottom:8px">
           <span>🧮 حاسبة السعرات والماكروز الذكية</span>
           <span class="badge badge-gold">Mifflin-St Jeor</span>
@@ -4146,9 +4224,10 @@ async function loadCoachClientDetails() {
 
   const msgRes = await sb.from("messages").select("*").eq("client_id", cid).order("created_at", { ascending: true });
   const chatMsgs = [], woLogs = [];
-  let latestPulse = null;
-  for (const msg of (msgRes.data || [])) { if (isWorkoutAuditLogMsg(msg)) { const pl = parseWorkoutAuditLogMsg(msg); if (pl) woLogs.push(pl); } else if (isTrackSyncMsg(msg)) { const ps = parseTrackSyncMsg(msg); if (ps) latestPulse = ps; } else chatMsgs.push(msg); }
+  let latestPulse = null; const allPulseRows = [];
+  for (const msg of (msgRes.data || [])) { if (isWorkoutAuditLogMsg(msg)) { const pl = parseWorkoutAuditLogMsg(msg); if (pl) woLogs.push(pl); } else if (isTrackSyncMsg(msg)) { const ps = parseTrackSyncMsg(msg); if (ps) { latestPulse = ps; allPulseRows.push(ps); } } else chatMsgs.push(msg); }
   if (typeof renderCoachDailyPulse === "function") renderCoachDailyPulse(latestPulse);
+  if (typeof window.renderCoachPeriodReport === "function") window.renderCoachPeriodReport(undefined, allPulseRows);
   renderChatBox("cm-chat-box", chatMsgs);
   const revLogs = woLogs.slice().reverse();
   document.getElementById("cm-wo-log-badge").textContent = revLogs.length;
@@ -5983,6 +6062,256 @@ document.addEventListener("click", (e) => {
     scheduleTrackSyncToCoach("أوزان");
   }
 });
+
+
+/* ==================== UI/UX SUITE: ALTERNATIVES, RECIPES, CALENDAR & COACH REPORTS ==================== */
+(function initAdvancedUISuite() {
+  // --- A) Exercise Alternatives Dictionary ---
+  const EX_ALTS = {
+    "صدر": [
+      { n: "بنش برس دمبل مستوي", note: "بديل ممتاز لتقليل الضغط على الكتف" },
+      { n: "تفتيح كابل (Cable Fly)", note: "توتر عضلي مستمر للصدر" },
+      { n: "ضغط أرضي أو جهاز صدر", note: "مناسب عند غياب البنش أو للإصابات الخفيفة" },
+      { n: "بوش أب (Push-ups)", note: "بديل بوزن الجسم في أي مكان" }
+    ],
+    "ظهر": [
+      { n: "سحب عالي كابل (Lat Pulldown)", note: "بديل ممتاز للعقلة بوزن مناسب" },
+      { n: "تجديف دمبل فردي", note: "يركّز على توازن الجانبين" },
+      { n: "سحب أرضي جهاز (Seated Row)", note: "يحمي أسفل الظهر" },
+      { n: "سحب كابل ذراع مستقيم", note: "عزل عالٍ للعضلة الظهرية العريضة" }
+    ],
+    "أرجل": [
+      { n: "دفع أرجل جهاز (Leg Press)", note: "بديل آمن للسكوات مع دعم الظهر" },
+      { n: "لانجز دمبل أو مشي", note: "يعمل على الفخذين والمؤخرة والتوازن" },
+      { n: "هاك سكوات أو جوبلت سكوات", note: "تركيز عالٍ على عضلات الفخذ الأمامية" },
+      { n: "رومانيان ديدليفت دمبل", note: "ممتاز للخلفيات والمؤخرة" }
+    ],
+    "أكتاف": [
+      { n: "رفرفة جانبي كابل", note: "بديل أفضل لتوزيع المقاومة على كامل المدى" },
+      { n: "ضغط أكتاف دمبل جالس", note: "دعم جيد للظهر وتحكم أفضل" },
+      { n: "فيس بول (Face Pull)", note: "لتقوية الكتف الخلفي وصحة المفاصل" }
+    ],
+    "بايسبس": [
+      { n: "كيرل دمبل تبادل", note: "توازن ممتاز بين الذراعين" },
+      { n: "هامر كيرل (Hammer Curl)", note: "يستهدف الساعد ورأس الباي الجانبي" },
+      { n: "كيرل كابل مستقيم", note: "مقاومة ثابتة طول الحركة" }
+    ],
+    "ترايسبس": [
+      { n: "تراي كابل حبل (Pushdown)", note: "سهل التحكم وآمن للمرفق" },
+      { n: "تراي فوق الرأس دمبل", note: "تركيز على الرأس الطويل" },
+      { n: "ديبس بين بنشين", note: "بديل قوي بوزن الجسم" }
+    ],
+    "بطن": [
+      { n: "بلانك (Plank)", note: "ثبات وتقوية عميقة للجذع" },
+      { n: "رفع أرجل معلق أو أرضي", note: "تركيز على البطن السفلية" },
+      { n: "كرانش كابل", note: "يمكن زيادة الوزن تدريجياً" }
+    ],
+    "كارديو": [
+      { n: "مشي سريع مائل (Incline Walk)", note: "حرق عالٍ وتأثير منخفض على المفاصل" },
+      { n: "دراجة ثابتة", note: "خيار مريح ومناسب بعد تمرين الأرجل" },
+      { n: "جهاز إليبتيكال", note: "حركة كاملة بدون صدمات على الركبة" }
+    ]
+  };
+
+  function detectMuscle(text) {
+    const t = String(text || "");
+    if (/صدر|بنش|تفتيح|فلاي|انكلاين|ديكلاين/i.test(t)) return "صدر";
+    if (/ظهر|سحب|تجديف|ديدليفت|عقلة|row/i.test(t)) return "ظهر";
+    if (/أرجل|سكوات|لانجز|سمانة|leg/i.test(t)) return "أرجل";
+    if (/أكتاف|كتف|shoulder|رفرفة/i.test(t)) return "أكتاف";
+    if (/باي|curl/i.test(t) && !/leg curl/i.test(t)) return "بايسبس";
+    if (/تراي|tricep|ديبس/i.test(t)) return "ترايسبس";
+    if (/بطن|abs|بلانك|كرانش/i.test(t)) return "بطن";
+    return "كارديو";
+  }
+
+  function injectExerciseAltButtons() {
+    const listEl = document.getElementById("tr-workouts-list");
+    if (!listEl) return;
+    for (const row of listEl.querySelectorAll(".row-item")) {
+      if (row.querySelector(".js-ex-alt-btn")) continue;
+      const titleEl = row.querySelector("strong");
+      if (!titleEl) continue;
+      const exName = titleEl.textContent.trim();
+      const muscle = detectMuscle(row.textContent || exName);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "alt-btn js-ex-alt-btn";
+      btn.style.marginTop = "6px";
+      btn.textContent = "🔄 عرض بدائل التمرين";
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const alts = EX_ALTS[muscle] || EX_ALTS["صدر"];
+        const htmlBody =
+          '<p style="font-size:12.5px;color:var(--muted);margin:0 0 10px">بدائل مقترحة لنفس المجموعة العضلية (<strong>' + esc(muscle) + '</strong>) لتمرين <strong>' + esc(exName) + '</strong>:</p>' +
+          alts.map(a => '<div class="alt-item"><strong>• ' + esc(a.n) + '</strong><span>' + esc(a.note) + '</span></div>').join("") +
+          '<button type="button" class="btn btn-outline btn-sm" style="width:100%;margin-top:6px" id="btn-close-ex-alt">إغلاق</button>';
+        openModal("🔄 بدائل التمرين", htmlBody);
+        document.getElementById("btn-close-ex-alt")?.addEventListener("click", closeModal);
+      });
+      const infoCol = row.firstElementChild;
+      if (infoCol) infoCol.appendChild(btn);
+    }
+  }
+
+  // --- B) Meal Alternatives & Healthy Recipes ---
+  const MEAL_SWAPS = [
+    { cat: "بدائل البروتين (تقريباً نفس القيمة)", items: [
+      { n: "150 جم صدر دجاج مشوي", d: "⇄ 170 جم سمك فيليه / 150 جم تونة مصفاة / 130 جم لحم هبر" },
+      { n: "3 بيضات مسلوقة", d: "⇄ 170 جم زبادي يوناني + سكوب واي بروتين / 150 جم جبن قريش" }
+    ]},
+    { cat: "بدائل الكربوهيدرات", items: [
+      { n: "150 جم أرز أبيض مطبوخ", d: "⇄ 160 جم بطاطس مسلوقة / 140 جم بطاطا حلوة / 50 جم شوفان جاف" },
+      { n: "شريحتا توست بر", d: "⇄ رغيف بر صغير / 50 جم شوفان / 2 رايس كيك + نصف موزة" }
+    ]},
+    { cat: "وصفات سريعة ولذيذة", items: [
+      { n: "🥣 بانكيك الشوفان البروتيني", d: "40 جم شوفان + بيضتان + نصف موزة + رشة قرفة (≈ 320 kcal • 20g بروتين)" },
+      { n: "🥗 بول الدجاج الصحي", d: "150 جم دجاج مشوي + 120 جم أرز + خيار وخس + ملعقة صغيرة زيت زيتون" }
+    ]}
+  ];
+
+  function injectMealAltButtons() {
+    const listEl = document.getElementById("tr-nutrition-list");
+    if (!listEl) return;
+    for (const card of listEl.querySelectorAll(".week-day-card")) {
+      if (card.querySelector(".js-meal-alt-btn")) continue;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "alt-btn js-meal-alt-btn";
+      btn.style.marginTop = "8px";
+      btn.textContent = "🔄 بدائل ووصفات سريعة";
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const body = MEAL_SWAPS.map(g =>
+          '<div style="font-size:12px;font-weight:900;color:var(--gold-bright);margin:8px 0 6px">' + esc(g.cat) + '</div>' +
+          g.items.map(i => '<div class="alt-item"><strong>' + esc(i.n) + '</strong><span>' + esc(i.d) + '</span></div>').join("")
+        ).join("") + '<button type="button" class="btn btn-outline btn-sm" style="width:100%;margin-top:6px" id="btn-close-meal-alt">إغلاق</button>';
+        openModal("🥗 بدائل الوجبات والوصفات", body);
+        document.getElementById("btn-close-meal-alt")?.addEventListener("click", closeModal);
+      });
+      card.appendChild(btn);
+    }
+  }
+
+  // Observe dynamic renders
+  const woEl = document.getElementById("tr-workouts-list");
+  if (woEl && window.MutationObserver) new MutationObserver(() => setTimeout(injectExerciseAltButtons, 80)).observe(woEl, { childList: true });
+  const nutEl = document.getElementById("tr-nutrition-list");
+  if (nutEl && window.MutationObserver) new MutationObserver(() => setTimeout(injectMealAltButtons, 80)).observe(nutEl, { childList: true });
+  setTimeout(injectExerciseAltButtons, 500);
+  setTimeout(injectMealAltButtons, 500);
+
+  // --- C) Interactive Monthly Activity Calendar ---
+  function renderActivityCalendar() {
+    const grid = document.getElementById("tr-act-cal-grid");
+    const monthLbl = document.getElementById("act-cal-month-lbl");
+    const detailEl = document.getElementById("act-cal-day-detail");
+    if (!grid) return;
+
+    const now = new Date();
+    const year = now.getFullYear(), month = now.getMonth();
+    const todayStr = todayIso();
+    if (monthLbl) {
+      try { monthLbl.textContent = now.toLocaleDateString(currentLang === "en" ? "en-US" : "ar-SA", { month: "long", year: "numeric" }); }
+      catch (_) { monthLbl.textContent = year + "-" + String(month + 1).padStart(2, "0"); }
+    }
+
+    let recLogs = {}, woLogs = {};
+    try { recLogs = JSON.parse(localStorage.getItem("filtar_recovery_logs_v1") || "{}") || {}; } catch (_) {}
+    try { woLogs = JSON.parse(localStorage.getItem("filtar_wo_perf_v1") || "{}") || {}; } catch (_) {}
+
+    const daysHead = ["ح", "ن", "ث", "ر", "خ", "ج", "س"];
+    const firstDay = new Date(year, month, 1).getDay();
+    const totalDays = new Date(year, month + 1, 0).getDate();
+
+    let cells = daysHead.map(d => '<div class="act-cal-head">' + d + '</div>').join("");
+    for (let i = 0; i < firstDay; i++) cells += '<div class="act-cal-day muted"></div>';
+
+    for (let d = 1; d <= totalDays; d++) {
+      const iso = year + "-" + String(month + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+      const w = Number(localStorage.getItem("filtar_water_" + iso) || "0") || 0;
+      const r = recLogs[iso];
+      const wo = woLogs[iso] && Object.keys(woLogs[iso]).length > 0;
+      const hasAct = w > 0 || !!r || wo;
+      const cls = "act-cal-day" + (iso === todayStr ? " today" : "") + (hasAct ? " has-act" : "");
+      cells += '<button type="button" class="' + cls + '" data-cal-iso="' + iso + '" aria-label="يوم ' + iso + '"><span>' + d + '</span>' + (hasAct ? '<span class="cal-dot"></span>' : '') + '</button>';
+    }
+    grid.innerHTML = cells;
+
+    grid.querySelectorAll("[data-cal-iso]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const iso = btn.getAttribute("data-cal-iso");
+        const w = Number(localStorage.getItem("filtar_water_" + iso) || "0") || 0;
+        const r = recLogs[iso];
+        const woDay = woLogs[iso] || {};
+        const woCnt = Object.keys(woDay).length;
+        if (detailEl) {
+          detailEl.innerHTML = '<strong style="color:var(--gold-bright)">' + esc(iso) + '</strong> — ' +
+            '💧 الماء: <strong>' + w + '/8</strong> • ' +
+            '🌙 الاستشفاء: <strong>' + (r ? (r.score + '/100') : '--') + '</strong> • ' +
+            '🏋️ تمارين مسجّلة: <strong>' + woCnt + '</strong>';
+        }
+      });
+    });
+  }
+  renderActivityCalendar();
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-tab='progress'], #btn-water-add, #btn-save-recovery, .js-wl-save")) {
+      setTimeout(renderActivityCalendar, 200);
+    }
+  });
+
+  // --- D) Coach Weekly / Monthly Performance Reports ---
+  let __coachPeriodDays = 7;
+  let __coachAllSyncMsgs = [];
+
+  window.renderCoachPeriodReport = function(days, syncMsgsOpt) {
+    if (typeof days === "number") __coachPeriodDays = days;
+    if (Array.isArray(syncMsgsOpt)) __coachAllSyncMsgs = syncMsgsOpt;
+    const bodyEl = document.getElementById("cm-rep-body");
+    const badgeEl = document.getElementById("cm-rep-period-badge");
+    if (!bodyEl) return;
+    if (badgeEl) badgeEl.textContent = "آخر " + __coachPeriodDays + " أيام";
+
+    const cutoff = Date.now() - __coachPeriodDays * 86400000;
+    const filtered = __coachAllSyncMsgs.filter(m => {
+      const t = m.created_at ? new Date(m.created_at).getTime() : (m.d ? new Date(m.d).getTime() : 0);
+      return t >= cutoff;
+    });
+    if (!filtered.length) {
+      bodyEl.innerHTML = '<div class="empty-state">لا توجد سجلات متابعة في آخر ' + __coachPeriodDays + ' أيام.</div>';
+      return;
+    }
+    let wSum = 0, wCnt = 0, rSum = 0, rCnt = 0, maxVol = 0, maxPrs = 0;
+    const activeDays = new Set();
+    for (const m of filtered) {
+      if (m.d) activeDays.add(m.d);
+      if (typeof m.water === "number") { wSum += m.water; wCnt++; }
+      if (m.rec && typeof m.rec.sc === "number") { rSum += m.rec.sc; rCnt++; }
+      if (m.wo) {
+        if (Number(m.wo.vol || 0) > maxVol) maxVol = Number(m.wo.vol || 0);
+        if (Number(m.wo.totalPrs || 0) > maxPrs) maxPrs = Number(m.wo.totalPrs || 0);
+      }
+    }
+    const avgW = wCnt ? (wSum / wCnt).toFixed(1) : "--";
+    const avgR = rCnt ? Math.round(rSum / rCnt) : "--";
+    bodyEl.innerHTML =
+      '<div class="grid-2">' +
+        '<div class="kpi-card"><div class="kpi-val" style="font-size:18px">' + activeDays.size + ' أيام</div><div class="kpi-lbl">أيام التفاعل المسجّلة</div></div>' +
+        '<div class="kpi-card"><div class="kpi-val" style="font-size:18px;color:#5bb3e8">' + avgW + ' / 8</div><div class="kpi-lbl">متوسط شرب الماء</div></div>' +
+        '<div class="kpi-card"><div class="kpi-val" style="font-size:18px;color:var(--gold-bright)">' + avgR + (avgR !== "--" ? "/100" : "") + '</div><div class="kpi-lbl">متوسط الاستشفاء</div></div>' +
+        '<div class="kpi-card"><div class="kpi-val" style="font-size:18px">' + Math.round(maxVol).toLocaleString("en-US") + ' kg</div><div class="kpi-lbl">أعلى حجم • 🏆 ' + maxPrs + ' PR</div></div>' +
+      '</div>';
+  };
+
+  document.addEventListener("click", (e) => {
+    const repBtn = e.target.closest("[data-cmrep]");
+    if (!repBtn) return;
+    const days = Number(repBtn.getAttribute("data-cmrep")) || 7;
+    for (const b of document.querySelectorAll("[data-cmrep]")) b.classList.toggle("active", b === repBtn);
+    window.renderCoachPeriodReport(days);
+  });
+})();
 
 </script>
 
