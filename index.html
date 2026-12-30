@@ -1048,6 +1048,150 @@ body.light-mode .ring-lbl { color: #7c5812; }
 .tr-sc-btn:active { transform: scale(0.95); }
 .tr-sc-btn span:first-child { font-size: 17px; }
 
+
+/* ==================== PHASE 2: SMART REST TIMER & MACROS DONUT ==================== */
+.rest-timer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  margin-bottom: 12px;
+  border-radius: 18px;
+  border: 1px solid rgba(213, 173, 99, 0.34);
+  background: linear-gradient(150deg, rgba(28, 24, 17, 0.96) 0%, rgba(10, 9, 7, 0.98) 100%);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+body.light-mode .rest-timer-card {
+  background: linear-gradient(150deg, #fffdf8 0%, #f5eee0 100%);
+}
+.rt-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.rt-ring-wrap {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rt-ring-wrap svg {
+  width: 82px;
+  height: 82px;
+  transform: rotate(-90deg);
+}
+.rt-time {
+  position: absolute;
+  font-size: 17px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold-bright);
+  direction: ltr;
+}
+body.light-mode .rt-time { color: #7c5812; }
+.rt-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rt-preset-btn {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.rt-preset-btn.active, .rt-preset-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+  background: rgba(213, 173, 99, 0.14);
+}
+body.light-mode .rt-preset-btn.active { color: #7c5812; }
+
+/* Macros Donut Card */
+.macros-donut-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  margin-bottom: 12px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: linear-gradient(155deg, rgba(24, 20, 14, 0.94) 0%, rgba(10, 9, 7, 0.98) 100%);
+  flex-wrap: wrap;
+}
+body.light-mode .macros-donut-card {
+  background: linear-gradient(155deg, #ffffff 0%, #f7f1e5 100%);
+}
+.donut-wrap {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.donut-wrap svg {
+  width: 112px;
+  height: 112px;
+  transform: rotate(-90deg);
+}
+.donut-center {
+  position: absolute;
+  text-align: center;
+  line-height: 1.15;
+}
+.donut-center strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--gold-bright);
+}
+body.light-mode .donut-center strong { color: #7c5812; }
+.donut-center span {
+  font-size: 10.5px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.macro-legend {
+  flex: 1;
+  min-width: 170px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ml-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+}
+.ml-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+.ml-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.ml-val { font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+.ml-pct { font-size: 11px; color: var(--muted); min-width: 34px; text-align: end; }
+
 </style>
 </head>
 <body>
@@ -1589,6 +1733,34 @@ body.light-mode .ring-lbl { color: #7c5812; }
   </section>
 
   <section id="view-tr-workouts" class="page-pad hidden">
+    <div class="rest-timer-card" id="rest-timer-card">
+      <div class="card-title" style="margin-bottom:0;font-size:14px">
+        <span>⏱️ مؤقت الراحة بين المجموعات</span>
+        <span class="badge badge-gold" id="rt-status-badge">جاهز</span>
+      </div>
+      <div class="rt-main">
+        <div class="rt-ring-wrap">
+          <svg viewBox="0 0 82 82">
+            <circle cx="41" cy="41" r="35" fill="none" stroke="rgba(213,173,99,0.16)" stroke-width="6"/>
+            <circle id="rt-ring-fg" cx="41" cy="41" r="35" fill="none" stroke="var(--gold-bright)" stroke-width="6" stroke-linecap="round" stroke-dasharray="219.91" stroke-dashoffset="0" style="transition:stroke-dashoffset 0.35s linear"/>
+          </svg>
+          <span class="rt-time" id="rt-display">01:30</span>
+        </div>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
+          <div class="rt-presets" id="rt-presets">
+            <button type="button" class="rt-preset-btn" data-rt="30">30 ث</button>
+            <button type="button" class="rt-preset-btn" data-rt="60">60 ث</button>
+            <button type="button" class="rt-preset-btn active" data-rt="90">90 ث</button>
+            <button type="button" class="rt-preset-btn" data-rt="120">2 د</button>
+            <button type="button" class="rt-preset-btn" data-rt="180">3 د</button>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button type="button" class="btn btn-sm" id="btn-rt-toggle" style="flex:1">▶ ابدأ</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-rt-reset">↻ إعادة</button>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="card">
       <div class="card-title">
         <span id="lbl-wo-page">🏋️ تمرينك الحالي</span>
@@ -1604,6 +1776,25 @@ body.light-mode .ring-lbl { color: #7c5812; }
   <section id="view-tr-nutrition" class="page-pad hidden">
     <div class="card">
       <div class="card-title"><span id="lbl-nut-page">🥗 خطتك الغذائية اليومية</span><span class="badge badge-gold" id="tr-nut-cal-badge">0 kcal</span></div>
+            <div class="macros-donut-card" id="tr-macros-donut-card">
+        <div class="donut-wrap">
+          <svg viewBox="0 0 112 112">
+            <circle cx="56" cy="56" r="46" fill="none" stroke="rgba(213,173,99,0.14)" stroke-width="11"/>
+            <circle id="donut-seg-p" cx="56" cy="56" r="46" fill="none" stroke="#d5ad63" stroke-width="11" stroke-dasharray="0 289.03" stroke-dashoffset="0"/>
+            <circle id="donut-seg-c" cx="56" cy="56" r="46" fill="none" stroke="#f3d796" stroke-width="11" stroke-dasharray="0 289.03" stroke-dashoffset="0"/>
+            <circle id="donut-seg-f" cx="56" cy="56" r="46" fill="none" stroke="#9e6d24" stroke-width="11" stroke-dasharray="0 289.03" stroke-dashoffset="0"/>
+          </svg>
+          <div class="donut-center">
+            <strong id="donut-kcal">0</strong>
+            <span>kcal</span>
+          </div>
+        </div>
+        <div class="macro-legend">
+          <div class="ml-row"><span class="ml-left"><span class="ml-dot" style="background:#d5ad63"></span>بروتين</span><span><span class="ml-val" id="donut-p-g">0g</span> <span class="ml-pct" id="donut-p-pct">0%</span></span></div>
+          <div class="ml-row"><span class="ml-left"><span class="ml-dot" style="background:#f3d796"></span>كربوهيدرات</span><span><span class="ml-val" id="donut-c-g">0g</span> <span class="ml-pct" id="donut-c-pct">0%</span></span></div>
+          <div class="ml-row"><span class="ml-left"><span class="ml-dot" style="background:#9e6d24"></span>دهون صحية</span><span><span class="ml-val" id="donut-f-g">0g</span> <span class="ml-pct" id="donut-f-pct">0%</span></span></div>
+        </div>
+      </div>
       <div id="tr-nutrition-macros-bar" class="grid-3" style="margin-bottom:12px"></div>
       <div id="tr-nutrition-list"></div>
     </div>
