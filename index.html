@@ -2232,6 +2232,99 @@ details.coach-collapsible .collapsible-body { margin-top: 12px; }
   flex-shrink: 0;
 }
 
+
+/* === V5 MOBILE POLISH, SCROLLABLE PROFILE TABS & CLEAN WORKOUT BUILDER === */
+html, body { overflow-x: hidden; max-width: 100vw; }
+#cm-tabs-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  gap: 6px;
+  padding-bottom: 4px;
+}
+#cm-tabs-bar::-webkit-scrollbar { display: none; }
+#cm-tabs-bar .tab-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  min-height: 38px;
+  padding: 8px 13px;
+  font-size: 12px;
+  border-radius: 999px;
+}
+.cw-toolbar-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+  margin-bottom: 10px;
+}
+@media (min-width: 640px) {
+  .cw-toolbar-grid { grid-template-columns: repeat(5, 1fr); }
+}
+.cw-toolbar-grid .btn {
+  min-height: 38px;
+  font-size: 11.5px;
+  padding: 7px 8px;
+  white-space: nowrap;
+}
+details.cw-builder-drawer {
+  background: #131318;
+  border: 1px solid rgba(229,194,122,0.22);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+details.cw-builder-drawer > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--gold-bright);
+  padding: 2px 0;
+}
+details.cw-builder-drawer > summary::-webkit-details-marker { display: none; }
+details.cw-builder-drawer > summary::after {
+  content: "▾";
+  font-size: 14px;
+  transition: transform 0.18s ease;
+}
+details.cw-builder-drawer[open] > summary::after { transform: rotate(180deg); }
+details.cw-builder-drawer .cw-drawer-body { margin-top: 10px; }
+.cm-header-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+  max-width: 100%;
+}
+.cm-header-actions::-webkit-scrollbar { display: none; }
+.cm-header-actions .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  min-height: 36px;
+  font-size: 11.5px;
+  padding: 6px 10px;
+}
+.exlib-video-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  color: var(--gold-bright);
+  background: rgba(229,194,122,0.14);
+  border: 1px solid rgba(229,194,122,0.35);
+  border-radius: 999px;
+  padding: 1px 6px;
+  margin-inline-start: 4px;
+}
+
 </style>
 </head>
 <body>
@@ -2524,10 +2617,10 @@ details.coach-collapsible .collapsible-body { margin-top: 12px; }
             <div id="cm-phone" style="font-size:12px;color:var(--muted);direction:ltr;text-align:start"></div>
           </div>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button type="button" class="btn btn-outline btn-sm no-print" id="btn-cm-reset-pass">🔑 إعادة كلمة المرور</button>
+        <div class="cm-header-actions">
           <button type="button" class="btn btn-sm no-print" id="btn-cm-open-ai">✨ المساعد الذكي</button>
           <button type="button" class="btn btn-outline btn-sm no-print" id="btn-cm-open-trial">⏳ التجربة والاشتراك</button>
+          <button type="button" class="btn btn-outline btn-sm no-print" id="btn-cm-reset-pass">🔑 إعادة كلمة المرور</button>
           <button class="btn btn-outline btn-sm no-print" id="lbl-cm-pdf">📄 تصدير PDF</button>
           <button class="btn btn-outline btn-sm no-print" id="lbl-cm-back">↩ رجوع</button>
         </div>
@@ -2577,47 +2670,62 @@ details.coach-collapsible .collapsible-body { margin-top: 12px; }
 
     <div id="cm-tab-workout" class="card hidden">
       <div class="card-title">
-        <span>🏋️ الجدول الأسبوعي للتمارين</span>
+        <span>🏋️ محرر الجدول الأسبوعي</span>
         <span class="badge badge-gold" id="cm-wo-updated-badge">آخر تحديث: --</span>
       </div>
       <div class="no-print">
-        <div class="exlib-bar" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn btn-sm" id="btn-open-exlib-coach">🎬 مكتبة التمارين (336)</button><button type="button" class="btn btn-outline btn-sm" id="btn-new-exlib-item">➕ تمرين جديد للمكتبة</button><button type="button" class="btn btn-outline btn-sm" id="btn-cw-preview-trainee">👁️ معاينة كمتدرب</button><button type="button" class="btn btn-outline btn-sm" id="btn-cw-publish-notify">📢 نشر وإشعار</button></div><label>اختر العضلة (تُصفّى التمارين تلقائياً)</label>
-        <div class="muscle-chips" id="cw-muscle-chips"></div>
-        <label for="cw-preset">اختيار سريع من مكتبة التمارين</label>
-        <input id="cw-lib-search" type="search" placeholder="🔎 ابحث في مكتبة التمارين (مثال: صدر، سكوات، Row)..." style="margin-bottom:8px;font-size:12.5px">
-          <select id="cw-preset"></select>
-        <div class="grid-2">
-          <div>
-            <label for="cw-day">اليوم</label>
-            <select id="cw-day">
-              <option value="السبت">السبت</option><option value="الأحد">الأحد</option>
-              <option value="الإثنين">الإثنين</option><option value="الثلاثاء">الثلاثاء</option>
-              <option value="الأربعاء">الأربعاء</option><option value="الخميس">الخميس</option>
-              <option value="الجمعة">الجمعة</option>
-            </select>
+        <div class="cw-toolbar-grid">
+          <button type="button" class="btn btn-sm" id="btn-open-exlib-coach">🎬 مكتبة التمارين (336)</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-new-exlib-item">➕ تمرين جديد</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-cw-copy-day">📋 نسخ يوم</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-cw-preview-trainee">👁️ معاينة كمتدرب</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-cw-publish-notify">📢 نشر وإشعار</button>
+        </div>
+        <details class="cw-builder-drawer" open id="cw-builder-drawer">
+          <summary><span>➕ إضافة تمرين أو تعيين يوم راحة</span></summary>
+          <div class="cw-drawer-body">
+            <label>اختر العضلة (تُصفّى التمارين تلقائياً)</label>
+            <div class="muscle-chips" id="cw-muscle-chips"></div>
+            <label for="cw-preset">اختيار سريع من مكتبة التمارين</label>
+            <input id="cw-lib-search" type="search" placeholder="🔎 ابحث في مكتبة التمارين (مثال: صدر، سكوات، Row)..." style="margin-bottom:8px;font-size:12.5px">
+            <select id="cw-preset"></select>
+            <div class="grid-2">
+              <div>
+                <label for="cw-day">اليوم</label>
+                <select id="cw-day">
+                  <option value="السبت">السبت</option><option value="الأحد">الأحد</option>
+                  <option value="الإثنين">الإثنين</option><option value="الثلاثاء">الثلاثاء</option>
+                  <option value="الأربعاء">الأربعاء</option><option value="الخميس">الخميس</option>
+                  <option value="الجمعة">الجمعة</option>
+                </select>
+              </div>
+              <div><label for="cw-muscle">العضلة</label><input id="cw-muscle" placeholder="صدر / ظهر / أرجل"></div>
+              <div><label for="cw-name">اسم التمرين</label><input id="cw-name" placeholder="بنش برس"></div>
+              <div><label for="cw-weight">الوزن (اختياري)</label><input id="cw-weight" placeholder="مثال: 60 كجم"></div>
+              <div><label for="cw-sets">المجموعات</label><input id="cw-sets" type="number" value="4"></div>
+              <div><label for="cw-reps">التكرارات</label><input id="cw-reps" value="10-12"></div>
+              <div><label for="cw-rest">الراحة (ثانية)</label><input id="cw-rest" type="number" value="60"></div>
+              <div><label for="cw-media">رابط صورة أو فيديو (اختياري)</label><input id="cw-media" placeholder="https://...mp4"></div>
+            </div>
+            <label for="cw-notes">ملاحظات وتعليمات التمرين</label>
+            <input id="cw-notes" placeholder="تركيز على النزول البطيء">
+            <div class="grid-2" style="margin-top:10px">
+              <button class="btn" id="btn-add-cw">➕ إضافة التمرين</button>
+              <button class="btn btn-outline" id="btn-add-rest">🛌 تعيين اليوم راحة</button>
+            </div>
           </div>
-          <div><label for="cw-muscle">العضلة</label><input id="cw-muscle" placeholder="صدر / ظهر / أرجل"></div>
-          <div><label for="cw-name">اسم التمرين</label><input id="cw-name" placeholder="بنش برس"></div>
-          <div><label for="cw-weight">الوزن (اختياري)</label><input id="cw-weight" placeholder="مثال: 60 كجم"></div>
-          <div><label for="cw-sets">المجموعات</label><input id="cw-sets" type="number" value="4"></div>
-          <div><label for="cw-reps">التكرارات</label><input id="cw-reps" value="10-12"></div>
-          <div><label for="cw-rest">الراحة (ثانية)</label><input id="cw-rest" type="number" value="60"></div>
-          <div><label for="cw-media">رابط صورة أو فيديو (اختياري)</label><input id="cw-media" placeholder="https://..."></div>
-        </div>
-        <label for="cw-notes">ملاحظات وتعليمات التمرين</label>
-        <input id="cw-notes" placeholder="تركيز على النزول البطيء">
-        <div class="grid-2" style="margin-top:10px">
-          <button class="btn" id="btn-add-cw">➕ إضافة التمرين</button>
-          <button class="btn btn-outline" id="btn-add-rest">🛌 تعيين اليوم راحة</button>
-        </div>
+        </details>
       </div>
-      <div id="cm-workouts-list" style="margin-top:14px"></div>
-      <hr style="border-color:var(--border);margin:18px 0">
-      <div class="card-title">
-        <span>🕘 سجل تعديلات البرنامج التدريبي</span>
-        <span class="badge badge-gold" id="cm-wo-log-badge">0</span>
-      </div>
-      <div id="cm-workout-history-list"></div>
+      <div id="cm-workouts-list" style="margin-top:12px"></div>
+      <details class="coach-collapsible" style="margin-top:16px;padding-top:10px;border-top:1px solid var(--border)">
+        <summary>
+          <span>🕘 سجل تعديلات البرنامج التدريبي</span>
+          <span class="badge badge-gold" id="cm-wo-log-badge" style="margin-inline-start:auto;margin-inline-end:8px">0</span>
+        </summary>
+        <div class="collapsible-body">
+          <div id="cm-workout-history-list"></div>
+        </div>
+      </details>
     </div>
 
     <div id="cm-tab-nutrition" class="card hidden">
@@ -7843,7 +7951,7 @@ async function openExerciseDetailModal(exObj, fallbackName, fallbackMedia) {
 
   let videoBlock = "";
   if (videoUrl) {
-    const isDirectVideo = /\.(mp4|webm|mov)(\?|$)/i.test(videoUrl) || videoUrl.includes("exercise-videos");
+    const isDirectVideo = /\.(mp4|webm|mov|m4v)(\?|$)/i.test(videoUrl) || videoUrl.startsWith("data:video/") || videoUrl.startsWith("blob:") || videoUrl.includes("exercise-videos");
     if (isDirectVideo) {
       videoBlock = '<div class="exlib-video-wrap" style="padding:0;background:#101014"><video src="' + esc(videoUrl) + '" poster="' + heroImg + '" autoplay loop muted playsinline controls preload="metadata" style="max-height:290px;object-fit:contain"></video></div>';
     } else {
@@ -8342,6 +8450,56 @@ setTimeout(() => { try { loadExercisesLibrary(false); } catch (_) {} }, 800);
         });
       }
       toast("تم نشر الجدول وإرسال إشعار للمتدرب ✅", "ok");
+      return;
+    }
+  });
+})();
+
+
+/* === V5 COPY DAY & LOOPING VIDEO HELPERS === */
+(function initCoachV5Handlers() {
+  document.addEventListener("click", async (e) => {
+    if (e.target.closest("#btn-cw-copy-day")) {
+      if (!selectedClient) { toast("اختر متدرباً أولاً", "err"); return; }
+      const list = Array.isArray(cachedCoachWorkouts) ? cachedCoachWorkouts : [];
+      if (!list.length) { toast("لا توجد تمارين في الجدول للنسخ", "err"); return; }
+      const daysWithItems = Array.from(new Set(list.map(w => w.day_name).filter(Boolean)));
+      const allDays = ["السبت","الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"];
+      const srcOpts = daysWithItems.map(d => '<option value="' + esc(d) + '">' + esc(d) + ' (' + list.filter(x => x.day_name === d).length + ')</option>').join("");
+      const dstOpts = allDays.map(d => '<option value="' + esc(d) + '">' + esc(d) + '</option>').join("");
+      openModal("📋 نسخ يوم تدريبي كامل",
+        '<label for="cw-copy-src">نسخ التمارين من يوم:</label>' +
+        '<select id="cw-copy-src" style="margin-bottom:10px">' + srcOpts + '</select>' +
+        '<label for="cw-copy-dst">إلى يوم:</label>' +
+        '<select id="cw-copy-dst" style="margin-bottom:12px">' + dstOpts + '</select>' +
+        '<div style="display:flex;gap:8px">' +
+          '<button type="button" class="btn" id="btn-cw-copy-confirm" style="flex:1">✅ نسخ اليوم الآن</button>' +
+          '<button type="button" class="btn btn-outline" onclick="closeModal()">إلغاء</button>' +
+        '</div>'
+      );
+      document.getElementById("btn-cw-copy-confirm")?.addEventListener("click", async () => {
+        const srcDay = document.getElementById("cw-copy-src")?.value;
+        const dstDay = document.getElementById("cw-copy-dst")?.value;
+        if (!srcDay || !dstDay) return;
+        if (srcDay === dstDay) { toast("اختر يوماً مختلفاً للنسخ إليه", "err"); return; }
+        const srcItems = list.filter(x => x.day_name === srcDay);
+        if (!srcItems.length) { toast("اليوم المختار فارغ", "err"); return; }
+        const payloads = srcItems.map(x => ({
+          client_id: selectedClient.id,
+          day_name: dstDay,
+          exercise_name: x.exercise_name,
+          sets: x.sets,
+          reps: x.reps,
+          rest_seconds: x.rest_seconds,
+          notes: x.notes || "",
+          media_url: x.media_url || ""
+        }));
+        const res = await sb.from("workouts").insert(payloads);
+        if (res.error) { toast(res.error.message, "err"); return; }
+        closeModal();
+        toast("تم نسخ " + payloads.length + " تمرين إلى " + dstDay + " ✅", "ok");
+        if (typeof loadCoachClientDetail === "function") await loadCoachClientDetail(selectedClient.id);
+      });
       return;
     }
   });
