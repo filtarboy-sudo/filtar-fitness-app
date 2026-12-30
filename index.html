@@ -1880,6 +1880,21 @@ body.light-mode #view-auth .card {
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55) !important;
 }
 
+
+/* ==================== 7-DAY TRIAL SOFT PAYWALL & GEMINI COACH ASSISTANT ==================== */
+.trial-paywall-card {
+  border: 1px solid rgba(229, 194, 122, 0.36) !important;
+  background: radial-gradient(360px 180px at 50% 0%, rgba(212,171,90,0.18), transparent 70%), #14141a !important;
+  text-align: center; padding: 24px 18px !important; border-radius: 24px !important;
+}
+.ai-reply-box {
+  width: 100%; min-height: 110px; margin-top: 8px;
+  background: rgba(255,255,255,0.04); border: 1px solid var(--line-gold);
+  border-radius: 14px; color: var(--text); padding: 10px 12px;
+  font-family: 'Cairo', sans-serif; font-size: 13px; line-height: 1.7;
+  resize: vertical;
+}
+
 </style>
 </head>
 <body>
@@ -2154,6 +2169,8 @@ body.light-mode #view-auth .card {
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <button type="button" class="btn btn-outline btn-sm no-print" id="btn-cm-reset-pass">🔑 إعادة كلمة المرور</button>
+          <button type="button" class="btn btn-sm no-print" id="btn-cm-open-ai">✨ المساعد الذكي</button>
+          <button type="button" class="btn btn-outline btn-sm no-print" id="btn-cm-open-trial">⏳ التجربة والاشتراك</button>
           <button class="btn btn-outline btn-sm no-print" id="lbl-cm-pdf">📄 تصدير PDF</button>
           <button class="btn btn-outline btn-sm no-print" id="lbl-cm-back">↩ رجوع</button>
         </div>
@@ -2415,6 +2432,7 @@ body.light-mode #view-auth .card {
           <button type="button" class="tr-sc-btn" data-trsc="chat"><span>💬</span><span>المحادثة</span></button>
         </div>
       <div style="text-align:center"><span class="streak-pill" id="tr-streak-pill">🔥 سلسلة الالتزام: 0 أيام</span></div>
+      <div style="text-align:center;margin-top:6px"><span class="badge badge-gold hidden" id="tr-trial-status-pill"></span></div>
       <div class="home-snap-grid" id="tr-home-snap-grid">
         <div class="snap-tile"><strong id="snap-water">0/8</strong><span>💧 الماء اليوم</span></div>
         <div class="snap-tile"><strong id="snap-rec">--</strong><span>🌙 الاستشفاء</span></div>
@@ -4509,7 +4527,12 @@ function renderCoachClients() {
 async function approveClient(id) {
   if (isSaving) return; isSaving = true;
   try {
-    const res = await sb.from("clients").update({ status: "approved" }).eq("id", id);
+    const trialStartIso = new Date().toISOString();
+    const trialEndIso = new Date(Date.now() + 7 * 86400000).toISOString();
+    let res = await sb.from("clients").update({ status: "approved", trial_started_at: trialStartIso, trial_ends_at: trialEndIso }).eq("id", id);
+    if (res.error && /column|trial_/i.test(res.error.message || "")) {
+      res = await sb.from("clients").update({ status: "approved" }).eq("id", id);
+    }
     if (res.error) return toast(res.error.message, "err");
     await pushNotificationEvent({ clientId: id, recipientRole: "client", category: "general", title: "تم تفعيل حسابك!", body: "مرحباً بك في FILTAR FITNESS — يمكنك الآن البدء.", targetView: "home", targetId: id, dedupeKey: "approve:" + id });
     toast("تم تفعيل المتدرب", "ok"); await loadCoachDashboard();
@@ -6820,6 +6843,264 @@ document.addEventListener("click", (e) => {
         });
       };
       openReportModal();
+    }
+  });
+})();
+
+
+/* ==================== 7-DAY FREE TRIAL & COACH-ONLY GEMINI ASSISTANT ==================== */
+function getTrialInfoForClient(clientObj, subsList) {
+  const c = clientObj || {};
+  const today = todayIso();
+  const hasPaid = (Array.isArray(subsList) ? subsList : []).some(s =>
+    s && s.client_id === c.id && s.status === "paid" && (!s.end_date || s.end_date >= today)
+  );
+  if (hasPaid) {
+    return { mode: "paid", expired: false, daysLeft: null, label: "✅ اشتراك مدفوع فعّال" };
+  }
+  const endRaw = c.trial_ends_at || null;
+  if (!endRaw) {
+    return { mode: "untracked", expired: false, daysLeft: 7, label: "تجربة مجانية غير محددة التاريخ" };
+  }
+  const endMs = new Date(endRaw).getTime();
+  const diffDays = Math.ceil((endMs - Date.now()) / 86400000);
+  if (diffDays <= 0) {
+    return { mode: "expired", expired: true, daysLeft: 0, label: "⛔ انتهت التجربة المجانية (7 أيام)", endDate: endRaw.slice(0, 10) };
+  }
+  return {
+    mode: "trial",
+    expired: false,
+    daysLeft: diffDays,
+    label: "⏳ التجربة المجانية: متبقٍ " + diffDays + (diffDays === 1 ? " يوم" : " أيام"),
+    endDate: endRaw.slice(0, 10)
+  };
+}
+
+function applySoftTrialPaywall(expired, endDate) {
+  const paidViews = ["view-tr-workouts", "view-tr-nutrition"];
+  for (const vid of paidViews) {
+    const sec = document.getElementById(vid);
+    if (!sec) continue;
+    let pw = sec.querySelector(".js-trial-paywall");
+    if (expired) {
+      if (!pw) {
+        pw = document.createElement("div");
+        pw.className = "card trial-paywall-card js-trial-paywall";
+        pw.innerHTML =
+          '<div style="font-size:34px;line-height:1;margin-bottom:8px">🔒</div>' +
+          '<div style="font-size:16px;font-weight:900;color:var(--gold-bright)">انتهت الفترة التجريبية المجانية (7 أيام)</div>' +
+          '<p style="font-size:12.5px;color:var(--muted);line-height:1.7;margin:8px 0 14px">جميع بياناتك وصورك وقياساتك محفوظة بأمان ولم يُحذف أي شيء. للاستمرار في خطط التمارين والتغذية، جدّد اشتراكك الآن مع الكابتن.</p>' +
+          '<a class="btn" href="' + esc(getWaUrl("مرحباً كابتن محمد، انتهت فترتي التجريبية في FILTAR FITNESS وأرغب في تفعيل الاشتراك.")) + '" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none">💬 تفعيل الاشتراك عبر واتساب</a>';
+        sec.prepend(pw);
+      }
+      // Hide sibling cards inside paid tabs without deleting anything
+      for (const child of Array.from(sec.children)) {
+        if (!child.classList.contains("js-trial-paywall")) child.style.display = "none";
+      }
+    } else {
+      if (pw) pw.remove();
+      for (const child of Array.from(sec.children)) {
+        if (child.style.display === "none") child.style.display = "";
+      }
+    }
+  }
+}
+
+async function evaluateTrialStatusAndAlerts() {
+  if (!currentClient || currentClient.role !== "client" || currentClient.status !== "approved") return;
+  try {
+    const cRes = await sb.from("clients").select("id, full_name, trial_started_at, trial_ends_at, trial_coach_d5_sent, trial_trainee_d6_sent").eq("id", currentClient.id).maybeSingle();
+    if (cRes.error || !cRes.data) return;
+    const c = Object.assign({}, currentClient, cRes.data);
+    currentClient = c;
+    const sRes = await sb.from("subscriptions").select("client_id, status, end_date").eq("client_id", c.id);
+    const info = getTrialInfoForClient(c, sRes.data || []);
+
+    const pill = document.getElementById("tr-trial-status-pill");
+    if (pill) {
+      pill.textContent = info.label;
+      pill.classList.toggle("hidden", info.mode === "untracked");
+      pill.classList.toggle("badge-green", info.mode === "paid");
+      pill.classList.toggle("badge-gold", info.mode !== "paid");
+    }
+
+    // Apply soft paywall (ZERO data deleted)
+    applySoftTrialPaywall(info.expired, info.endDate);
+
+    // Day 5 notification to Coach (daysLeft <= 2)
+    if (info.mode === "trial" && info.daysLeft <= 2 && !c.trial_coach_d5_sent) {
+      await pushNotificationEvent({
+        clientId: c.id, recipientRole: "coach", category: "general",
+        title: "⏳ قرب انتهاء تجربة متدرب (اليوم الخامس)",
+        body: "متبقٍ " + info.daysLeft + " أيام على نهاية تجربة " + (c.full_name || "متدرب"),
+        targetView: "home", targetId: c.id, dedupeKey: "trial_d5:" + c.id
+      });
+      await sb.from("clients").update({ trial_coach_d5_sent: true }).eq("id", c.id);
+    }
+
+    // Day 6 notification to Trainee (daysLeft <= 1)
+    if (info.mode === "trial" && info.daysLeft <= 1 && !c.trial_trainee_d6_sent) {
+      await pushNotificationEvent({
+        clientId: c.id, recipientRole: "client", category: "general",
+        title: "⏳ تبقّى يوم واحد على انتهاء التجربة",
+        body: "جدّد اشتراكك الآن للحفاظ على وصولك لبرامجك التدريبية والغذائية دون انقطاع.",
+        targetView: "home", targetId: c.id, dedupeKey: "trial_d6:" + c.id
+      });
+      await sb.from("clients").update({ trial_trainee_d6_sent: true }).eq("id", c.id);
+    }
+  } catch (e) {
+    console.warn("trial check skipped:", e);
+  }
+}
+
+// Compute anonymized metrics for Gemini Assistant (ZERO name, phone, email, photos, weight, or health data)
+function buildAnonymizedMetricsForCoach(clientObj, subsList) {
+  const info = getTrialInfoForClient(clientObj, subsList);
+  let activeDays = 0, avgWater = 0, avgRec = 0, woPct = 0;
+  try {
+    const repBody = document.getElementById("cm-rep-body")?.textContent || "";
+    const mDays = repBody.match(/(\d+)\s*أيام/);
+    if (mDays) activeDays = Math.min(7, Number(mDays[1]) || 0);
+    const mWater = repBody.match(/(\d+(?:\.\d+)?)\s*\/\s*8/);
+    if (mWater) avgWater = Math.min(20, Number(mWater[1]) || 0);
+    const mRec = repBody.match(/(\d+)\s*\/\s*100/);
+    if (mRec) avgRec = Math.min(100, Number(mRec[1]) || 0);
+  } catch (_) {}
+  const statusLabel = info.expired ? "expired" : (info.mode === "trial" && info.daysLeft <= 2 ? "trial_ending" : (activeDays <= 1 ? "inactive" : "active"));
+  return {
+    active_days_7d: activeDays,
+    avg_water_cups: avgWater,
+    avg_recovery_pct: avgRec,
+    workout_completion_pct: woPct,
+    days_left: info.daysLeft ?? 30,
+    status_label: statusLabel
+  };
+}
+
+function openCoachTrialModal() {
+  if (!selectedClient) return;
+  const sub = typeof coachSubsMap !== "undefined" ? coachSubsMap[selectedClient.id] : null;
+  const info = getTrialInfoForClient(selectedClient, sub ? [sub] : []);
+  const body =
+    '<div style="text-align:center;margin-bottom:12px">' +
+      '<div style="font-size:13px;color:var(--muted);margin-bottom:6px">حالة المتدرب: <strong>' + esc(selectedClient.full_name || "") + '</strong></div>' +
+      '<span class="badge ' + (info.mode === "paid" ? "badge-green" : "badge-gold") + '" style="font-size:12.5px;padding:6px 14px">' + esc(info.label) + '</span>' +
+      (info.endDate ? '<div style="font-size:11.5px;color:var(--muted);margin-top:6px">تاريخ انتهاء التجربة: <span dir="ltr">' + esc(info.endDate) + '</span></div>' : '') +
+    '</div>' +
+    '<div class="grid-2" style="margin-bottom:10px">' +
+      '<button type="button" class="btn btn-outline btn-sm" id="btn-ext-trial-3">⏳ +3 أيام تجربة</button>' +
+      '<button type="button" class="btn btn-outline btn-sm" id="btn-ext-trial-7">⏳ +7 أيام تجربة</button>' +
+    '</div>' +
+    '<button type="button" class="btn btn-sm" id="btn-trial-goto-subs" style="width:100%;margin-bottom:8px">💳 تفعيل / تجديد الاشتراك</button>' +
+    '<button type="button" class="btn btn-outline btn-sm" id="btn-trial-close" style="width:100%">إغلاق</button>';
+  openModal("⏳ إدارة التجربة والاشتراك", body);
+
+  const extendBy = async (days) => {
+    const baseMs = selectedClient.trial_ends_at && new Date(selectedClient.trial_ends_at).getTime() > Date.now()
+      ? new Date(selectedClient.trial_ends_at).getTime()
+      : Date.now();
+    const newEnd = new Date(baseMs + days * 86400000).toISOString();
+    const newCount = Number(selectedClient.trial_extended_count || 0) + 1;
+    const upd = await sb.from("clients").update({
+      trial_ends_at: newEnd,
+      trial_extended_count: newCount,
+      trial_coach_d5_sent: false,
+      trial_trainee_d6_sent: false
+    }).eq("id", selectedClient.id);
+    if (upd.error) { toast("تعذر التمديد: " + upd.error.message, "err"); return; }
+    selectedClient.trial_ends_at = newEnd;
+    selectedClient.trial_extended_count = newCount;
+    toast("تم تمديد التجربة +" + days + " أيام بنجاح ✅", "ok");
+    await pushNotificationEvent({
+      clientId: selectedClient.id, recipientRole: "client", category: "general",
+      title: "تم تمديد فترتك التجريبية 🎁",
+      body: "أضاف لك الكابتن " + days + " أيام إضافية لتجربة التطبيق.",
+      targetView: "home", targetId: selectedClient.id
+    });
+    openCoachTrialModal();
+  };
+
+  document.getElementById("btn-ext-trial-3")?.addEventListener("click", () => extendBy(3));
+  document.getElementById("btn-ext-trial-7")?.addEventListener("click", () => extendBy(7));
+  document.getElementById("btn-trial-goto-subs")?.addEventListener("click", () => { closeModal(); if (typeof coachNav === "function") coachNav("subs"); });
+  document.getElementById("btn-trial-close")?.addEventListener("click", closeModal);
+}
+
+function openCoachGeminiModal() {
+  if (!selectedClient || !currentClient || currentClient.role !== "coach") return;
+  const body =
+    '<p style="font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.6">🔒 <strong>حماية الخصوصية:</strong> تُرسَل فقط أرقام نشاط مجهولة الهوية (بدون الاسم، الهاتف، الصور، أو أي بيانات صحية). لا يتم إرسال أي رسالة للمتدرب إلا بعد مراجعتك وموافقتك.</p>' +
+    '<div class="grid-2" style="margin-bottom:8px">' +
+      '<button type="button" class="btn btn-sm" id="btn-gem-followup">💬 اقتراح رسالة متابعة</button>' +
+      '<button type="button" class="btn btn-outline btn-sm" id="btn-gem-analyze">🧠 تحليل نشاط المتدرب</button>' +
+    '</div>' +
+    '<div id="gem-status" style="font-size:12px;color:var(--gold-bright);min-height:18px;margin-top:4px"></div>' +
+    '<textarea id="gem-output" class="ai-reply-box" placeholder="سيظهر هنا اقتراح الذكاء الاصطناعي ويمكنك تعديله قبل الإرسال..."></textarea>' +
+    '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' +
+      '<button type="button" class="btn btn-sm" id="btn-gem-send-chat" style="flex:1">📤 اعتماد وإرسال بالمحادثة</button>' +
+      '<button type="button" class="btn btn-outline btn-sm" id="btn-gem-close">إغلاق</button>' +
+    '</div>';
+  openModal("✨ المساعد الذكي (Gemini)", body);
+
+  const statusEl = document.getElementById("gem-status");
+  const outEl = document.getElementById("gem-output");
+
+  const runGemini = async (task) => {
+    if (statusEl) statusEl.textContent = "جاري التفكير عبر Gemini...";
+    const sub = typeof coachSubsMap !== "undefined" ? coachSubsMap[selectedClient.id] : null;
+    const metrics = buildAnonymizedMetricsForCoach(selectedClient, sub ? [sub] : []);
+    try {
+      const { data, error } = await sb.functions.invoke("gemini-assistant", {
+        body: { task, metrics }
+      });
+      if (error || !data?.ok) {
+        let msg = data?.error || error?.message || "تعذر الاتصال بـ gemini-assistant";
+        if (error && error.context && typeof error.context.json === "function") {
+          try { const j = await error.context.json(); if (j?.error) msg = j.error; } catch (_) {}
+        }
+        throw new Error(msg);
+      }
+      if (outEl) outEl.value = data.text || "";
+      if (statusEl) statusEl.textContent = "✅ تم التوليد بنجاح — راجع النص وعدّله قبل الإرسال.";
+    } catch (err) {
+      if (statusEl) statusEl.textContent = "⚠️ " + (err?.message || "خطأ غير متوقع");
+    }
+  };
+
+  document.getElementById("btn-gem-followup")?.addEventListener("click", () => runGemini("followup"));
+  document.getElementById("btn-gem-analyze")?.addEventListener("click", () => runGemini("analyze"));
+  document.getElementById("btn-gem-close")?.addEventListener("click", closeModal);
+  document.getElementById("btn-gem-send-chat")?.addEventListener("click", async (ev) => {
+    const txt = (outEl?.value || "").trim();
+    if (!txt) { toast("لا يوجد نص للإرسال", "err"); return; }
+    const b = ev.currentTarget;
+    b.disabled = true; b.textContent = "جاري الإرسال...";
+    try {
+      const res = await sb.from("messages").insert({ client_id: selectedClient.id, sender_role: "coach", body: txt });
+      if (res.error) throw res.error;
+      await pushNotificationEvent({
+        clientId: selectedClient.id, recipientRole: "client", category: "message",
+        title: "رسالة جديدة من الكابتن 💬",
+        body: txt.slice(0, 90), targetView: "chat", targetId: selectedClient.id
+      });
+      toast("تم إرسال الرسالة بعد موافقتك ✅", "ok");
+      closeModal();
+    } catch (err) {
+      toast("فشل الإرسال: " + (err?.message || "خطأ"), "err");
+      b.disabled = false; b.textContent = "📤 اعتماد وإرسال بالمحادثة";
+    }
+  });
+}
+
+(function initTrialAndGeminiHooks() {
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#btn-cm-open-ai")) { openCoachGeminiModal(); return; }
+    if (e.target.closest("#btn-cm-open-trial")) { openCoachTrialModal(); return; }
+  });
+  setTimeout(evaluateTrialStatusAndAlerts, 1800);
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-tab='home'], [data-tab='workouts'], [data-tab='nutrition']")) {
+      setTimeout(evaluateTrialStatusAndAlerts, 300);
     }
   });
 })();
