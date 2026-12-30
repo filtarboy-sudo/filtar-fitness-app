@@ -2169,26 +2169,6 @@ body.light-mode #view-auth .card {
       <button class="tab-btn" data-cmtab="chat" id="lbl-cmt-chat">المحادثة والشهادات</button>
     </div>
 
-    <div id="cm-daily-pulse-card" class="card" style="margin-bottom:12px;border-color:rgba(213,173,99,0.34);background:linear-gradient(155deg,rgba(213,173,99,0.09),rgba(0,0,0,0.28))">
-      <div class="card-title" style="margin-bottom:10px">
-        <span>📊 نبض المتدرب اليوم (الماء • الاستشفاء • الأداء)</span>
-        <span class="badge badge-gold" id="cm-pulse-updated">لم يُرسل بعد</span>
-      </div>
-      <div id="cm-pulse-body">
-        <div class="empty-state">لم يسجّل المتدرب بيانات الماء أو الاستشفاء أو الأوزان بعد.</div>
-      </div>
-    </div>
-    <div id="cm-period-report-card" class="card" style="margin-bottom:12px">
-      <div class="card-title" style="margin-bottom:8px">
-        <span>📑 تقارير الأداء (أسبوعي / شهري)</span>
-        <span class="badge badge-gold" id="cm-rep-period-badge">آخر 7 أيام</span>
-      </div>
-      <div class="rep-tabs">
-        <button type="button" class="rep-tab-btn active" data-cmrep="7">تقرير أسبوعي (7 أيام)</button>
-        <button type="button" class="rep-tab-btn" data-cmrep="30">تقرير شهري (30 يوماً)</button>
-      </div>
-      <div id="cm-rep-body"><div class="empty-state">لا توجد سجلات متابعة كافية بعد.</div></div>
-    </div>
     <div id="cm-tab-profile" class="card">
       <div class="card-title">
         <span>📋 البيانات الأساسية وفحص InBody</span>
@@ -2310,6 +2290,33 @@ body.light-mode #view-auth .card {
     </div>
 
     <div id="cm-tab-progress" class="card hidden">
+      <div class="grid-2" style="margin-bottom:12px;gap:8px" id="cm-prog-popups-bar">
+        <button type="button" class="btn btn-outline btn-sm" id="btn-open-cm-pulse" style="justify-content:center;gap:6px;display:inline-flex;align-items:center">📊 نبض المتدرب اليوم</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-open-cm-report" style="justify-content:center;gap:6px;display:inline-flex;align-items:center">📑 تقارير الأداء (7 / 30 يوم)</button>
+      </div>
+      <div id="cm-hidden-analytics-store" class="hidden">
+<div id="cm-daily-pulse-card" class="card" style="margin-bottom:12px;border-color:rgba(213,173,99,0.34);background:linear-gradient(155deg,rgba(213,173,99,0.09),rgba(0,0,0,0.28))">
+      <div class="card-title" style="margin-bottom:10px">
+        <span>📊 نبض المتدرب اليوم (الماء • الاستشفاء • الأداء)</span>
+        <span class="badge badge-gold" id="cm-pulse-updated">لم يُرسل بعد</span>
+      </div>
+      <div id="cm-pulse-body">
+        <div class="empty-state">لم يسجّل المتدرب بيانات الماء أو الاستشفاء أو الأوزان بعد.</div>
+      </div>
+    </div>
+    <div id="cm-period-report-card" class="card" style="margin-bottom:12px">
+      <div class="card-title" style="margin-bottom:8px">
+        <span>📑 تقارير الأداء (أسبوعي / شهري)</span>
+        <span class="badge badge-gold" id="cm-rep-period-badge">آخر 7 أيام</span>
+      </div>
+      <div class="rep-tabs">
+        <button type="button" class="rep-tab-btn active" data-cmrep="7">تقرير أسبوعي (7 أيام)</button>
+        <button type="button" class="rep-tab-btn" data-cmrep="30">تقرير شهري (30 يوماً)</button>
+      </div>
+      <div id="cm-rep-body"><div class="empty-state">لا توجد سجلات متابعة كافية بعد.</div></div>
+    </div>
+    </div>
+
       <div class="card-title">📊 القياسات وصور التقدم (3 زوايا)</div>
       <div id="cm-before-after-box" style="margin-bottom:12px"></div><div id="cm-measurements-list"></div>
     </div>
@@ -6773,6 +6780,48 @@ document.addEventListener("click", (e) => {
     new MutationObserver(() => setTimeout(syncProg, 40)).observe(listEl, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
   }
   syncProg();
+})();
+
+
+/* ==================== COACH PULSE & REPORT POPUPS (INSIDE PROGRESS TAB) ==================== */
+(function initCoachProgressPopups() {
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#btn-open-cm-pulse")) {
+      const updated = document.getElementById("cm-pulse-updated")?.textContent || "";
+      const inner = document.getElementById("cm-pulse-body")?.innerHTML || '<div class="empty-state">لا توجد بيانات بعد.</div>';
+      const body =
+        (updated ? '<div style="text-align:center;margin-bottom:10px"><span class="badge badge-gold" dir="ltr">' + esc(updated) + '</span></div>' : '') +
+        inner +
+        '<button type="button" class="btn btn-outline btn-sm" id="btn-close-cm-pulse" style="width:100%;margin-top:12px">إغلاق</button>';
+      openModal("📊 نبض المتدرب اليوم", body);
+      document.getElementById("btn-close-cm-pulse")?.addEventListener("click", closeModal);
+      return;
+    }
+    if (e.target.closest("#btn-open-cm-report")) {
+      const openReportModal = () => {
+        const badge = document.getElementById("cm-rep-period-badge")?.textContent || "آخر 7 أيام";
+        const repBody = document.getElementById("cm-rep-body")?.innerHTML || '<div class="empty-state">لا توجد سجلات متابعة كافية بعد.</div>';
+        const activeDays = badge.includes("30") ? 30 : 7;
+        const body =
+          '<div class="rep-tabs" style="margin-bottom:12px">' +
+            '<button type="button" class="rep-tab-btn' + (activeDays === 7 ? " active" : "") + '" data-cmrep-modal="7">أسبوعي (7 أيام)</button>' +
+            '<button type="button" class="rep-tab-btn' + (activeDays === 30 ? " active" : "") + '" data-cmrep-modal="30">شهري (30 يوماً)</button>' +
+          '</div>' +
+          '<div id="cm-rep-modal-content">' + repBody + '</div>' +
+          '<button type="button" class="btn btn-outline btn-sm" id="btn-close-cm-rep" style="width:100%;margin-top:12px">إغلاق</button>';
+        openModal("📑 تقارير الأداء", body);
+        document.getElementById("btn-close-cm-rep")?.addEventListener("click", closeModal);
+        document.querySelectorAll("[data-cmrep-modal]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const d = Number(btn.getAttribute("data-cmrep-modal")) || 7;
+            if (typeof window.renderCoachPeriodReport === "function") window.renderCoachPeriodReport(d);
+            openReportModal();
+          });
+        });
+      };
+      openReportModal();
+    }
+  });
 })();
 
 </script>
