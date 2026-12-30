@@ -1881,6 +1881,20 @@ body.light-mode .ba-col { background: #f5f1e6; }
         </div>
       </div>
       <div id="tr-nutrition-macros-bar" class="grid-3" style="margin-bottom:12px"></div>
+      <div class="card" id="tr-water-card" style="padding:12px 14px;margin-bottom:12px;border-color:rgba(91,179,232,0.28);background:linear-gradient(135deg,rgba(91,179,232,0.08),rgba(213,173,99,0.04))">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <strong style="font-size:13.5px" id="lbl-water-title">💧 متابعة شرب الماء اليومي</strong>
+          <span class="badge badge-gold" id="water-count-badge">0 / 8 أكواب (0 مل)</span>
+        </div>
+        <div style="height:8px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;margin-bottom:10px">
+          <div id="water-progress-fill" style="height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#5bb3e8,#d5ad63);transition:width 0.3s ease"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-sm" id="btn-water-add" style="flex:2;min-width:130px">💧 + كوب (250 مل)</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-water-sub" style="flex:1;min-width:60px">− كوب</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-water-reset" style="min-width:68px">تصفير</button>
+        </div>
+      </div>
       <div id="tr-nutrition-list"></div>
     </div>
     <div class="card">
@@ -2037,6 +2051,16 @@ body.light-mode .ba-col { background: #f5f1e6; }
           <div class="grid-2">
             <button type="button" class="btn btn-sm" id="btn-enable-push">تفعيل الإشعارات</button>
             <button type="button" class="btn btn-outline btn-sm" id="btn-test-notif">🔔 اختبار الصوت والإشعار</button>
+          </div>
+        </div>
+        <div class="card" style="margin-top:12px;padding:14px">
+          <div class="switch-row" style="margin:0;padding:0;border:none;background:transparent">
+            <div class="sw-info"><strong>🌙 ساعات الهدوء (عدم الإزعاج)</strong><span>كتم صوت واهتزاز الإشعارات تلقائياً خلال هذه الفترة</span></div>
+            <label class="toggle"><input type="checkbox" id="pref-quiet-enabled"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="grid-2" style="margin-top:10px">
+            <div><label for="pref-quiet-start">من الساعة</label><input id="pref-quiet-start" type="time" value="23:00"></div>
+            <div><label for="pref-quiet-end">إلى الساعة</label><input id="pref-quiet-end" type="time" value="07:00"></div>
           </div>
         </div>
         <button type="button" class="btn" id="btn-save-general-prefs" style="margin-top:10px">💾 حفظ التفضيلات</button>
@@ -2228,7 +2252,10 @@ let userPrefs = {
   trainee_wo_time: "18:00",
   trainee_water_int: 120,
   trainee_meas_day: "الجمعة",
-  trainee_rest_days: ["الجمعة"]
+  trainee_rest_days: ["الجمعة"],
+  quiet_enabled: false,
+  quiet_start: "23:00",
+  quiet_end: "07:00"
 };
 let seenDedupeKeys = new Set();
 
@@ -2401,7 +2428,7 @@ function updateWaFab() {
 /* ==================== AUDIO, VIBRATION & NOTIFICATIONS ==================== */
 function playNotifSound(forceTone) {
   const isPreview = typeof forceTone === "string";
-  if (!isPreview && !userPrefs.sound) return;
+  if (!isPreview && (!userPrefs.sound || (typeof isWithinQuietHours === "function" && isWithinQuietHours()))) return;
   const tone = isPreview ? forceTone : (userPrefs.sound_tone || "lux_chime");
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -4943,6 +4970,126 @@ function syncPrintReportMeta() {
   if (dateEl) dateEl.textContent = "تاريخ التقرير: " + todayIso();
 }
 window.addEventListener("beforeprint", syncPrintReportMeta);
+
+
+/* ==================== PHASE 4 (QUIET HOURS, WATER TRACKER & SMART REMINDERS) ==================== */
+function isWithinQuietHours() {
+  if (!userPrefs || !userPrefs.quiet_enabled) return false;
+  const parseMin = (hhmm) => {
+    const parts = String(hhmm || "").split(":");
+    if (parts.length !== 2) return null;
+    const h = Number(parts[0]), m = Number(parts[1]);
+    return (Number.isNaN(h) || Number.isNaN(m)) ? null : (h * 60 + m);
+  };
+  const start = parseMin(userPrefs.quiet_start || "23:00");
+  const end = parseMin(userPrefs.quiet_end || "07:00");
+  if (start === null || end === null || start === end) return false;
+  const now = new Date();
+  const cur = now.getHours() * 60 + now.getMinutes();
+  if (start < end) return cur >= start && cur < end;
+  return cur >= start || cur < end; // overnight window e.g. 23:00 -> 07:00
+}
+
+function syncQuietHoursUI() {
+  const qEn = document.getElementById("pref-quiet-enabled");
+  const qSt = document.getElementById("pref-quiet-start");
+  const qEt = document.getElementById("pref-quiet-end");
+  if (qEn) qEn.checked = !!userPrefs.quiet_enabled;
+  if (qSt) qSt.value = userPrefs.quiet_start || "23:00";
+  if (qEt) qEt.value = userPrefs.quiet_end || "07:00";
+}
+
+(function initPhase4Features() {
+  // Sync Quiet Hours fields when Settings button is tapped or on load
+  syncQuietHoursUI();
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#btn-save-general-prefs")) {
+      const qEn = document.getElementById("pref-quiet-enabled");
+      const qSt = document.getElementById("pref-quiet-start");
+      const qEt = document.getElementById("pref-quiet-end");
+      if (qEn) userPrefs.quiet_enabled = !!qEn.checked;
+      if (qSt && qSt.value) userPrefs.quiet_start = qSt.value;
+      if (qEt && qEt.value) userPrefs.quiet_end = qEt.value;
+      try { localStorage.setItem("filtar_quiet_prefs", JSON.stringify({ quiet_enabled: userPrefs.quiet_enabled, quiet_start: userPrefs.quiet_start, quiet_end: userPrefs.quiet_end })); } catch (_) {}
+      if (typeof saveUserSettings === "function") setTimeout(saveUserSettings, 80);
+    }
+    if (e.target.closest("[data-drawer-tab='settings'], [data-tab='settings']")) {
+      setTimeout(syncQuietHoursUI, 60);
+    }
+  });
+
+  // Restore local quiet hours fallback immediately on startup
+  try {
+    const qSaved = JSON.parse(localStorage.getItem("filtar_quiet_prefs") || "null");
+    if (qSaved && typeof qSaved === "object") {
+      if (typeof qSaved.quiet_enabled === "boolean") userPrefs.quiet_enabled = qSaved.quiet_enabled;
+      if (qSaved.quiet_start) userPrefs.quiet_start = qSaved.quiet_start;
+      if (qSaved.quiet_end) userPrefs.quiet_end = qSaved.quiet_end;
+      syncQuietHoursUI();
+    }
+  } catch (_) {}
+
+  // Daily Water Tracker (250ml per cup, target 8 cups = 2000ml)
+  const WATER_GOAL = 8;
+  const WATER_KEY = () => "filtar_water_" + todayIso();
+  function getWaterCups() {
+    try { return Math.max(0, Math.min(24, Number(localStorage.getItem(WATER_KEY()) || "0") || 0)); } catch (_) { return 0; }
+  }
+  function setWaterCups(val) {
+    const n = Math.max(0, Math.min(24, val));
+    try { localStorage.setItem(WATER_KEY(), String(n)); } catch (_) {}
+    renderWater(n);
+    if (n === WATER_GOAL && typeof toast === "function") {
+      toast("💧 أحسنت! وصلت لهدفك اليومي من الماء (2 لتر)", "ok");
+    }
+  }
+  function renderWater(cups) {
+    const badge = document.getElementById("water-count-badge");
+    const fill = document.getElementById("water-progress-fill");
+    const ml = cups * 250;
+    const pct = Math.min(100, Math.round((cups / WATER_GOAL) * 100));
+    const en = typeof currentLang !== "undefined" && currentLang === "en";
+    if (badge) badge.textContent = en ? (cups + " / " + WATER_GOAL + " cups (" + ml + " ml)") : (cups + " / " + WATER_GOAL + " أكواب (" + ml + " مل)");
+    if (fill) fill.style.width = pct + "%";
+  }
+
+  document.getElementById("btn-water-add")?.addEventListener("click", () => setWaterCups(getWaterCups() + 1));
+  document.getElementById("btn-water-sub")?.addEventListener("click", () => setWaterCups(getWaterCups() - 1));
+  document.getElementById("btn-water-reset")?.addEventListener("click", () => setWaterCups(0));
+  renderWater(getWaterCups());
+
+  // Smart Reminder Checker (once per minute while app is open, respects Quiet Hours)
+  const firedKey = () => "filtar_rem_fired_" + todayIso();
+  function checkSmartReminders() {
+    if (!currentClient || currentClient.role !== "client" || currentClient.status !== "approved") return;
+    if (isWithinQuietHours()) return;
+    const now = new Date();
+    const hhmm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+    let fired = {};
+    try { fired = JSON.parse(localStorage.getItem(firedKey()) || "{}"); } catch (_) {}
+
+    // 1. Daily workout time reminder
+    if (userPrefs.trainee_wo_time && hhmm === userPrefs.trainee_wo_time && !fired.wo) {
+      fired.wo = 1;
+      try { localStorage.setItem(firedKey(), JSON.stringify(fired)); } catch (_) {}
+      if (typeof toast === "function") toast("🏋️ حان موعد تمرينك اليوم! جاهز تصنع نسختك الأقوى؟", "ok");
+      if (typeof playNotifSound === "function") playNotifSound();
+    }
+
+    // 2. Water reminder interval (between 08:00 and 22:00 only)
+    const waterMin = Number(userPrefs.trainee_water_int || 0);
+    const totalMin = now.getHours() * 60 + now.getMinutes();
+    if (waterMin >= 60 && now.getHours() >= 8 && now.getHours() <= 22 && totalMin % waterMin === 0) {
+      const slot = "w_" + hhmm;
+      if (!fired[slot] && getWaterCups() < WATER_GOAL) {
+        fired[slot] = 1;
+        try { localStorage.setItem(firedKey(), JSON.stringify(fired)); } catch (_) {}
+        if (typeof toast === "function") toast("💧 تذكير شرب الماء: خذ كوب ماء الآن لتبقى نشيطاً", "ok");
+      }
+    }
+  }
+  setInterval(checkSmartReminders, 60000);
+})();
 
 </script>
 
