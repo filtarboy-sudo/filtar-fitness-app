@@ -1912,18 +1912,18 @@ body.light-mode #view-auth .card {
 <div id="toast"></div>
 
 <header class="topbar hidden" id="app-topbar">
-  <div class="brand">
-    <img src="https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png" alt="Logo">
-    <div>
-      <div class="brand-title">FILTAR FITNESS</div>
-      <div class="brand-sub" id="topbar-role-lbl">اصنع نسختك الأقوى</div>
+  <div class="brand" style="gap:10px">
+    <img src="https://raw.githubusercontent.com/filtarboy-sudo/filtar-fitness/main/logo.png.png" alt="Logo" style="width:40px;height:40px;border-radius:12px;border:1px solid rgba(212,171,90,0.45);padding:3px;background:#0a0a0c">
+    <div style="line-height:1.1">
+      <div class="brand-title" style="font-size:17px;font-weight:900;letter-spacing:0.6px;white-space:nowrap"><span style="color:var(--text)">FILTAR</span> <span style="color:var(--gold)">FITNESS</span></div>
+      <div class="brand-sub hidden" id="topbar-role-lbl">اصنع نسختك الأقوى</div>
     </div>
   </div>
-  <div class="topbar-actions">
-    <button class="icon-btn" id="btn-topbar-notif" aria-label="الإشعارات" title="الإشعارات">
-      🔔<span class="notif-badge hidden" id="notif-badge">0</span>
-    </button>
-    <button class="icon-btn" id="btn-open-drawer" aria-label="Menu">☰</button>
+  <div class="topbar-actions" style="gap:8px">
+    <button type="button" class="icon-btn" id="btn-topbar-theme" aria-label="تبديل المظهر" title="الوضع الداكن / النهاري" style="font-size:17px">☀️</button>
+    <button type="button" class="icon-btn" id="btn-topbar-lang" aria-label="تبديل اللغة" title="العربية / English" style="font-size:12.5px;font-weight:900;letter-spacing:0.4px">EN</button>
+    <button type="button" class="icon-btn" id="btn-open-drawer" aria-label="القائمة" style="font-size:18px">☰</button>
+    <button type="button" class="hidden" id="btn-topbar-notif" aria-label="الإشعارات"><span class="notif-badge hidden" id="notif-badge">0</span></button>
   </div>
 </header>
 
@@ -1966,7 +1966,8 @@ body.light-mode #view-auth .card {
     <div id="drawer-trainee-info-group" class="hidden">
       <div class="drawer-section-lbl" id="lbl-sec-info">اختصارات الحساب</div>
       <div class="drawer-grid">
-        <button class="drawer-tile" id="drawer-personal-btn"><span class="dt-ico">👤</span><span id="lbl-d-personal">معلوماتي</span></button>
+        <button type="button" class="drawer-btn" id="drawer-notif-btn"><span>🔔 الإشعارات</span><span class="badge badge-gold hidden" id="drawer-notif-badge">0</span></button>
+    <button class="drawer-tile" id="drawer-personal-btn"><span class="dt-ico">👤</span><span id="lbl-d-personal">معلوماتي</span></button>
         <button class="drawer-tile" id="drawer-share-btn"><span class="dt-ico">📤</span><span id="lbl-d-share">مشاركة</span></button>
         <button class="drawer-tile" id="drawer-privacy-btn"><span class="dt-ico">🔒</span><span id="lbl-d-privacy">الخصوصية</span></button>
         <button class="drawer-tile" id="drawer-terms-btn"><span class="dt-ico">📜</span><span id="lbl-d-terms">الشروط</span></button>
@@ -2836,7 +2837,7 @@ body.light-mode #view-auth .card {
 
       <!-- GENERAL TAB -->
       <div id="stab-general">
-        <div class="pref-quick-grid">
+        <div class="pref-quick-grid hidden">
           <div class="pref-quick-card">
             <strong>🌓 المظهر</strong>
             <span>داكن / فاتح</span>
@@ -7103,6 +7104,46 @@ function openCoachGeminiModal() {
       setTimeout(evaluateTrialStatusAndAlerts, 300);
     }
   });
+})();
+
+
+/* ==================== TOPBAR THEME / LANG / DRAWER NOTIF SYNC ==================== */
+(function initTopbarControls() {
+  const themeBtn = document.getElementById("btn-topbar-theme");
+  const langBtn = document.getElementById("btn-topbar-lang");
+  const drawerNotifBtn = document.getElementById("drawer-notif-btn");
+  const topNotifBtn = document.getElementById("btn-topbar-notif");
+  const topBadge = document.getElementById("notif-badge");
+  const drawerBadge = document.getElementById("drawer-notif-badge");
+
+  function syncIcons() {
+    if (themeBtn) themeBtn.textContent = document.body.classList.contains("light-mode") ? "🌙" : "☀️";
+    if (langBtn) langBtn.textContent = (typeof currentLang !== "undefined" && currentLang === "en") ? "AR" : "EN";
+    if (topBadge && drawerBadge) {
+      const txt = (topBadge.textContent || "0").trim();
+      const hidden = topBadge.classList.contains("hidden") || txt === "0";
+      drawerBadge.textContent = txt;
+      drawerBadge.classList.toggle("hidden", hidden);
+    }
+  }
+
+  themeBtn?.addEventListener("click", () => {
+    if (typeof toggleTheme === "function") toggleTheme();
+    setTimeout(syncIcons, 20);
+  });
+  langBtn?.addEventListener("click", () => {
+    if (typeof toggleLang === "function") toggleLang();
+    setTimeout(syncIcons, 20);
+  });
+  drawerNotifBtn?.addEventListener("click", () => {
+    if (typeof closeDrawer === "function") closeDrawer();
+    if (topNotifBtn) topNotifBtn.click();
+  });
+
+  if (topBadge && window.MutationObserver) {
+    new MutationObserver(syncIcons).observe(topBadge, { childList: true, characterData: true, attributes: true, subtree: true });
+  }
+  setTimeout(syncIcons, 100);
 })();
 
 </script>
