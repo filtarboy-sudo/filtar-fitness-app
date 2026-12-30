@@ -1786,7 +1786,7 @@ body.light-mode .donut-center strong { color: #7c5812; }
           </svg>
           <div class="donut-center">
             <strong id="donut-kcal">0</strong>
-            <span>kcal</span>
+            <span id="donut-kcal-sub">kcal</span>
           </div>
         </div>
         <div class="macro-legend">
@@ -2307,7 +2307,8 @@ function closeModal() { document.getElementById("modal-bg").classList.remove("op
 function updateWaFab() {
   const fab = document.getElementById("wa-fab");
   if (!fab) return;
-  const shouldHide = !currentClient || currentClient.role === "coach" || currentClient.status !== "approved";
+  const onDenseTab = !document.getElementById("view-tr-workouts")?.classList.contains("hidden") || !document.getElementById("view-tr-nutrition")?.classList.contains("hidden");
+  const shouldHide = !currentClient || currentClient.role === "coach" || currentClient.status !== "approved" || onDenseTab;
   fab.classList.toggle("hidden", shouldHide);
   fab.href = getWaUrl();
 }
@@ -3323,13 +3324,31 @@ async function deleteMeasurementPhoto(measId, colName, oldPath, isCoachView) {
     if (isCoachView) await loadCoachClientDetails(); else await loadTraineeAll();
   } catch (err) { toast("فشل الحذف: " + err.message, "err"); } finally { isSaving = false; }
 }
+function cleanStoragePath(path) {
+  let s = String(path || "").trim();
+  if (!s || /^(https?:\/\/|blob:)/i.test(s)) return s;
+  s = s.replace(/^\/+/, "").replace(/^progress-photos\//, "");
+  return s;
+}
 async function getSignedPhotoUrl(path) {
   if (!path) return "";
-  if (path.startsWith("http")) return safeUrl(path);
-  const s = await sb.storage.from("progress-photos").createSignedUrl(path, 3600);
-  if (s.data && s.data.signedUrl) return safeUrl(s.data.signedUrl);
-  const d = await sb.storage.from("progress-photos").download(path);
-  return d.data ? URL.createObjectURL(d.data) : "";
+  const raw = cleanStoragePath(path);
+  if (/^(https?:\/\/|blob:)/i.test(raw)) return safeUrl(raw);
+  try {
+    const s = await sb.storage.from("progress-photos").createSignedUrl(raw, 3600);
+    if (s.data && s.data.signedUrl) return safeUrl(s.data.signedUrl);
+    if (s.error) console.warn("progress-photos signedUrl:", s.error.message);
+  } catch (e) { console.warn("progress-photos signedUrl err:", e); }
+  try {
+    const d = await sb.storage.from("progress-photos").download(raw);
+    if (d.data) return URL.createObjectURL(d.data);
+    if (d.error) console.warn("progress-photos download:", d.error.message);
+  } catch (e) { console.warn("progress-photos download err:", e); }
+  try {
+    const pub = sb.storage.from("progress-photos").getPublicUrl(raw);
+    if (pub && pub.data && pub.data.publicUrl) return safeUrl(pub.data.publicUrl);
+  } catch (e) {}
+  return "";
 }
 function showPhotoFallbackBox(imgEl, msg) {
   imgEl.style.display = "none";
@@ -3338,21 +3357,32 @@ function showPhotoFallbackBox(imgEl, msg) {
   fb.textContent = msg; imgEl.parentElement.insertBefore(fb, imgEl);
 }
 async function retryPhotoLoad(imgEl, rawPath) {
-  if (!imgEl || !rawPath || imgEl.getAttribute("data-retry-step") === "1") { showPhotoFallbackBox(imgEl, "صيغة الصورة غير مدعومة"); return; }
-  imgEl.setAttribute("data-retry-step", "1");
+  if (!imgEl || !rawPath) { if (imgEl) showPhotoFallbackBox(imgEl, "صورة غير متاحة"); return; }
+  const step = imgEl.getAttribute("data-retry-step") || "0";
+  const clean = cleanStoragePath(rawPath);
+  if (step === "2") { showPhotoFallbackBox(imgEl, "تعذر عرض الصورة (تحقق من صلاحية العرض)"); return; }
   try {
-    if (!rawPath.startsWith("http")) {
-      const d = await sb.storage.from("progress-photos").download(rawPath);
-      if (d.error) { showPhotoFallbackBox(imgEl, "خطأ: " + d.error.message); return; }
+    if (step === "0" && !/^(https?:\/\/|blob:)/i.test(clean)) {
+      imgEl.setAttribute("data-retry-step", "1");
+      const d = await sb.storage.from("progress-photos").download(clean);
       if (d.data) {
         let blob = d.data;
-        if (/heic|heif/i.test(String(blob.type || "") + rawPath) && typeof window.heic2any === "function") {
+        if (/heic|heif/i.test(String(blob.type || "") + clean) && typeof window.heic2any === "function") {
           const conv = await window.heic2any({ blob, toType: "image/jpeg", quality: 0.85 }); blob = Array.isArray(conv) ? conv[0] : conv;
         }
         imgEl.src = URL.createObjectURL(blob); return;
       }
     }
-  } catch (e) { showPhotoFallbackBox(imgEl, "خطأ تحميل"); return; }
+    if (step !== "2" && !/^(https?:\/\/|blob:)/i.test(clean)) {
+      imgEl.setAttribute("data-retry-step", "2");
+      const pub = sb.storage.from("progress-photos").getPublicUrl(clean);
+      if (pub && pub.data && pub.data.publicUrl && imgEl.src !== pub.data.publicUrl) {
+        imgEl.src = pub.data.publicUrl; return;
+      }
+    }
+  } catch (e) {
+    showPhotoFallbackBox(imgEl, "خطأ تحميل الصورة"); return;
+  }
   showPhotoFallbackBox(imgEl, "تعذر عرض الصورة");
 }
 function openPhotoPreview(url, title) {
@@ -3606,7 +3636,7 @@ async function loadCoachClientDetails() {
   let mHtml = "";
   for (const m of regularMeasRows) {
     const fUrl = await getSignedPhotoUrl(m.photo_url), bUrl = await getSignedPhotoUrl(m.photo_back_url), sUrl = await getSignedPhotoUrl(m.photo_side_url);
-    const slot = (url, rawPath, col, lbl) => '<div class="photo-slot">' + (url ? '<img src="' + esc(url) + '" data-rawpath="' + esc(rawPath || "") + '" data-previewtitle="' + esc(lbl) + '" class="js-meas-img">' : '<div style="height:115px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">لا توجد</div>') + '<span>' + esc(lbl) + '</span>' + (rawPath ? '<div class="photo-actions"><button type="button" class="photo-act-btn del js-del-photo" data-measid="' + esc(m.id) + '" data-col="' + esc(col) + '" data-rawpath="' + esc(rawPath) + '" data-coach="1">🗑️ حذف</button></div>' : '') + '</div>';
+    const slot = (url, rawPath, col, lbl) => '<div class="photo-slot">' + (url ? '<img src="' + esc(url) + '" data-rawpath="' + esc(rawPath || "") + '" data-previewtitle="' + esc(lbl) + '" class="js-meas-img" loading="lazy">' : (rawPath ? '<div style="height:115px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--gold);font-size:11px;padding:6px;line-height:1.4">⚠️ تم حفظ الصورة<br>تعذر عرضها</div>' : '<div style="height:115px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">لا توجد</div>')) + '<span>' + esc(lbl) + '</span>' + (rawPath ? '<div class="photo-actions"><button type="button" class="photo-act-btn del js-del-photo" data-measid="' + esc(m.id) + '" data-col="' + esc(col) + '" data-rawpath="' + esc(rawPath) + '" data-coach="1">🗑️ حذف</button></div>' : '') + '</div>';
     mHtml += '<div class="card" style="padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between"><strong>' + esc(m.weight_kg) + ' kg | دهون ' + esc(m.body_fat_pct || "--") + '% | خصر ' + esc(m.waist_cm || "--") + 'cm</strong><span style="font-size:11px;color:var(--muted)">' + esc(m.measured_at) + '</span></div><div class="photo-3-grid">' + slot(fUrl, m.photo_url, "photo_url", "الأمام") + slot(bUrl, m.photo_back_url, "photo_back_url", "الخلف") + slot(sUrl, m.photo_side_url, "photo_side_url", "الجنب") + '</div></div>';
   }
   document.getElementById("cm-measurements-list").innerHTML = mHtml || '<div class="empty-state">لا توجد قياسات</div>';
@@ -3796,6 +3826,7 @@ function trNav(tab) {
   document.getElementById(map[tab] || "view-tr-home").classList.remove("hidden");
   for (const b of document.querySelectorAll("#nav-trainee .nav-item")) b.classList.toggle("active", b.getAttribute("data-tab") === tab);
   for (const b of document.querySelectorAll("#rail-links .rail-item")) b.classList.toggle("active", b.getAttribute("data-tab") === tab);
+  updateWaFab();
 }
 
 async function loadTraineeAll() {
@@ -3903,6 +3934,8 @@ async function loadTraineeAll() {
   document.getElementById("tr-home-nut-status").textContent = nuts.length ? ("أتممت " + nutDone + " من " + nuts.length + " وجبات اليوم") : "لم تُضف خطة غذائية بعد.";
   document.getElementById("tr-nutrition-macros-bar").innerHTML = '<div class="kpi-card"><div class="kpi-val" style="font-size:16px">' + sumP + 'g</div><div class="kpi-lbl">بروتين</div></div><div class="kpi-card"><div class="kpi-val" style="font-size:16px">' + sumC + 'g</div><div class="kpi-lbl">كارب</div></div><div class="kpi-card"><div class="kpi-val" style="font-size:16px">' + sumF + 'g</div><div class="kpi-lbl">دهون</div></div>';
   document.getElementById("tr-nutrition-list").innerHTML = nHtml || '<div class="empty-state">لا توجد وجبات حالياً.</div>';
+  window.__lastTrNuts = nuts;
+  if (typeof updateMacrosDonut === "function") updateMacrosDonut(nuts);
   document.getElementById("tr-supps-count").textContent = supps.length;
   document.getElementById("tr-supps-list").innerHTML = supps.map(s => {
     const parsed = parseSuppItem(s), done = !!s.is_completed;
@@ -3928,7 +3961,7 @@ async function loadTraineeAll() {
   let mHtml = "";
   for (const m of meas) {
     const fUrl = await getSignedPhotoUrl(m.photo_url), bUrl = await getSignedPhotoUrl(m.photo_back_url), sUrl = await getSignedPhotoUrl(m.photo_side_url);
-    const slot = (url, rawPath, col, lbl) => '<div class="photo-slot">' + (url ? '<img src="' + esc(url) + '" data-rawpath="' + esc(rawPath || "") + '" data-previewtitle="' + esc(lbl) + '" class="js-meas-img">' : '<div style="height:115px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">--</div>') + '<span>' + esc(lbl) + '</span><div class="photo-actions">' + (rawPath ? '<button type="button" class="photo-act-btn js-rep-photo" data-measid="' + esc(m.id) + '" data-col="' + esc(col) + '" data-rawpath="' + esc(rawPath) + '">🔄 استبدال</button><button type="button" class="photo-act-btn del js-del-photo" data-measid="' + esc(m.id) + '" data-col="' + esc(col) + '" data-rawpath="' + esc(rawPath) + '" data-coach="0">🗑️ حذف</button>' : '<button type="button" class="photo-act-btn js-rep-photo" data-measid="' + esc(m.id) + '" data-col="' + esc(col) + '" data-rawpath="">➕ إضافة</button>') + '</div></div>';
+    const slot = (url, rawPath, col, lbl) => '<div class="photo-slot">' + (url ? '<img src="' + esc(url) + '" data-rawpath="' + esc(rawPath || "") + '" data-previewtitle="' + esc(lbl) + '" class="js-meas-img" loading="lazy">' : (rawPath ? '<div style="height:115px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--gold);font-size:11px;padding:6px;line-height:1.4">⚠️ تم حفظ الصورة<br>تعذر عرضها</div>' : '<div style="height:115px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">--</div>')) + '<span>' + esc(lbl) + '</span><div class="photo-actions">' + (rawPath ? '<button type="button" class="photo-act-btn js-rep-photo" data-measid="' + esc(m.id) + '" data-col="' + esc(col) + '" data-rawpath="' + esc(rawPath) + '">🔄 استبدال</button><button type="button" class="photo-act-btn del js-del-photo" data-measid="' + esc(m.id) + '" data-col="' + esc(col) + '" data-rawpath="' + esc(rawPath) + '" data-coach="0">🗑️ حذف</button>' : '<button type="button" class="photo-act-btn js-rep-photo" data-measid="' + esc(m.id) + '" data-col="' + esc(col) + '" data-rawpath="">➕ إضافة</button>') + '</div></div>';
     mHtml += '<div class="card" style="padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between"><strong>' + esc(m.weight_kg) + ' kg | دهون ' + esc(m.body_fat_pct || "--") + '% | خصر ' + esc(m.waist_cm || "--") + 'cm</strong><span style="font-size:11px;color:var(--muted)">' + esc(m.measured_at) + '</span></div>' + (m.notes ? '<div style="font-size:11px;color:var(--muted);margin-top:4px">' + esc(m.notes) + '</div>' : '') + '<div class="photo-3-grid">' + slot(fUrl, m.photo_url, "photo_url", "الأمام") + slot(bUrl, m.photo_back_url, "photo_back_url", "الخلف") + slot(sUrl, m.photo_side_url, "photo_side_url", "الجنب") + '</div></div>';
   }
   document.getElementById("tr-measurements-list").innerHTML = mHtml || '<div class="empty-state">لا توجد قياسات مسجلة.</div>';
@@ -4437,6 +4470,213 @@ function updateTraineeTodayDateAndRing() {
     new MutationObserver(updateTraineeTodayDateAndRing).observe(pctTarget, { childList: true, characterData: true, subtree: true });
   }
   updateTraineeTodayDateAndRing();
+})();
+
+
+/* ==================== PHASE 2 (REST TIMER & LIVE MACROS DONUT) ==================== */
+function updateMacrosDonut(nuts) {
+  const list = Array.isArray(nuts) ? nuts : (window.__lastTrNuts || []);
+  let totalCal = 0, totalP = 0, totalC = 0, totalF = 0;
+  let doneCal = 0, doneP = 0, doneC = 0, doneF = 0;
+  for (const n of list) {
+    const cal = Number(n.calories || 0);
+    const pr = Number(n.protein_g || 0);
+    const cr = Number(n.carbs_g || 0);
+    const ft = Number(n.fats_g || 0);
+    totalCal += cal; totalP += pr; totalC += cr; totalF += ft;
+    if (n.is_completed) {
+      doneCal += cal; doneP += pr; doneC += cr; doneF += ft;
+    }
+  }
+  // If no explicit calories sum, estimate from macros (4/4/9)
+  const totalMacroCal = (totalP * 4) + (totalC * 4) + (totalF * 9);
+  const doneMacroCal = (doneP * 4) + (doneC * 4) + (doneF * 9);
+  const denom = Math.max(1, totalMacroCal);
+  const C = 289.03; // 2 * PI * 46
+
+  const lenP = Math.max(0, ((doneP * 4) / denom) * C);
+  const lenC = Math.max(0, ((doneC * 4) / denom) * C);
+  const lenF = Math.max(0, ((doneF * 9) / denom) * C);
+
+  const setSeg = (id, len, offset) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.style.transition = "stroke-dasharray 0.35s ease, stroke-dashoffset 0.35s ease";
+    el.setAttribute("stroke-dasharray", len.toFixed(2) + " " + C.toFixed(2));
+    el.setAttribute("stroke-dashoffset", (-offset).toFixed(2));
+  };
+  setSeg("donut-seg-p", lenP, 0);
+  setSeg("donut-seg-c", lenC, lenP);
+  setSeg("donut-seg-f", lenF, lenP + lenC);
+
+  const setTxt = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = val; };
+  const pct = (a, b) => b > 0 ? Math.min(100, Math.round((a / b) * 100)) : 0;
+
+  setTxt("donut-kcal", String(Math.round(doneCal)));
+  setTxt("donut-kcal-sub", totalCal > 0 ? ("من " + Math.round(totalCal) + " kcal") : "kcal");
+  setTxt("donut-p-g", Math.round(doneP) + " / " + Math.round(totalP) + "g");
+  setTxt("donut-p-pct", pct(doneP, totalP) + "%");
+  setTxt("donut-c-g", Math.round(doneC) + " / " + Math.round(totalC) + "g");
+  setTxt("donut-c-pct", pct(doneC, totalC) + "%");
+  setTxt("donut-f-g", Math.round(doneF) + " / " + Math.round(totalF) + "g");
+  setTxt("donut-f-pct", pct(doneF, totalF) + "%");
+}
+
+(function initPhase2RestTimer() {
+  const displayEl = document.getElementById("rt-display");
+  const ringEl = document.getElementById("rt-ring-fg");
+  const badgeEl = document.getElementById("rt-status-badge");
+  const toggleBtn = document.getElementById("btn-rt-toggle");
+  const resetBtn = document.getElementById("btn-rt-reset");
+  const presetsEl = document.getElementById("rt-presets");
+  if (!displayEl || !toggleBtn || !resetBtn) return;
+
+  const CIRC = 219.91; // 2 * PI * 35
+  const STORE_KEY = "filtar_rest_timer_v1";
+  let rtTotal = 90;
+  let rtRemaining = 90;
+  let rtEndAt = 0;
+  let rtTimer = null;
+  let rtRunning = false;
+
+  function fmt(sec) {
+    const s = Math.max(0, Math.ceil(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+  }
+
+  function render() {
+    displayEl.textContent = fmt(rtRemaining);
+    if (ringEl) {
+      const ratio = rtTotal > 0 ? Math.max(0, Math.min(1, rtRemaining / rtTotal)) : 0;
+      ringEl.style.strokeDashoffset = String(CIRC * (1 - ratio));
+    }
+    if (toggleBtn) {
+      if (rtRunning) toggleBtn.textContent = "⏸ إيقاف";
+      else if (rtRemaining > 0 && rtRemaining < rtTotal) toggleBtn.textContent = "▶ استكمال";
+      else toggleBtn.textContent = "▶ ابدأ";
+    }
+  }
+
+  function setStatus(txt) {
+    if (badgeEl) badgeEl.textContent = txt;
+  }
+
+  function saveState() {
+    try {
+      if (rtRunning && rtEndAt > Date.now()) {
+        localStorage.setItem(STORE_KEY, JSON.stringify({ total: rtTotal, endAt: rtEndAt }));
+      } else {
+        localStorage.removeItem(STORE_KEY);
+      }
+    } catch (_) {}
+  }
+
+  function stopInterval() {
+    if (rtTimer) { clearInterval(rtTimer); rtTimer = null; }
+  }
+
+  function finishTimer() {
+    stopInterval();
+    rtRunning = false;
+    rtRemaining = 0;
+    rtEndAt = 0;
+    saveState();
+    render();
+    setStatus("انتهت! ✅");
+    try { if (typeof playNotifSound === "function") playNotifSound(); } catch (_) {}
+    try { if (navigator.vibrate) navigator.vibrate([180, 90, 180]); } catch (_) {}
+    try { if (typeof toast === "function") toast("⏱️ انتهت فترة الراحة! جاهز للمجموعة التالية", "ok"); } catch (_) {}
+  }
+
+  function tick() {
+    if (!rtRunning) return;
+    const left = (rtEndAt - Date.now()) / 1000;
+    if (left <= 0) {
+      finishTimer();
+      return;
+    }
+    rtRemaining = Math.ceil(left);
+    render();
+  }
+
+  function startTimer() {
+    if (rtRemaining <= 0) rtRemaining = rtTotal;
+    rtRunning = true;
+    rtEndAt = Date.now() + rtRemaining * 1000;
+    saveState();
+    setStatus("جاري العد...");
+    stopInterval();
+    rtTimer = setInterval(tick, 200);
+    render();
+  }
+
+  function pauseTimer() {
+    if (!rtRunning) return;
+    const left = (rtEndAt - Date.now()) / 1000;
+    rtRemaining = Math.max(0, Math.ceil(left));
+    rtRunning = false;
+    rtEndAt = 0;
+    stopInterval();
+    saveState();
+    setStatus("متوقف مؤقتاً");
+    render();
+  }
+
+  function resetTimer(newTotal) {
+    stopInterval();
+    rtRunning = false;
+    rtEndAt = 0;
+    if (typeof newTotal === "number" && newTotal > 0) rtTotal = newTotal;
+    rtRemaining = rtTotal;
+    saveState();
+    setStatus("جاهز");
+    render();
+  }
+
+  toggleBtn.addEventListener("click", () => {
+    if (rtRunning) pauseTimer();
+    else startTimer();
+  });
+
+  resetBtn.addEventListener("click", () => resetTimer());
+
+  if (presetsEl) {
+    presetsEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-rt]");
+      if (!btn) return;
+      const secs = Number(btn.getAttribute("data-rt")) || 90;
+      for (const b of presetsEl.querySelectorAll(".rt-preset-btn")) {
+        b.classList.toggle("active", b === btn);
+      }
+      resetTimer(secs);
+    });
+  }
+
+  // Restore running timer after switching apps or returning to tab
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if (saved && saved.endAt && saved.total) {
+      const left = (saved.endAt - Date.now()) / 1000;
+      rtTotal = Number(saved.total) || 90;
+      if (left > 0) {
+        rtEndAt = saved.endAt;
+        rtRemaining = Math.ceil(left);
+        rtRunning = true;
+        setStatus("جاري العد...");
+        rtTimer = setInterval(tick, 200);
+      } else {
+        localStorage.removeItem(STORE_KEY);
+      }
+    }
+  } catch (_) {}
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && rtRunning) tick();
+  });
+
+  render();
 })();
 
 </script>
