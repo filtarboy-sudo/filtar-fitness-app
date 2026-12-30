@@ -274,20 +274,49 @@ body.light-mode .row-item { background: #fbf9f4; }
 }
 
 .notif-item {
-  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
-  padding: 13px 14px; border-radius: 14px;
-  background: rgba(255,255,255,0.025); border: 1px solid var(--border);
-  margin-bottom: 9px; cursor: pointer; transition: border-color 0.18s, background 0.18s;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  padding: 14px 14px; border-radius: 16px;
+  background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+  margin-bottom: 10px; cursor: pointer;
+  transition: border-color 0.18s, background 0.18s, transform 0.12s;
 }
-.notif-item:hover { border-color: var(--gold); }
+.notif-item:hover { border-color: var(--gold); background: rgba(255,255,255,0.05); }
+.notif-item:active { transform: scale(0.99); }
 .notif-item.unread {
-  background: rgba(213, 173, 99, 0.11);
-  border-color: var(--border-strong);
-  border-inline-start: 4px solid var(--gold);
+  background: linear-gradient(135deg, rgba(213, 173, 99, 0.14), rgba(213, 173, 99, 0.04));
+  border-color: rgba(229, 194, 122, 0.42);
+  border-inline-start: 4px solid var(--gold-bright);
 }
-body.light-mode .notif-item { background: #faf7f0; }
-body.light-mode .notif-item.unread { background: #fff6e0; }
-.notif-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold-bright); flex-shrink: 0; margin-top: 6px; }
+body.light-mode .notif-item { background: #faf7f0; border-color: rgba(180,140,60,0.18); }
+body.light-mode .notif-item.unread { background: #fff5db; border-color: rgba(180,140,60,0.45); }
+.notif-ico {
+  width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 18px;
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+}
+.notif-item.unread .notif-ico {
+  background: rgba(213,173,99,0.18); border-color: rgba(229,194,122,0.4);
+}
+body.light-mode .notif-ico { background: #f1ead8; border-color: rgba(180,140,60,0.2); }
+.notif-meta {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-top: 6px; font-size: 11px; color: var(--muted);
+}
+.notif-cat-pill {
+  display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+  font-size: 10.5px; font-weight: 700; color: var(--text);
+}
+body.light-mode .notif-cat-pill { background: #efe6d0; border-color: rgba(180,140,60,0.2); color: #3a2e16; }
+.notif-open-hint {
+  margin-inline-start: auto; font-size: 11px; font-weight: 800; color: var(--gold-bright);
+  opacity: 0.9;
+}
+.notif-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--gold-bright); flex-shrink: 0; margin-top: 6px;
+  box-shadow: 0 0 8px rgba(229, 194, 122, 0.75);
+}
 
 .switch-row {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -1883,9 +1912,34 @@ body.light-mode #view-auth .card {
 
 /* ==================== 7-DAY TRIAL SOFT PAYWALL & GEMINI COACH ASSISTANT ==================== */
 .trial-paywall-card {
-  border: 1px solid rgba(229, 194, 122, 0.36) !important;
-  background: radial-gradient(360px 180px at 50% 0%, rgba(212,171,90,0.18), transparent 70%), #14141a !important;
-  text-align: center; padding: 24px 18px !important; border-radius: 24px !important;
+  border: 1px solid rgba(229, 194, 122, 0.42) !important;
+  background: radial-gradient(420px 220px at 50% 0%, rgba(212,171,90,0.22), transparent 70%), #14141a !important;
+  text-align: center; padding: 26px 20px !important; border-radius: 24px !important;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+}
+body.light-mode .trial-paywall-card {
+  background: radial-gradient(420px 220px at 50% 0%, rgba(212,171,90,0.18), transparent 70%), #fffaf0 !important;
+  border-color: rgba(180,140,60,0.42) !important;
+}
+.tpw-benefits {
+  text-align: start; display: grid; gap: 8px;
+  margin: 14px auto 16px; max-width: 360px;
+  padding: 12px 14px; border-radius: 16px;
+  background: rgba(255,255,255,0.035); border: 1px solid rgba(229,194,122,0.18);
+}
+body.light-mode .tpw-benefits {
+  background: rgba(212,171,90,0.08); border-color: rgba(180,140,60,0.24);
+}
+.tpw-benefit-row {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12.5px; font-weight: 700; color: var(--text); line-height: 1.5;
+}
+.tpw-safe-note {
+  font-size: 11.5px; color: var(--muted); line-height: 1.65;
+  margin: 0 0 14px;
+}
+.tpw-actions {
+  display: flex; flex-direction: column; gap: 8px; max-width: 360px; margin: 0 auto;
 }
 .ai-reply-box {
   width: 100%; min-height: 110px; margin-top: 8px;
@@ -3520,15 +3574,39 @@ function renderNotificationsList() {
   }
 
   const catIcon = { workout: "🏋️", nutrition: "🥗", progress: "📸", inbody: "🧬", message: "💬", general: "🔔" };
+  const catLabel = { workout: "التمارين", nutrition: "التغذية", progress: "القياسات", inbody: "InBody", message: "رسالة", general: "تنبيه" };
+  const formatNotifAgo = (iso) => {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso).slice(0, 16).replace("T", " ");
+    const diffSec = Math.floor((Date.now() - d.getTime()) / 1000);
+    if (diffSec < 60) return "الآن";
+    if (diffSec < 3600) return "منذ " + Math.floor(diffSec / 60) + " د";
+    if (diffSec < 86400) return "منذ " + Math.floor(diffSec / 3600) + " س";
+    if (diffSec < 172800) return "أمس";
+    return String(iso).slice(0, 16).replace("T", " ");
+  };
   listEl.innerHTML = items.map(n => {
-    const ico = catIcon[n.category] || "🔔";
-    const ts = String(n.created_at || "").slice(0, 16).replace("T", " ");
-    return '<div class="notif-item' + (!n.is_read ? " unread" : "") + '" data-nid="' + esc(n.id) + '" data-nview="' + esc(n.target_view || "") + '" data-ntid="' + esc(n.target_id || "") + '">' +
-      '<div style="flex:1"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><strong>' + ico + ' ' + esc(n.title) + '</strong>' +
-      (!n.is_read ? '<span class="badge badge-gold">جديد</span>' : '') + '</div>' +
-      (n.body ? '<div style="font-size:12.5px;color:var(--muted);margin-top:3px">' + esc(n.body) + '</div>' : '') +
-      '<div style="font-size:10.5px;color:var(--muted);margin-top:4px">' + esc(ts) + '</div></div>' +
-      (!n.is_read ? '<span class="notif-dot"></span>' : '') + '</div>';
+    const cat = n.category || "general";
+    const ico = catIcon[cat] || "🔔";
+    const lbl = catLabel[cat] || "تنبيه";
+    const ts = formatNotifAgo(n.created_at);
+    return '<div class="notif-item' + (!n.is_read ? " unread" : "") + '" role="button" tabindex="0" data-nid="' + esc(n.id) + '" data-nview="' + esc(n.target_view || "") + '" data-ntid="' + esc(n.target_id || "") + '" data-ncat="' + esc(cat) + '">' +
+      '<span class="notif-ico" aria-hidden="true">' + ico + '</span>' +
+      '<div style="flex:1;min-width:0">' +
+        '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
+          '<strong style="font-size:13.5px;line-height:1.4">' + esc(n.title) + '</strong>' +
+          (!n.is_read ? '<span class="badge badge-gold" style="font-size:10px;padding:2px 7px">جديد</span>' : '') +
+        '</div>' +
+        (n.body ? '<div style="font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.55">' + esc(n.body) + '</div>' : '') +
+        '<div class="notif-meta">' +
+          '<span class="notif-cat-pill">' + esc(lbl) + '</span>' +
+          '<span dir="ltr">' + esc(ts) + '</span>' +
+          '<span class="notif-open-hint">‹ فتح</span>' +
+        '</div>' +
+      '</div>' +
+      (!n.is_read ? '<span class="notif-dot" title="غير مقروء"></span>' : '') +
+    '</div>';
   }).join("");
 }
 
@@ -3561,14 +3639,23 @@ async function markAllNotifsRead() {
   toast("تم تحديد جميع الإشعارات كمقروءة", "ok");
 }
 
-function handleNotifDeepLink(targetView, targetId) {
+function handleNotifDeepLink(targetView, targetId, category) {
   if (!currentClient) return;
+  const cat = String(category || "").toLowerCase();
+  let view = String(targetView || "").toLowerCase();
+  if (!view || view === "home") {
+    if (cat === "workout") view = currentClient.role === "coach" ? "workout" : "workouts";
+    else if (cat === "nutrition") view = "nutrition";
+    else if (cat === "progress" || cat === "inbody") view = "progress";
+    else if (cat === "message") view = "chat";
+  }
   if (currentClient.role === "coach") {
+    const coachTab = view === "workouts" ? "workout" : view;
     if (targetId && coachClients.some(c => String(c.id) === String(targetId))) {
       openCoachClient(targetId).then(() => {
-        if (targetView === "progress" || targetView === "chat" || targetView === "workout" || targetView === "nutrition") {
-          const btn = document.querySelector('[data-cmtab="' + targetView + '"]');
-          if (btn) switchCmTab(targetView, btn);
+        if (coachTab === "progress" || coachTab === "chat" || coachTab === "workout" || coachTab === "nutrition") {
+          const btn = document.querySelector('[data-cmtab="' + coachTab + '"]');
+          if (btn) switchCmTab(coachTab, btn);
         }
       });
       return;
@@ -3576,8 +3663,9 @@ function handleNotifDeepLink(targetView, targetId) {
     coachNav("home");
     return;
   }
+  const traineeView = view === "workout" ? "workouts" : view;
   const allowed = ["home", "workouts", "nutrition", "progress", "chat"];
-  trNav(allowed.includes(targetView) ? targetView : "home");
+  trNav(allowed.includes(traineeView) ? traineeView : "home");
 }
 
 function subscribeRealtimeNotifications() {
@@ -5391,7 +5479,7 @@ document.getElementById("btn-forgot-pass")?.addEventListener("click", () => {
 
   document.addEventListener("click", (e) => {
     const nFilter = e.target.closest("[data-nfilter]"); if (nFilter) { notifFilter = nFilter.getAttribute("data-nfilter"); renderNotificationsList(); return; }
-    const nItem = e.target.closest(".notif-item"); if (nItem) { markNotifRead(nItem.getAttribute("data-nid")); handleNotifDeepLink(nItem.getAttribute("data-nview"), nItem.getAttribute("data-ntid")); return; }
+    const nItem = e.target.closest(".notif-item"); if (nItem) { markNotifRead(nItem.getAttribute("data-nid")); handleNotifDeepLink(nItem.getAttribute("data-nview"), nItem.getAttribute("data-ntid"), nItem.getAttribute("data-ncat")); return; }
     const delTpl = e.target.closest("[data-del-tpl]"); if (delTpl) { userPrefs.coach_templates.splice(Number(delTpl.getAttribute("data-del-tpl")), 1); renderCoachTemplatesList(); renderCoachQuickRepliesBar(); saveUserSettings(); return; }
     const useTpl = e.target.closest("[data-use-tpl]"); if (useTpl) { const txt = (userPrefs.coach_templates || [])[Number(useTpl.getAttribute("data-use-tpl"))] || ""; document.getElementById("cm-chat-input").value = txt; return; }
     const restDayBtn = e.target.closest("[data-restday]"); if (restDayBtn) { const d = restDayBtn.getAttribute("data-restday"); const set = new Set(userPrefs.trainee_rest_days || []); if (set.has(d)) set.delete(d); else set.add(d); userPrefs.trainee_rest_days = Array.from(set); renderTraineeRestChips(); return; }
@@ -6915,11 +7003,25 @@ function applySoftTrialPaywall(expired, endDate) {
       if (!pw) {
         pw = document.createElement("div");
         pw.className = "card trial-paywall-card js-trial-paywall";
+        const tName = (currentClient && currentClient.full_name) ? currentClient.full_name : "متدرب";
+        const endTxt = endDate ? (" (انتهت في " + endDate + ")") : "";
+        const waMsg = "مرحباً كابتن محمد، أنا " + tName + " — انتهت فترتي التجريبية في FILTAR FITNESS" + endTxt + " وأرغب في تجديد/تفعيل الاشتراك.";
         pw.innerHTML =
-          '<div style="font-size:34px;line-height:1;margin-bottom:8px">🔒</div>' +
-          '<div style="font-size:16px;font-weight:900;color:var(--gold-bright)">انتهت الفترة التجريبية المجانية (7 أيام)</div>' +
-          '<p style="font-size:12.5px;color:var(--muted);line-height:1.7;margin:8px 0 14px">جميع بياناتك وصورك وقياساتك محفوظة بأمان ولم يُحذف أي شيء. للاستمرار في خطط التمارين والتغذية، جدّد اشتراكك الآن مع الكابتن.</p>' +
-          '<a class="btn" href="' + esc(getWaUrl("مرحباً كابتن محمد، انتهت فترتي التجريبية في FILTAR FITNESS وأرغب في تفعيل الاشتراك.")) + '" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none">💬 تفعيل الاشتراك عبر واتساب</a>';
+          '<span class="badge badge-gold" style="margin-bottom:10px;font-size:11.5px;padding:5px 12px">⏳ انتهت التجربة المجانية (7 أيام)</span>' +
+          '<div style="font-size:18px;font-weight:900;color:var(--gold-bright);margin-top:6px">جدّد اشتراكك وواصل تقدّمك 💪</div>' +
+          (endDate ? '<div style="font-size:11.5px;color:var(--muted);margin-top:4px">تاريخ نهاية التجربة: <span dir="ltr">' + esc(endDate) + '</span></div>' : '') +
+          '<div class="tpw-benefits">' +
+            '<div class="tpw-benefit-row"><span>🏋️</span><span>خطط تمارين مخصصة ومحدّثة أسبوعياً</span></div>' +
+            '<div class="tpw-benefit-row"><span>🥗</span><span>جدول تغذية وحساب سعرات وماكروز يومية</span></div>' +
+            '<div class="tpw-benefit-row"><span>📊</span><span>متابعة القياسات وصور التطور وInBody</span></div>' +
+            '<div class="tpw-benefit-row"><span>💬</span><span>متابعة مباشرة مع الكابتن داخل التطبيق</span></div>' +
+          '</div>' +
+          '<p class="tpw-safe-note">🔒 جميع بياناتك وصورك وقياساتك محفوظة بأمان ولم يُحذف أي شيء.</p>' +
+          '<div class="tpw-actions">' +
+            '<a class="btn" href="' + esc(getWaUrl(waMsg)) + '" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none">💬 تجديد الاشتراك عبر واتساب</a>' +
+            '<button type="button" class="btn btn-outline btn-sm js-tpw-chat-btn">مراسلة الكابتن داخل التطبيق</button>' +
+          '</div>';
+        pw.querySelector(".js-tpw-chat-btn")?.addEventListener("click", () => { if (typeof trNav === "function") trNav("chat"); });
         sec.prepend(pw);
       }
       // Hide sibling cards inside paid tabs without deleting anything
@@ -7036,7 +7138,12 @@ function openCoachTrialModal() {
       trial_coach_d5_sent: false,
       trial_trainee_d6_sent: false
     }).eq("id", selectedClient.id);
-    if (upd.error) { toast("تعذر التمديد: " + upd.error.message, "err"); return; }
+    if (upd.error) {
+      const m = String(upd.error.message || "");
+      const hint = m.includes("trial_") ? " — نفّذ أمر إضافة أعمدة التجربة المجانية في Supabase SQL Editor" : "";
+      toast("تعذر التمديد: " + m + hint, "err");
+      return;
+    }
     selectedClient.trial_ends_at = newEnd;
     selectedClient.trial_extended_count = newCount;
     toast("تم تمديد التجربة +" + days + " أيام بنجاح ✅", "ok");
