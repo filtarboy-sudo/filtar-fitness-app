@@ -2864,7 +2864,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   width: 0%;
   height: 100%;
   background: linear-gradient(90deg, #b88b3a, #f6df9e);
-  animation: v9Progress 2.9s linear forwards;
+  animation: v9Progress 6.0s linear forwards;
 }
 .v9-intro-skip {
   position: absolute;
@@ -3103,6 +3103,155 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   .v11-reveal { opacity: 1 !important; transform: none !important; }
 }
+</style>
+
+
+<style id="v12-muscle-map-css">
+.v12-mmap-card {
+  margin: 10px 0 12px;
+  padding: 14px;
+  background: linear-gradient(160deg, #141418 0%, #0d0d10 100%);
+  border: 1px solid rgba(229,194,122,0.28);
+  border-radius: 16px;
+}
+.v12-mmap-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.v12-mmap-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #e5c27a;
+}
+.v12-mmap-toggle {
+  display: inline-flex;
+  background: #0a0a0c;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 9px;
+  padding: 2px;
+  gap: 2px;
+}
+.v12-mmap-toggle button {
+  border: 0;
+  background: transparent;
+  color: #b7b7c2;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  min-height: 32px;
+}
+.v12-mmap-toggle button.active {
+  background: linear-gradient(135deg, #e5c27a, #b88b3a);
+  color: #101014;
+}
+.v12-mmap-grid {
+  display: grid;
+  grid-template-columns: 165px 1fr;
+  gap: 12px;
+  align-items: center;
+}
+@media (max-width: 480px) {
+  .v12-mmap-grid {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+}
+.v12-mmap-svg-wrap {
+  width: 160px;
+  height: 290px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 45%, rgba(229,194,122,0.08), transparent 72%);
+  border-radius: 14px;
+  padding: 6px;
+}
+.v12-mmap-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.v12-m-zone {
+  fill: #24242c;
+  stroke: #4c4c5a;
+  stroke-width: 1.1;
+  cursor: pointer;
+  transition: fill .18s ease, stroke .18s ease, filter .18s ease;
+}
+.v12-m-zone:hover {
+  fill: rgba(229,194,122,0.45);
+  stroke: #f3d796;
+}
+.v12-m-zone.active {
+  fill: #e5c27a;
+  stroke: #fff3cf;
+  filter: drop-shadow(0 0 6px rgba(229,194,122,0.65));
+}
+.v12-mmap-info {
+  width: 100%;
+  min-width: 0;
+}
+.v12-mmap-selected {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #f4f4f6;
+  margin-bottom: 4px;
+}
+.v12-mmap-selected span {
+  color: #e5c27a;
+  font-size: 12px;
+  font-weight: 600;
+  margin-inline-start: 6px;
+}
+.v12-mmap-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+.v12-mmap-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: #17171d;
+  color: #d6d6de;
+  cursor: pointer;
+}
+.v12-mmap-pill.active {
+  background: rgba(229,194,122,0.2);
+  border-color: #e5c27a;
+  color: #f3d796;
+}
+.v12-mmap-ex-list {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 210px;
+  overflow-y: auto;
+}
+.v12-mmap-ex-item {
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: #16161c;
+  border: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+.v12-mmap-ex-item strong { color: #f4f4f6; }
+.v12-mmap-ex-item small { color: #a9a9b5; font-size: 11px; }
 </style>
 
 </head>
@@ -9958,7 +10107,7 @@ setTimeout(() => { try { loadExercisesLibrary(false); } catch (_) {} }, 800);
 
     ov.classList.remove("v9-hide");
     if (introTimer) clearTimeout(introTimer);
-    introTimer = setTimeout(hideIntro, 3100);
+    introTimer = setTimeout(hideIntro, 6200);
   }
 
   // Expose replay helper for Settings / user trigger
@@ -10381,6 +10530,170 @@ setTimeout(() => { try { loadExercisesLibrary(false); } catch (_) {} }, 800);
   }
   setTimeout(scan, 200);
   document.addEventListener("click", () => setTimeout(scan, 180));
+})();
+</script>
+
+
+<script id="v12-muscle-map-js">
+(function() {
+  const MUSCLES = {
+    chest:      { ar: "الصدر",           en: "Chest",        side: "front", match: ["صدر"] },
+    shoulders:  { ar: "الأكتاف",         en: "Shoulders",    side: "both",  match: ["أكتاف", "اكتاف", "كتف"] },
+    biceps:     { ar: "البايسبس",        en: "Biceps",       side: "front", match: ["بايسبس", "باي"] },
+    forearms:   { ar: "السواعد",         en: "Forearms",     side: "front", match: ["ساعد", "سواعد"] },
+    abs:        { ar: "البطن",           en: "Abs / Core",   side: "front", match: ["بطن"] },
+    quads:      { ar: "الأرجل الأمامية", en: "Quads",        side: "front", match: ["أرجل", "ارجل", "فخذ", "سكوات"] },
+    back:       { ar: "الظهر",           en: "Back / Lats",  side: "back",  match: ["ظهر", "لاتس", "سحب"] },
+    triceps:    { ar: "الترايسبس",       en: "Triceps",      side: "back",  match: ["ترايسبس", "تراي"] },
+    glutes:     { ar: "الأرداف",         en: "Glutes",       side: "back",  match: ["أرداف", "ارداف", "أرجل", "ارجل"] },
+    hamstrings: { ar: "الأرجل الخلفية",  en: "Hamstrings",   side: "back",  match: ["خلفية", "أرجل", "ارجل", "ديدليفت"] },
+    calves:     { ar: "السمانة",         en: "Calves",       side: "back",  match: ["سمانة", "بطة"] }
+  };
+
+  let curSide = "front";
+  let curMuscle = "chest";
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+  function getSeed() {
+    try { return (typeof EXLIB_SEED !== "undefined" && Array.isArray(EXLIB_SEED)) ? EXLIB_SEED : []; } catch (_) { return []; }
+  }
+  function findExercises(mKey) {
+    const info = MUSCLES[mKey];
+    if (!info) return [];
+    return getSeed().filter(ex => {
+      const hay = String((ex.primary_muscle || "") + " " + (ex.name_ar || "") + " " + (ex.name_en || "")).toLowerCase();
+      return info.match.some(tok => hay.includes(tok));
+    }).slice(0, 12);
+  }
+
+  function svgFront() {
+    return '<svg class="v12-mmap-svg" viewBox="0 0 160 290" xmlns="http://www.w3.org/2000/svg" aria-label="خريطة العضلات الأمامية">' +
+      '<!-- Head & neck -->' +
+      '<ellipse cx="80" cy="24" rx="15" ry="18" fill="#1b1b22" stroke="#3a3a46" stroke-width="1"/>' +
+      '<rect x="72" y="40" width="16" height="14" rx="5" fill="#1b1b22" stroke="#3a3a46" stroke-width="1"/>' +
+      '<!-- Shoulders -->' +
+      '<path class="v12-m-zone" data-m="shoulders" d="M52,55 Q36,57 32,76 Q34,86 44,86 L54,70 Z"/>' +
+      '<path class="v12-m-zone" data-m="shoulders" d="M108,55 Q124,57 128,76 Q126,86 116,86 L106,70 Z"/>' +
+      '<!-- Chest (Pecs) -->' +
+      '<path class="v12-m-zone" data-m="chest" d="M54,57 Q68,54 79,62 L79,90 Q64,95 52,85 Q50,70 54,57 Z"/>' +
+      '<path class="v12-m-zone" data-m="chest" d="M106,57 Q92,54 81,62 L81,90 Q96,95 108,85 Q110,70 106,57 Z"/>' +
+      '<!-- Biceps -->' +
+      '<path class="v12-m-zone" data-m="biceps" d="M33,86 Q27,104 30,121 L42,121 Q46,104 44,87 Z"/>' +
+      '<path class="v12-m-zone" data-m="biceps" d="M127,86 Q133,104 130,121 L118,121 Q114,104 116,87 Z"/>' +
+      '<!-- Forearms -->' +
+      '<path class="v12-m-zone" data-m="forearms" d="M29,124 Q23,144 22,163 L31,164 Q36,144 40,124 Z"/>' +
+      '<path class="v12-m-zone" data-m="forearms" d="M131,124 Q137,144 138,163 L129,164 Q124,144 120,124 Z"/>' +
+      '<!-- Abs / Core (6-pack contour) -->' +
+      '<path class="v12-m-zone" data-m="abs" d="M62,95 L79,95 L79,112 L63,112 Z"/>' +
+      '<path class="v12-m-zone" data-m="abs" d="M81,95 L98,95 L97,112 L81,112 Z"/>' +
+      '<path class="v12-m-zone" data-m="abs" d="M63,115 L79,115 L79,132 L64,132 Z"/>' +
+      '<path class="v12-m-zone" data-m="abs" d="M81,115 L97,115 L96,132 L81,132 Z"/>' +
+      '<path class="v12-m-zone" data-m="abs" d="M65,135 L79,135 L79,154 Q71,158 66,150 Z"/>' +
+      '<path class="v12-m-zone" data-m="abs" d="M81,135 L95,135 L94,150 Q89,158 81,154 Z"/>' +
+      '<!-- Pelvis -->' +
+      '<path d="M56,156 Q80,164 104,156 L98,176 Q80,183 62,176 Z" fill="#1b1b22" stroke="#3a3a46" stroke-width="1"/>' +
+      '<!-- Quads -->' +
+      '<path class="v12-m-zone" data-m="quads" d="M56,174 Q48,200 54,226 L70,226 Q76,202 74,179 Z"/>' +
+      '<path class="v12-m-zone" data-m="quads" d="M104,174 Q112,200 106,226 L90,226 Q84,202 86,179 Z"/>' +
+      '<!-- Lower Legs -->' +
+      '<path d="M56,232 Q53,256 58,278 L68,278 Q71,256 69,232 Z" fill="#1b1b22" stroke="#3a3a46" stroke-width="1"/>' +
+      '<path d="M104,232 Q107,256 102,278 L92,278 Q89,256 91,232 Z" fill="#1b1b22" stroke="#3a3a46" stroke-width="1"/>' +
+    '</svg>';
+  }
+
+  function svgBack() {
+    return '<svg class="v12-mmap-svg" viewBox="0 0 160 290" xmlns="http://www.w3.org/2000/svg" aria-label="خريطة العضلات الخلفية">' +
+      '<ellipse cx="80" cy="24" rx="15" ry="18" fill="#1b1b22" stroke="#3a3a46" stroke-width="1"/>' +
+      '<rect x="72" y="40" width="16" height="14" rx="5" fill="#1b1b22" stroke="#3a3a46" stroke-width="1"/>' +
+      '<!-- Shoulders (Rear Delt) -->' +
+      '<path class="v12-m-zone" data-m="shoulders" d="M52,55 Q36,57 32,76 Q34,86 44,86 L54,70 Z"/>' +
+      '<path class="v12-m-zone" data-m="shoulders" d="M108,55 Q124,57 128,76 Q126,86 116,86 L106,70 Z"/>' +
+      '<!-- Upper/Mid Back & Lats -->' +
+      '<path class="v12-m-zone" data-m="back" d="M54,57 Q80,50 106,57 L107,88 Q96,118 81,134 L79,134 Q64,118 53,88 Z"/>' +
+      '<!-- Triceps -->' +
+      '<path class="v12-m-zone" data-m="triceps" d="M33,86 Q27,104 30,121 L42,121 Q46,104 44,87 Z"/>' +
+      '<path class="v12-m-zone" data-m="triceps" d="M127,86 Q133,104 130,121 L118,121 Q114,104 116,87 Z"/>' +
+      '<!-- Forearms -->' +
+      '<path d="M29,124 Q23,144 22,163 L31,164 Q36,144 40,124 Z" fill="#1b1b22" stroke="#3a3a46" stroke-width="1"/>' +
+      '<path d="M131,124 Q137,144 138,163 L129,164 Q124,144 120,124 Z" fill="#1b1b22" stroke="#3a3a46" stroke-width="1"/>' +
+      '<!-- Glutes -->' +
+      '<path class="v12-m-zone" data-m="glutes" d="M54,142 Q67,138 79,144 L79,176 Q62,181 52,168 Q50,152 54,142 Z"/>' +
+      '<path class="v12-m-zone" data-m="glutes" d="M106,142 Q93,138 81,144 L81,176 Q98,181 108,168 Q110,152 106,142 Z"/>' +
+      '<!-- Hamstrings -->' +
+      '<path class="v12-m-zone" data-m="hamstrings" d="M55,178 Q49,204 55,228 L70,228 Q76,204 75,180 Z"/>' +
+      '<path class="v12-m-zone" data-m="hamstrings" d="M105,178 Q111,204 105,228 L90,228 Q84,204 85,180 Z"/>' +
+      '<!-- Calves -->' +
+      '<path class="v12-m-zone" data-m="calves" d="M56,232 Q50,252 57,274 L67,274 Q72,252 69,232 Z"/>' +
+      '<path class="v12-m-zone" data-m="calves" d="M104,232 Q110,252 103,274 L93,274 Q88,252 91,232 Z"/>' +
+    '</svg>';
+  }
+
+  function renderMap() {
+    const card = document.getElementById("v12-mmap-card");
+    if (!card) return;
+    const info = MUSCLES[curMuscle] || MUSCLES.chest;
+    const exList = findExercises(curMuscle);
+    const pills = Object.keys(MUSCLES).filter(k => MUSCLES[k].side === curSide || MUSCLES[k].side === "both")
+      .map(k => '<button type="button" class="v12-mmap-pill' + (k === curMuscle ? ' active' : '') + '" data-v12-mpill="' + k + '">' + esc(MUSCLES[k].ar) + '</button>').join("");
+
+    card.innerHTML =
+      '<div class="v12-mmap-top">' +
+        '<div class="v12-mmap-title">🧬 خريطة العضلات التفاعلية</div>' +
+        '<div class="v12-mmap-toggle">' +
+          '<button type="button" data-v12-side="front" class="' + (curSide === "front" ? "active" : "") + '">الأمام</button>' +
+          '<button type="button" data-v12-side="back" class="' + (curSide === "back" ? "active" : "") + '">الخلف</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="v12-mmap-grid">' +
+        '<div class="v12-mmap-svg-wrap">' + (curSide === "front" ? svgFront() : svgBack()) + '</div>' +
+        '<div class="v12-mmap-info">' +
+          '<div class="v12-mmap-selected">' + esc(info.ar) + ' <span>(' + esc(info.en) + ')</span></div>' +
+          '<div class="v12-mmap-pills">' + pills + '</div>' +
+          '<div class="v12-mmap-ex-list">' +
+            (exList.length ? exList.map(ex =>
+              '<div class="v12-mmap-ex-item"><div><strong>' + esc(ex.name_ar) + '</strong><br><small>' + esc(ex.name_en) + '</small></div>' +
+              '<small style="color:#e5c27a">' + esc(ex.equipment || "") + '</small></div>'
+            ).join("") : '<div style="font-size:12px;color:#8f8f9c;padding:6px 0">لا توجد تمارين مطابقة حاليًا.</div>') +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    card.querySelectorAll('.v12-m-zone[data-m="' + curMuscle + '"]').forEach(z => z.classList.add("active"));
+  }
+
+  function mountIfNeeded() {
+    const anchor = document.getElementById("view-coach-home") || document.querySelector("main");
+    // Mount inside Coach Exercise Library OR Coach Home Dashboard cleanly
+    const grid = document.getElementById("exlib-grid");
+    if (grid && !document.getElementById("v12-mmap-card")) {
+      const card = document.createElement("div");
+      card.id = "v12-mmap-card";
+      card.className = "v12-mmap-card";
+      grid.parentNode.insertBefore(card, grid);
+      renderMap();
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const z = e.target && e.target.closest && e.target.closest(".v12-m-zone[data-m]");
+    if (z) { curMuscle = z.getAttribute("data-m"); renderMap(); return; }
+    const p = e.target && e.target.closest && e.target.closest("[data-v12-mpill]");
+    if (p) { curMuscle = p.getAttribute("data-v12-mpill"); renderMap(); return; }
+    const s = e.target && e.target.closest && e.target.closest("[data-v12-side]");
+    if (s) {
+      curSide = s.getAttribute("data-v12-side");
+      if (MUSCLES[curMuscle] && MUSCLES[curMuscle].side !== curSide && MUSCLES[curMuscle].side !== "both") {
+        curMuscle = curSide === "front" ? "chest" : "back";
+      }
+      renderMap();
+      return;
+    }
+    setTimeout(mountIfNeeded, 120);
+  });
+
+  setInterval(mountIfNeeded, 1200);
 })();
 </script>
 
