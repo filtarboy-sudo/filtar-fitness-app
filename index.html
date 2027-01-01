@@ -3049,6 +3049,41 @@ body::before {
 }
 </style>
 
+
+<style id="v10-1-presets-css">
+.v10-1-preset-box {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 9px;
+  padding-bottom: 9px;
+  border-bottom: 1px dashed rgba(229,194,122,0.22);
+}
+.v10-1-preset-sel {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 38px;
+  font-size: 12.5px !important;
+  padding: 6px 8px !important;
+  background: #0d0d10 !important;
+  border: 1px solid rgba(229,194,122,0.32) !important;
+  border-radius: 9px !important;
+  color: #f4f4f6 !important;
+}
+.v10-1-preset-add {
+  min-height: 38px;
+  padding: 0 12px !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.v10-1-preset-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: #e5c27a;
+  margin-bottom: 4px;
+}
+</style>
+
 </head>
 <body>
 
@@ -9013,7 +9048,7 @@ async function openCoachExerciseEditor(existingEx) {
 async function openExerciseLibraryModal() {
   await loadExercisesLibrary(false);
   const isCoach = !!(currentClient && currentClient.role === "coach");
-  const muscles = ["الكل","صدر","ظهر","أكتاف","بايسبس","ترايسبس","ساعد","أرجل وأرداف","بطن","كابل وأجهزة","أوزان حرة","وزن الجسم","كارديو","إحماء وإطالات","قوة ولياقة انفجارية"];
+  const muscles = ["الكل","صدر","ظهر","أكتاف","بايسبس","ترايسبس","ساعد","أرجل وأرداف","كابل وأجهزة","أوزان حرة","وزن الجسم","قوة ولياقة انفجارية"];
   const stats = getExerciseStatsSummary();
 
   const muscleChipsHtml = muscles.map(m =>
@@ -9074,7 +9109,7 @@ async function openExerciseLibraryModal() {
         '<div class="exlib-thumb" data-excard-open="' + esc(ex.id) + '">' +
           '<span class="exlib-thumb-pill">' + (hasVid ? '🎥 فيديو' : esc(ex.primary_muscle)) + '</span>' +
           '<button type="button" class="exlib-fav-btn' + (isExFav(ex.id) ? ' active' : '') + '" data-excard-fav="' + esc(ex.id) + '" aria-label="المفضلة">' + (isExFav(ex.id) ? '★' : '☆') + '</button>' +
-          (vImg ? '<img src="' + vImg + '" alt="' + esc(ex.name_ar) + '" loading="lazy">' : '<div class="v7-no-img-badge" style="width:100%;height:78px">' + esc(ex.primary_muscle || "تمرين") + '</div>') +
+          (vImg ? '<img src="' + vImg + '" alt="' + esc(ex.name_ar) + '" loading="lazy">' : '<div class="v7-no-img-badge" style="width:auto;min-height:30px;padding:4px 12px;margin:4px 0">' + esc(ex.primary_muscle || "تمرين") + '</div>') +
         '</div>' +
         '<div>' +
           '<div class="exlib-title">' + esc(ex.name_ar) + '</div>' +
@@ -10176,6 +10211,125 @@ setTimeout(() => { try { loadExercisesLibrary(false); } catch (_) {} }, 800);
       }
     }
   }, 1100);
+})();
+</script>
+
+
+<script id="v10-1-presets-js">
+(function() {
+  const SEC_KEY = "filtar_v8_day_sections_v1";
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+  function getSeed() {
+    try { return (typeof EXLIB_SEED !== "undefined" && Array.isArray(EXLIB_SEED)) ? EXLIB_SEED : []; } catch (_) { return []; }
+  }
+  function filterForSection(secId) {
+    const seed = getSeed();
+    return seed.filter(ex => {
+      const m = String(ex.primary_muscle || ex.muscle || "").toLowerCase();
+      const name = String((ex.name_ar || "") + " " + (ex.name_en || "")).toLowerCase();
+      if (secId === "abs") {
+        return m.includes("بطن") || name.includes("كرانش") || name.includes("بلانك") || name.includes("plank") || name.includes("crunch") || name.includes("abs");
+      }
+      if (secId === "cardio") {
+        return m.includes("كارديو") || name.includes("cardio") || name.includes("جري") || name.includes("سير") || name.includes("دراجة") || name.includes("تجديف") || name.includes("نط حبل");
+      }
+      if (secId === "stretch") {
+        return name.includes("إطالة") || name.includes("اطالة") || name.includes("stretch") || name.includes("مرونة");
+      }
+      if (secId === "warmup") {
+        const isWarmupCat = m.includes("إحماء") || m.includes("احماء") || name.includes("إحماء") || name.includes("احماء") || name.includes("warmup") || name.includes("warm-up") || name.includes("mobility") || name.includes("تدوير");
+        const isStretch = name.includes("إطالة") || name.includes("اطالة") || name.includes("stretch");
+        return isWarmupCat && !isStretch;
+      }
+      return false;
+    });
+  }
+
+  function defaultDurFor(secId, ex) {
+    if (ex && ex.default_sets && ex.default_reps) {
+      return ex.default_sets + "×" + ex.default_reps;
+    }
+    if (secId === "cardio") return "15-20 دقيقة";
+    if (secId === "warmup") return "5-10 دقائق";
+    if (secId === "stretch") return "5 دقائق";
+    return "3×15";
+  }
+
+  // Inject ready-exercise picker at the top of each accordion body
+  function injectPickers() {
+    const wrap = document.getElementById("v7-eod-accordions");
+    if (!wrap) return;
+    ["warmup", "cardio", "abs", "stretch"].forEach(secId => {
+      const det = wrap.querySelector('details[data-v8-sec="' + secId + '"]');
+      if (!det) return;
+      const body = det.querySelector(".v7-eod-acc-body");
+      if (!body || body.querySelector(".v10-1-preset-wrap")) return;
+      const list = filterForSection(secId);
+      if (!list.length) return;
+
+      const box = document.createElement("div");
+      box.className = "v10-1-preset-wrap";
+      const opts = list.map((ex, i) => {
+        const label = (ex.name_ar || ex.name_en || "تمرين");
+        return '<option value="' + i + '">' + esc(label) + '</option>';
+      }).join("");
+      box.innerHTML =
+        '<div class="v10-1-preset-lbl">⚡ تمارين جاهزة من المكتبة (' + list.length + '):</div>' +
+        '<div class="v10-1-preset-box">' +
+          '<select class="v10-1-preset-sel" data-v10-sel="' + secId + '" aria-label="اختر تمرينًا جاهزًا">' +
+            '<option value="">اختر تمرينًا جاهزًا...</option>' + opts +
+          '</select>' +
+          '<button type="button" class="btn btn-sm v10-1-preset-add" data-v10-quick-add="' + secId + '">➕ إضافة</button>' +
+        '</div>';
+      box._items = list;
+      body.insertBefore(box, body.firstChild);
+    });
+  }
+
+  // Quick-add selected ready exercise into the V8 section inputs & trigger V8 add button (which also syncs to Supabase!)
+  document.addEventListener("click", (e) => {
+    const btn = e.target && e.target.closest && e.target.closest("[data-v10-quick-add]");
+    if (!btn) return;
+    const secId = btn.getAttribute("data-v10-quick-add");
+    const wrap = document.getElementById("v7-eod-accordions");
+    if (!wrap) return;
+    const pWrap = btn.closest(".v10-1-preset-wrap");
+    const sel = pWrap && pWrap.querySelector('select[data-v10-sel="' + secId + '"]');
+    if (!sel || sel.value === "") {
+      if (typeof showToast === "function") showToast("اختر تمرينًا من القائمة الجاهزة أولًا", "err");
+      return;
+    }
+    const ex = pWrap._items && pWrap._items[parseInt(sel.value, 10)];
+    if (!ex) return;
+
+    const nameEl = wrap.querySelector('[data-v8-in-name="' + secId + '"]');
+    const durEl  = wrap.querySelector('[data-v8-in-dur="' + secId + '"]');
+    const addBtn = wrap.querySelector('[data-v8-add-btn="' + secId + '"]');
+    if (nameEl) nameEl.value = ex.name_ar || ex.name_en || "";
+    if (durEl) durEl.value = defaultDurFor(secId, ex);
+    if (addBtn) addBtn.click(); // Reuses V8 save + V10 Supabase upsert automatically!
+  });
+
+  // Watch accordion re-renders to always keep ready pickers mounted
+  function initV10_1() {
+    injectPickers();
+    const obs = new MutationObserver(() => injectPickers());
+    const attach = () => {
+      const wrap = document.getElementById("v7-eod-accordions");
+      if (wrap) {
+        injectPickers();
+        obs.observe(wrap, { childList: true });
+      }
+    };
+    setTimeout(attach, 250);
+    setTimeout(attach, 900);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initV10_1);
+  else initV10_1();
 })();
 </script>
 
