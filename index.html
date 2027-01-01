@@ -2768,8 +2768,219 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 </style>
 
+
+<style id="v9-visual-luxury-css">
+/* --- V9 Cinematic Intro Overlay --- */
+#v9-intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: radial-gradient(circle at 50% 42%, #1d170b 0%, #09090b 62%, #000 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity .55s cubic-bezier(.22,1,.36,1), visibility .55s ease;
+}
+#v9-intro-overlay.v9-hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#v9-intro-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.34;
+  filter: contrast(1.08) saturate(0.85);
+  pointer-events: none;
+}
+.v9-intro-glow {
+  position: absolute;
+  width: 460px;
+  height: 460px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(229,194,122,0.28) 0%, rgba(184,139,58,0.08) 45%, transparent 72%);
+  filter: blur(28px);
+  animation: v9PulseGlow 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+.v9-intro-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 24px;
+  gap: 14px;
+}
+.v9-intro-mark {
+  width: 78px;
+  height: 78px;
+  border-radius: 22px;
+  border: 1.5px solid rgba(229,194,122,0.55);
+  background: linear-gradient(145deg, #1b1710, #0c0c0f);
+  box-shadow: 0 12px 40px rgba(229,194,122,0.22), inset 0 1px 0 rgba(255,255,255,0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: 900;
+  color: #e5c27a;
+  animation: v9LogoIn .9s cubic-bezier(.16,1,.3,1) both;
+}
+.v9-intro-brand {
+  font-size: clamp(26px, 7vw, 40px);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  background: linear-gradient(110deg, #b88b3a 10%, #f6df9e 48%, #c99d49 85%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: v9Shimmer 2.8s linear infinite, v9LogoIn 1s .12s cubic-bezier(.16,1,.3,1) both;
+}
+.v9-intro-sub {
+  font-size: 13px;
+  color: #d6c8a8;
+  letter-spacing: 0.06em;
+  opacity: 0;
+  animation: v9FadeUp .8s .32s ease forwards;
+}
+.v9-intro-progress {
+  width: 180px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.12);
+  overflow: hidden;
+  margin-top: 6px;
+}
+.v9-intro-progress-bar {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #b88b3a, #f6df9e);
+  animation: v9Progress 2.9s linear forwards;
+}
+.v9-intro-skip {
+  position: absolute;
+  bottom: max(26px, env(safe-area-inset-bottom));
+  z-index: 3;
+  min-height: 42px;
+  padding: 9px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(229,194,122,0.45);
+  background: rgba(16,16,20,0.78);
+  color: #f3d796;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: transform .15s ease, background .18s ease;
+}
+.v9-intro-skip:hover { background: rgba(229,194,122,0.18); }
+.v9-intro-skip:active { transform: scale(0.96); }
+
+/* --- V9 Subtle Ambient Dark-Luxury Background --- */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -15%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(229,194,122,0.065), transparent 38%),
+    radial-gradient(circle at 82% 88%, rgba(184,139,58,0.05), transparent 40%);
+  animation: v9AmbientDrift 18s ease-in-out infinite alternate;
+}
+
+/* --- V9 Micro-interactions & Smooth Card Transitions --- */
+.btn, .nav-item, .drawer-tile, .v7-day-btn, .muscle-chip {
+  transition: transform .14s cubic-bezier(.22,1,.36,1), border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.btn:active, .nav-item:active, .drawer-tile:active, .v7-day-btn:active, .muscle-chip:active {
+  transform: scale(0.965);
+}
+.card:not(.hidden) {
+  animation: v9FadeUp .34s cubic-bezier(.22,1,.36,1);
+}
+.row-item {
+  transition: transform .15s ease, border-color .18s ease, background .18s ease;
+}
+.row-item:hover {
+  border-color: rgba(229,194,122,0.28);
+}
+
+/* --- V9 Golden Celebration Spark Particles --- */
+.v9-spark {
+  position: fixed;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 99998;
+  background: radial-gradient(circle, #fff5cf 0%, #e5c27a 55%, #b88b3a 100%);
+  box-shadow: 0 0 8px rgba(229,194,122,0.8);
+  animation: v9SparkFly .95s cubic-bezier(.16,1,.3,1) forwards;
+}
+
+@keyframes v9LogoIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.94); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes v9FadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes v9Shimmer {
+  from { background-position: 200% center; }
+  to   { background-position: -200% center; }
+}
+@keyframes v9PulseGlow {
+  0%, 100% { transform: scale(0.94); opacity: .72; }
+  50%      { transform: scale(1.06); opacity: 1; }
+}
+@keyframes v9AmbientDrift {
+  0%   { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(2%, -1.5%, 0); }
+}
+@keyframes v9Progress {
+  from { width: 0%; }
+  to   { width: 100%; }
+}
+@keyframes v9SparkFly {
+  0%   { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.25); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before, .v9-intro-glow, .v9-intro-brand, .v9-intro-mark, .v9-intro-sub, .card:not(.hidden) {
+    animation: none !important;
+  }
+  .v9-spark { display: none !important; }
+}
+</style>
+
 </head>
 <body>
+
+<div id="v9-intro-overlay" class="v9-hide" role="dialog" aria-modal="true" aria-label="مقدمة FILTAR FITNESS">
+  <video id="v9-intro-video" muted playsinline loop preload="none" poster="media/intro-poster.jpg"></video>
+  <div class="v9-intro-glow"></div>
+  <div class="v9-intro-content">
+    <div class="v9-intro-mark" aria-hidden="true">F</div>
+    <div class="v9-intro-brand">FILTAR FITNESS</div>
+    <div class="v9-intro-sub">التدريب الاحترافي • الهوية السوداء والذهبية</div>
+    <div class="v9-intro-progress" aria-hidden="true"><div class="v9-intro-progress-bar"></div></div>
+  </div>
+  <button type="button" class="v9-intro-skip" id="v9-intro-skip" aria-label="تخطي المقدمة">تخطي المقدمة ←</button>
+</div>
+
 <div id="net-status-bar" class="hidden">⚠️ لا يوجد اتصال بالإنترنت — قد لا تُحفظ التغييرات حتى يعود الاتصال</div>
 
 <div id="app-watermark" class="hidden"></div>
@@ -9555,6 +9766,100 @@ setTimeout(() => { try { loadExercisesLibrary(false); } catch (_) {} }, 800);
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initV8);
   else initV8();
+})();
+</script>
+
+
+<script id="v9-visual-luxury-js">
+(function() {
+  const INTRO_KEY = "filtar_intro_seen_v1";
+  const prefersReduced = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let introTimer = null;
+
+  function hideIntro() {
+    const ov = document.getElementById("v9-intro-overlay");
+    if (!ov) return;
+    ov.classList.add("v9-hide");
+    try { localStorage.setItem(INTRO_KEY, "1"); } catch (_) {}
+    if (introTimer) { clearTimeout(introTimer); introTimer = null; }
+    const vid = document.getElementById("v9-intro-video");
+    if (vid) { try { vid.pause(); } catch (_) {} }
+  }
+
+  function showIntro(force) {
+    const ov = document.getElementById("v9-intro-overlay");
+    if (!ov) return;
+    if (!force && prefersReduced()) return;
+    try {
+      if (!force && localStorage.getItem(INTRO_KEY) === "1") return;
+    } catch (_) {}
+
+    // Reset progress bar animation if replayed
+    const bar = ov.querySelector(".v9-intro-progress-bar");
+    if (bar) {
+      bar.style.animation = "none";
+      void bar.offsetWidth;
+      bar.style.animation = "";
+    }
+
+    // Lazily attach optional media/intro.mp4 if hosted on GitHub Pages
+    const vid = document.getElementById("v9-intro-video");
+    if (vid && !vid.getAttribute("src")) {
+      vid.onerror = function() { vid.style.display = "none"; };
+      vid.setAttribute("src", "media/intro.mp4");
+      try {
+        const p = vid.play();
+        if (p && typeof p.catch === "function") p.catch(() => { vid.style.display = "none"; });
+      } catch (_) { vid.style.display = "none"; }
+    }
+
+    ov.classList.remove("v9-hide");
+    if (introTimer) clearTimeout(introTimer);
+    introTimer = setTimeout(hideIntro, 3100);
+  }
+
+  // Expose replay helper for Settings / user trigger
+  window.replayFiltarIntro = function() { showIntro(true); };
+
+  // Lightweight golden spark celebration on workout completion
+  window.v9CelebrateGold = function(x, y) {
+    if (prefersReduced()) return;
+    const cx = typeof x === "number" ? x : window.innerWidth / 2;
+    const cy = typeof y === "number" ? y : window.innerHeight * 0.42;
+    const count = 20;
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement("span");
+      el.className = "v9-spark";
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+      const dist = 46 + Math.random() * 78;
+      el.style.left = cx + "px";
+      el.style.top = cy + "px";
+      el.style.setProperty("--dx", (Math.cos(angle) * dist).toFixed(1) + "px");
+      el.style.setProperty("--dy", (Math.sin(angle) * dist - 18).toFixed(1) + "px");
+      document.body.appendChild(el);
+      setTimeout(() => { try { el.remove(); } catch (_) {} }, 1000);
+    }
+  };
+
+  function initV9() {
+    const skip = document.getElementById("v9-intro-skip");
+    if (skip) skip.addEventListener("click", hideIntro);
+
+    // Show cinematic intro once (first visit only)
+    showIntro(false);
+
+    // Celebrate when trainee checks off a workout completion button/checkbox
+    document.addEventListener("change", (e) => {
+      const t = e.target;
+      if (t && t.type === "checkbox" && t.checked) {
+        const rect = t.getBoundingClientRect();
+        if (rect && rect.width) window.v9CelebrateGold(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      }
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initV9);
+  else initV9();
 })();
 </script>
 
