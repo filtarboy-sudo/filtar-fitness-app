@@ -2966,6 +2966,89 @@ body::before {
 }
 </style>
 
+
+<style id="v10-sync-css">
+.v10-sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: #141418;
+  color: #cfcfd8;
+}
+.v10-sync-pill.ok {
+  border-color: rgba(74,222,128,0.4);
+  background: rgba(74,222,128,0.09);
+  color: #86efac;
+}
+.v10-sync-pill.warn {
+  border-color: rgba(251,191,36,0.45);
+  background: rgba(251,191,36,0.09);
+  color: #fde68a;
+}
+#v10-tr-day-sections {
+  margin-top: 14px;
+  background: #121216;
+  border: 1px solid rgba(229,194,122,0.22);
+  border-radius: 14px;
+  padding: 12px;
+}
+.v10-tr-sec-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #e5c27a;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.v10-tr-day-acc {
+  background: #0d0d10;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  margin-bottom: 7px;
+  overflow: hidden;
+}
+.v10-tr-day-acc summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #f4f4f6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.v10-tr-day-acc summary::-webkit-details-marker { display: none; }
+.v10-tr-day-body {
+  padding: 8px 12px 12px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #d6d6de;
+}
+.v10-tr-cat-lbl {
+  color: #e5c27a;
+  font-weight: 800;
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+.v10-tr-item {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #16161b;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+</style>
+
 </head>
 <body>
 
@@ -9860,6 +9943,239 @@ setTimeout(() => { try { loadExercisesLibrary(false); } catch (_) {} }, 800);
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initV9);
   else initV9();
+})();
+</script>
+
+
+<script id="v10-day-sections-sync-js">
+(function() {
+  const SEC_KEY = "filtar_v8_day_sections_v1";
+  const DAYS = ["السبت", "الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
+  let tableReady = true;
+  let lastCoachCid = "";
+  let lastTraineeCid = "";
+  let notesTimer = null;
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+  function loadLocal() {
+    try { return JSON.parse(localStorage.getItem(SEC_KEY) || "{}"); } catch (_) { return {}; }
+  }
+  function saveLocal(data) {
+    try { localStorage.setItem(SEC_KEY, JSON.stringify(data)); } catch (_) {}
+  }
+  function getCoachCid() {
+    return (typeof selectedClient !== "undefined" && selectedClient && selectedClient.id) ? selectedClient.id : "";
+  }
+  function getActiveDay() {
+    const b = document.querySelector("#v7-day-strip .v7-day-btn.active");
+    if (b) return b.getAttribute("data-v7-day") || "السبت";
+    const s = document.getElementById("cw-day");
+    return (s && s.value) || "السبت";
+  }
+
+  function ensureSyncPill() {
+    const wrap = document.getElementById("v7-eod-accordions");
+    if (!wrap || !wrap.parentNode) return null;
+    let pill = document.getElementById("v10-sync-pill");
+    if (!pill) {
+      pill = document.createElement("div");
+      pill.id = "v10-sync-pill";
+      pill.className = "v10-sync-pill no-print";
+      pill.textContent = "⏳ جاري فحص المزامنة...";
+      wrap.parentNode.insertBefore(pill, wrap);
+    }
+    return pill;
+  }
+
+  function setPill(state, text) {
+    const pill = ensureSyncPill();
+    if (!pill) return;
+    pill.className = "v10-sync-pill no-print " + (state || "");
+    pill.textContent = text;
+  }
+
+  function isMissingTableErr(err) {
+    if (!err) return false;
+    const msg = String(err.message || err.details || "").toLowerCase();
+    return err.code === "42P01" || err.code === "PGRST205" || msg.includes("day_sections") && msg.includes("does not exist");
+  }
+
+  // Push one client+day bucket to Supabase day_sections
+  async function upsertDayToCloud(cid, day) {
+    if (!cid || !day || typeof sb === "undefined" || !sb) return;
+    const all = loadLocal();
+    const b = (all[cid] && all[cid][day]) || { warmup: [], cardio: [], abs: [], stretch: [], notes: "" };
+    setPill("", "⏳ جاري الحفظ في السحابة...");
+    try {
+      const payload = {
+        client_id: cid,
+        day_name: day,
+        warmup: Array.isArray(b.warmup) ? b.warmup : [],
+        cardio: Array.isArray(b.cardio) ? b.cardio : [],
+        abs: Array.isArray(b.abs) ? b.abs : [],
+        stretch: Array.isArray(b.stretch) ? b.stretch : [],
+        notes: String(b.notes || ""),
+        updated_at: new Date().toISOString()
+      };
+      const res = await sb.from("day_sections").upsert(payload, { onConflict: "client_id,day_name" });
+      if (res.error) {
+        if (isMissingTableErr(res.error)) {
+          tableReady = false;
+          setPill("warn", "🟡 حفظ محلي فقط — شغّل ملف SQL لإنشاء جدول day_sections");
+        } else {
+          setPill("warn", "⚠️ تعذرت المزامنة: " + (res.error.message || "خطأ"));
+        }
+        return;
+      }
+      tableReady = true;
+      setPill("ok", "🟢 متزامن مع السحابة (Supabase)");
+    } catch (_) {
+      setPill("warn", "⚠️ تعذر الاتصال — محفوظ محليًا");
+    }
+  }
+
+  // Pull all days for a client from Supabase -> merge into localStorage
+  async function pullCoachClientSections(cid) {
+    if (!cid || typeof sb === "undefined" || !sb) return;
+    try {
+      const res = await sb.from("day_sections").select("*").eq("client_id", cid);
+      if (res.error) {
+        if (isMissingTableErr(res.error)) {
+          tableReady = false;
+          setPill("warn", "🟡 حفظ محلي فقط — شغّل ملف SQL لإنشاء جدول day_sections");
+        } else {
+          setPill("warn", "⚠️ خطأ قراءة: " + (res.error.message || ""));
+        }
+        return;
+      }
+      tableReady = true;
+      const rows = res.data || [];
+      const all = loadLocal();
+      if (!all[cid]) all[cid] = {};
+      rows.forEach(r => {
+        if (!r || !r.day_name) return;
+        all[cid][r.day_name] = {
+          warmup: Array.isArray(r.warmup) ? r.warmup : [],
+          cardio: Array.isArray(r.cardio) ? r.cardio : [],
+          abs: Array.isArray(r.abs) ? r.abs : [],
+          stretch: Array.isArray(r.stretch) ? r.stretch : [],
+          notes: String(r.notes || "")
+        };
+      });
+      saveLocal(all);
+      setPill("ok", rows.length ? ("🟢 متزامن مع السحابة (" + rows.length + " يوم)") : "🟢 السحابة جاهزة — أضف أقسام اليوم");
+      // Trigger V8 UI refresh smoothly without touching V8 code
+      const activeBtn = document.querySelector("#v7-day-strip .v7-day-btn.active");
+      if (activeBtn) activeBtn.click();
+    } catch (_) {
+      setPill("warn", "⚠️ تعذر الاتصال — عرض البيانات المحلية");
+    }
+  }
+
+  // Trainee read-only renderer
+  async function loadAndRenderTraineeSections(cid) {
+    if (!cid || typeof sb === "undefined" || !sb) return;
+    const host = document.getElementById("tr-workouts-list");
+    if (!host || !host.parentNode) return;
+    try {
+      const res = await sb.from("day_sections").select("*").eq("client_id", cid);
+      if (res.error) return; // Silently skip if table not created yet
+      const rows = (res.data || []).filter(r =>
+        (r.warmup && r.warmup.length) ||
+        (r.cardio && r.cardio.length) ||
+        (r.abs && r.abs.length) ||
+        (r.stretch && r.stretch.length) ||
+        (r.notes && String(r.notes).trim())
+      );
+      let box = document.getElementById("v10-tr-day-sections");
+      if (!rows.length) {
+        if (box) box.remove();
+        return;
+      }
+      if (!box) {
+        box = document.createElement("div");
+        box.id = "v10-tr-day-sections";
+        host.parentNode.insertBefore(box, host.nextSibling);
+      }
+      rows.sort((a, b) => DAYS.indexOf(a.day_name) - DAYS.indexOf(b.day_name));
+      const catBlock = (label, arr) => {
+        if (!Array.isArray(arr) || !arr.length) return "";
+        return '<div><div class="v10-tr-cat-lbl">' + label + '</div>' +
+          arr.map(it =>
+            '<div class="v10-tr-item"><strong>' + esc(it.name) + '</strong>' +
+            (it.dur ? (' • ' + esc(it.dur)) : '') +
+            (it.note ? ('<div style="font-size:11.5px;color:#a9a9b5;margin-top:2px">' + esc(it.note) + '</div>') : '') +
+            '</div>'
+          ).join("") + '</div>';
+      };
+      box.innerHTML =
+        '<div class="v10-tr-sec-title"><span>📋 تفاصيل وإضافات المدرب لأيام الأسبوع</span><span class="badge badge-gold">' + rows.length + '</span></div>' +
+        rows.map((r, i) => {
+          const body =
+            catBlock("🔥 الإحماء", r.warmup) +
+            catBlock("🏃 الكارديو", r.cardio) +
+            catBlock("🧱 تمارين البطن", r.abs) +
+            catBlock("🧘 الإطالات", r.stretch) +
+            (r.notes && String(r.notes).trim()
+              ? '<div><div class="v10-tr-cat-lbl">📝 ملاحظات المدرب</div><div class="v10-tr-item" style="white-space:pre-line">' + esc(r.notes) + '</div></div>'
+              : '');
+          return '<details class="v10-tr-day-acc"' + (i === 0 ? ' open' : '') + '>' +
+            '<summary><span>' + esc(r.day_name) + '</span><span style="color:#e5c27a;font-size:11px">عرض التفاصيل</span></summary>' +
+            '<div class="v10-tr-day-body">' + body + '</div>' +
+          '</details>';
+        }).join("");
+    } catch (_) {}
+  }
+
+  // Listen to V8 add/delete/notes actions and mirror to Supabase automatically
+  document.addEventListener("click", (e) => {
+    const isAdd = e.target && e.target.closest && e.target.closest("[data-v8-add-btn]");
+    const isDel = e.target && e.target.closest && e.target.closest("[data-v8-del-sec]");
+    if (isAdd || isDel) {
+      const cid = getCoachCid();
+      const day = getActiveDay();
+      if (cid) setTimeout(() => upsertDayToCloud(cid, day), 80);
+    }
+  });
+
+  document.addEventListener("input", (e) => {
+    const ta = e.target;
+    if (ta && ta.classList && ta.classList.contains("v8-coach-day-notes")) {
+      const cid = getCoachCid();
+      const day = getActiveDay();
+      if (!cid) return;
+      if (notesTimer) clearTimeout(notesTimer);
+      notesTimer = setTimeout(() => upsertDayToCloud(cid, day), 650);
+    }
+  });
+
+  // Expose manual refresh helper
+  window.v10SyncDaySectionsNow = function() {
+    const cid = getCoachCid();
+    if (cid) pullCoachClientSections(cid);
+    if (typeof currentClient !== "undefined" && currentClient && currentClient.role === "client") {
+      loadAndRenderTraineeSections(currentClient.id);
+    }
+  };
+
+  // Watch active role / client switches
+  setInterval(() => {
+    if (typeof currentClient === "undefined" || !currentClient) return;
+    if (currentClient.role === "coach") {
+      const cid = getCoachCid();
+      if (cid && cid !== lastCoachCid) {
+        lastCoachCid = cid;
+        pullCoachClientSections(cid);
+      }
+    } else if (currentClient.role === "client") {
+      if (currentClient.id && currentClient.id !== lastTraineeCid) {
+        lastTraineeCid = currentClient.id;
+        loadAndRenderTraineeSections(currentClient.id);
+      }
+    }
+  }, 1100);
 })();
 </script>
 
